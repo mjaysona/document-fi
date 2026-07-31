@@ -8,6 +8,7 @@ import { useMediaQuery } from '@mantine/hooks'
 import { ReportColumnsFilter } from './ReportColumnsFilter'
 import { ReportSectionsFilter } from './ReportSectionsFilter'
 import { TransactionTypeFilter, type TransactionTypeFilterValue } from './TransactionTypeFilter'
+import { DateRangeFilter } from './DateRangeFilter'
 import {
   DEFAULT_REPORT_SECTIONS,
   normalizeReportSections,
@@ -23,8 +24,11 @@ type Option = {
 }
 
 type PreviewControlPanelsProps = {
+  logoUrl?: string
   initialStartingBalance?: string
   initialTransactionType: TransactionTypeFilterValue
+  initialFrom?: string
+  initialTo?: string
   initialSections: ReportSectionKey[]
   initialColumns: TransactionReportColumnKey[]
   initialStatuses: Array<'completed' | 'failed'>
@@ -45,8 +49,11 @@ const serializeCsv = (values: string[]): string => {
 }
 
 export function PreviewControlPanels({
+  logoUrl,
   initialStartingBalance,
   initialTransactionType,
+  initialFrom,
+  initialTo,
   initialSections,
   initialColumns,
   initialStatuses,
@@ -220,8 +227,13 @@ export function PreviewControlPanels({
               <GridCol span={{ base: 12, xs: 6, md: 3 }}>
                 <TransactionTypeFilter initialTransactionType={initialTransactionType} />
               </GridCol>
-              <GridCol span={{ base: 12, xs: 12, md: 9 }}>
-                <ReportSectionsFilter initialSections={initialSections} />
+
+              <GridCol span={{ base: 12, sm: 6, md: 3 }}>
+                <DateRangeFilter
+                  logoUrl={logoUrl}
+                  initialFrom={initialFrom}
+                  initialTo={initialTo}
+                />
               </GridCol>
 
               <GridCol span={{ base: 12, sm: 6, md: 3 }}>
@@ -320,7 +332,11 @@ export function PreviewControlPanels({
               borderRadius: 'var(--mantine-radius-sm)',
             }}
           >
-            <ReportColumnsFilter initialColumns={initialColumns} />
+            <ReportColumnsFilter
+              initialColumns={initialColumns}
+              initialSections={initialSections}
+              initialStartingBalance={initialStartingBalance}
+            />
           </Stack>
         </Collapse>
       </Box>

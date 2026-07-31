@@ -12,9 +12,7 @@ import {
 } from '../../../records/transactions/actions'
 import { buildTransactionReportData } from './reportData'
 import { PrintButton } from './PrintButton'
-import { DateRangeFilter } from './DateRangeFilter'
 import { ShareButton } from './ShareButton'
-import { StartingBalanceFilter } from './StartingBalanceFilter'
 import { type TransactionTypeFilterValue } from '@/app/(app)/app/financial-accounts/[id]/preview/TransactionTypeFilter'
 import {
   DEFAULT_TRANSACTION_REPORT_COLUMNS,
@@ -272,8 +270,11 @@ export default async function FinancialAccountPreviewPage({ params, searchParams
         </Flex>
       </Flex>
       <PreviewControlPanels
+        logoUrl={logoUrl}
         initialStartingBalance={sb}
         initialTransactionType={transactionTypeFilter}
+        initialFrom={from}
+        initialTo={to}
         initialSections={visibleReportSections}
         initialColumns={visibleColumns}
         initialStatuses={initialFilterStatuses}
@@ -282,12 +283,6 @@ export default async function FinancialAccountPreviewPage({ params, searchParams
         initialDestinationAccounts={initialFilterDestinationAccounts}
         transactionPurposeOptions={transactionPurposeOptions}
         bankOptions={bankOptions}
-        toolbarLeft={
-          <Group gap="xs" wrap="wrap">
-            <DateRangeFilter logoUrl={logoUrl} initialFrom={from} initialTo={to} />
-            <StartingBalanceFilter initialStartingBalance={sb} />
-          </Group>
-        }
       />
       <div className={styles['print-area__wrapper']}>
         <div className={styles['print-area']}>

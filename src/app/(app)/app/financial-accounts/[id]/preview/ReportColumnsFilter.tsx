@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
-import { Alert, Button, Flex, MultiSelect, Stack } from '@mantine/core'
+import { Alert, Button, Flex, Grid, GridCol, MultiSelect, Stack } from '@mantine/core'
 import { CircleCheck } from 'lucide-react'
 import {
   DEFAULT_TRANSACTION_REPORT_COLUMNS,
@@ -11,6 +11,9 @@ import {
 } from './columns'
 import { saveTransactionPreviewTableColumns } from '../../../records/transactions/actions'
 import { useMediaQuery } from '@mantine/hooks'
+import { ReportSectionsFilter } from './ReportSectionsFilter'
+import { StartingBalanceFilter } from './StartingBalanceFilter'
+import type { ReportSectionKey } from './reportSections'
 
 const REPORT_COLUMN_KEY_SET = new Set<TransactionReportColumnKey>(
   TRANSACTION_REPORT_COLUMN_OPTIONS.map((option) => option.value),
@@ -41,9 +44,15 @@ const serializeReportColumnKeys = (keys: string[]): string => {
 
 type ReportColumnsFilterProps = {
   initialColumns: TransactionReportColumnKey[]
+  initialSections: ReportSectionKey[]
+  initialStartingBalance?: string
 }
 
-export function ReportColumnsFilter({ initialColumns }: ReportColumnsFilterProps) {
+export function ReportColumnsFilter({
+  initialColumns,
+  initialSections,
+  initialStartingBalance,
+}: ReportColumnsFilterProps) {
   const router = useRouter()
   const pathname = usePathname()
   const searchParams = useSearchParams()
@@ -129,6 +138,15 @@ export function ReportColumnsFilter({ initialColumns }: ReportColumnsFilterProps
           {feedback.message}
         </Alert>
       )}
+      <Grid>
+        <GridCol span={{ base: 12, md: 6 }}>
+          <ReportSectionsFilter initialSections={initialSections} />
+        </GridCol>
+        <GridCol span={{ base: 12, md: 6 }}>
+          <StartingBalanceFilter initialStartingBalance={initialStartingBalance} />
+        </GridCol>
+      </Grid>
+
       <Flex wrap="wrap" gap="sm">
         <MultiSelect
           flex={1}
