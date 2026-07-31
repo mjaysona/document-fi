@@ -2,7 +2,17 @@
 
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
-import { ActionIcon, Box, Collapse, Grid, GridCol, Group, MultiSelect, Stack } from '@mantine/core'
+import {
+  ActionIcon,
+  Box,
+  Button,
+  Collapse,
+  Grid,
+  GridCol,
+  Group,
+  MultiSelect,
+  Stack,
+} from '@mantine/core'
 import { Filter, Settings } from 'lucide-react'
 import { useMediaQuery } from '@mantine/hooks'
 import { ReportColumnsFilter } from './ReportColumnsFilter'
@@ -17,6 +27,7 @@ import {
 import type { TransactionReportColumnKey } from './columns'
 import { ShareButton } from '@/app/(app)/app/financial-accounts/[id]/preview/ShareButton'
 import { PrintButton } from '@/app/(app)/app/records/quotations/[id]/preview/PrintButton'
+import { CONTAINER_BREAKPOINTS } from '@/constants/breakpoints'
 
 type Option = {
   value: string
@@ -116,6 +127,7 @@ export function PreviewControlPanels({
     (hasStartingBalanceFilter(initialStartingBalance) ? 1 : 0) +
     (initialTransactionType !== 'all' ? 1 : 0) +
     (hasCustomSections ? 1 : 0) +
+    (initialFrom || initialTo ? 1 : 0) +
     initialStatuses.length +
     initialTransactionPurposes.length +
     initialSourceAccounts.length +
@@ -187,6 +199,25 @@ export function PreviewControlPanels({
     })
   }
 
+  const handleClearFilters = () => {
+    setStatuses([])
+    setTransactionPurposes([])
+    setSourceAccounts([])
+    setDestinationAccounts([])
+
+    const params = new URLSearchParams(searchParams.toString())
+    params.delete('tt')
+    params.delete('from')
+    params.delete('to')
+    params.delete('statuses')
+    params.delete('transactionPurposes')
+    params.delete('sourceAccounts')
+    params.delete('destinationAccounts')
+
+    const query = params.toString()
+    router.push(query ? `${pathname}?${query}` : pathname)
+  }
+
   return (
     <Stack gap="xs">
       <Group justify="space-between" gap="xs" align="flex-end" wrap="wrap">
@@ -223,20 +254,18 @@ export function PreviewControlPanels({
               borderRadius: 'var(--mantine-radius-sm)',
             }}
           >
-            <Grid>
-              <GridCol span={{ base: 12, xs: 6, md: 3 }}>
+            <Grid
+              type="container"
+              breakpoints={CONTAINER_BREAKPOINTS}
+              grow
+              gap="sm"
+              justify="space-between"
+            >
+              <GridCol span={{ base: 12, sm: 6, lg: 3 }}>
                 <TransactionTypeFilter initialTransactionType={initialTransactionType} />
               </GridCol>
 
-              <GridCol span={{ base: 12, sm: 6, md: 3 }}>
-                <DateRangeFilter
-                  logoUrl={logoUrl}
-                  initialFrom={initialFrom}
-                  initialTo={initialTo}
-                />
-              </GridCol>
-
-              <GridCol span={{ base: 12, sm: 6, md: 3 }}>
+              <GridCol span={{ base: 12, sm: 6, lg: 3 }}>
                 <MultiSelect
                   label="Status"
                   placeholder="All statuses"
@@ -257,7 +286,7 @@ export function PreviewControlPanels({
                 />
               </GridCol>
 
-              <GridCol span={{ base: 12, sm: 6, md: 3 }}>
+              <GridCol span={{ base: 12, sm: 6, lg: 3 }}>
                 <MultiSelect
                   label="Purpose"
                   placeholder="All purposes"
@@ -276,7 +305,15 @@ export function PreviewControlPanels({
                 />
               </GridCol>
 
-              <GridCol span={{ base: 12, sm: 6, md: 3 }}>
+              <GridCol span={{ base: 12, sm: 6, lg: 3 }}>
+                <DateRangeFilter
+                  logoUrl={logoUrl}
+                  initialFrom={initialFrom}
+                  initialTo={initialTo}
+                />
+              </GridCol>
+
+              <GridCol span={{ base: 12, sm: 6, lg: 3 }}>
                 <MultiSelect
                   label="Source account"
                   placeholder="All source accounts"
@@ -298,9 +335,9 @@ export function PreviewControlPanels({
                 />
               </GridCol>
 
-              <GridCol span={{ base: 12, sm: 6, md: 3 }}>
+              <GridCol span={{ base: 12, sm: 6, lg: 3 }}>
                 <MultiSelect
-                  label="Destination account"
+                  label="Destination Account"
                   placeholder="All destination accounts"
                   data={bankOptions}
                   value={destinationAccounts}
@@ -320,6 +357,13 @@ export function PreviewControlPanels({
                 />
               </GridCol>
             </Grid>
+            {activeFilterCount > 0 && (
+              <Group justify="flex-end">
+                <Button variant="subtle" size="xs" onClick={handleClearFilters}>
+                  Clear filters ({activeFilterCount})
+                </Button>
+              </Group>
+            )}
           </Stack>
         </Collapse>
 

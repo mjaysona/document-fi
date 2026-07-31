@@ -58,12 +58,12 @@ export function TransactionTypeFilter({
 
   return (
     <Select
-      label="Transaction type"
-      placeholder="All transactions"
+      label="Type"
+      placeholder="All types"
       data={[
-        { value: 'all', label: 'All transactions' },
-        { value: 'debit', label: 'Debit only' },
-        { value: 'credit', label: 'Credit only' },
+        { value: 'all', label: 'All types' },
+        { value: 'debit', label: 'Debit' },
+        { value: 'credit', label: 'Credit' },
       ]}
       value={value}
       onChange={handleValueChange}
