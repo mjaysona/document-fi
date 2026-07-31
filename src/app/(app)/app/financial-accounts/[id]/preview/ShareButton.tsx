@@ -140,7 +140,7 @@ export function ShareButton({
                   styles={{ input: { fontFamily: 'monospace', fontSize: 12 } }}
                 />
                 <CopyButton value={shareUrl} timeout={2000}>
-                  {({ copied, copy }) => (
+                  {({ copied, copy }) =>
                     isMobile ? (
                       <Button
                         variant={copied ? 'filled' : 'default'}
@@ -163,7 +163,7 @@ export function ShareButton({
                         </ActionIcon>
                       </Tooltip>
                     )
-                  )}
+                  }
                 </CopyButton>
               </Group>
               <Group justify="space-between">
