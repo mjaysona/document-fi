@@ -6,6 +6,7 @@ import { NumberInput } from '@mantine/core'
 
 type StartingBalanceFilterProps = {
   initialStartingBalance?: string
+  onChange?: (value: string) => void
 }
 
 const parseOptionalNumber = (value?: string | null): number | '' => {
@@ -16,7 +17,10 @@ const parseOptionalNumber = (value?: string | null): number | '' => {
   return Number.isFinite(parsed) ? parsed : ''
 }
 
-export function StartingBalanceFilter({ initialStartingBalance }: StartingBalanceFilterProps) {
+export function StartingBalanceFilter({
+  initialStartingBalance,
+  onChange,
+}: StartingBalanceFilterProps) {
   const router = useRouter()
   const pathname = usePathname()
   const searchParams = useSearchParams()
@@ -32,19 +36,6 @@ export function StartingBalanceFilter({ initialStartingBalance }: StartingBalanc
     setValue(initialValue)
   }, [initialValue])
 
-  const pushValueToUrl = (nextValue: number | '') => {
-    const params = new URLSearchParams(searchParams.toString())
-
-    if (typeof nextValue === 'number' && Number.isFinite(nextValue)) {
-      params.set('sb', String(nextValue))
-    } else {
-      params.delete('sb')
-    }
-
-    const query = params.toString()
-    router.push(query ? `${pathname}?${query}` : pathname)
-  }
-
   const handleValueChange = (nextValue: string | number) => {
     const normalizedValue =
       typeof nextValue === 'number' && Number.isFinite(nextValue)
@@ -57,7 +48,7 @@ export function StartingBalanceFilter({ initialStartingBalance }: StartingBalanc
       typeof normalizedValue === 'number' && Number.isFinite(normalizedValue) ? normalizedValue : ''
 
     setValue(safeValue)
-    pushValueToUrl(safeValue)
+    onChange?.(typeof safeValue === 'number' ? String(safeValue) : '')
   }
 
   return (

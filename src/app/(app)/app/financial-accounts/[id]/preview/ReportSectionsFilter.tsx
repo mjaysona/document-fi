@@ -13,9 +13,10 @@ import { useMediaQuery } from '@mantine/hooks'
 
 type ReportSectionsFilterProps = {
   initialSections: ReportSectionKey[]
+  onChange?: (value: ReportSectionKey[]) => void
 }
 
-export function ReportSectionsFilter({ initialSections }: ReportSectionsFilterProps) {
+export function ReportSectionsFilter({ initialSections, onChange }: ReportSectionsFilterProps) {
   const router = useRouter()
   const pathname = usePathname()
   const searchParams = useSearchParams()
@@ -63,7 +64,7 @@ export function ReportSectionsFilter({ initialSections }: ReportSectionsFilterPr
   const handleSectionsChange = (nextSections: string[]) => {
     const safeSections = normalizeReportSections(nextSections)
     setSelectedSections(safeSections)
-    pushSectionsToUrl(safeSections)
+    onChange?.(safeSections)
   }
 
   return (

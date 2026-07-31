@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
-import { Alert, Button, Flex, Grid, GridCol, MultiSelect, Stack } from '@mantine/core'
+import type { ReportSectionKey } from './reportSections'
+import { Alert, Box, Button, Flex, Grid, GridCol, MultiSelect, Stack } from '@mantine/core'
 import { CircleCheck } from 'lucide-react'
 import {
   DEFAULT_TRANSACTION_REPORT_COLUMNS,
@@ -13,7 +14,6 @@ import { saveTransactionPreviewTableColumns } from '../../../records/transaction
 import { useMediaQuery } from '@mantine/hooks'
 import { ReportSectionsFilter } from './ReportSectionsFilter'
 import { StartingBalanceFilter } from './StartingBalanceFilter'
-import type { ReportSectionKey } from './reportSections'
 
 const REPORT_COLUMN_KEY_SET = new Set<TransactionReportColumnKey>(
   TRANSACTION_REPORT_COLUMN_OPTIONS.map((option) => option.value),
@@ -63,10 +63,12 @@ export function ReportColumnsFilter({
         ? {
             flexWrap: 'nowrap' as const,
             overflowX: 'auto' as const,
+            maxWidth: '100%' as const,
           }
         : {
             flexWrap: 'wrap' as const,
             overflowX: 'visible' as const,
+            maxWidth: '100%' as const,
           },
     [isDesktop],
   )
@@ -78,6 +80,8 @@ export function ReportColumnsFilter({
 
   const [selectedColumns, setSelectedColumns] =
     useState<TransactionReportColumnKey[]>(normalizedInitialColumns)
+  const [selectedSections, setSelectedSections] = useState<ReportSectionKey[]>(initialSections)
+  const [startingBalance, setStartingBalance] = useState(initialStartingBalance)
   const [dropdownOpened, setDropdownOpened] = useState(false)
   const [isSavingColumns, setIsSavingColumns] = useState(false)
   const [feedback, setFeedback] = useState<{
@@ -88,6 +92,14 @@ export function ReportColumnsFilter({
   useEffect(() => {
     setSelectedColumns(normalizedInitialColumns)
   }, [normalizedInitialColumns])
+
+  useEffect(() => {
+    setSelectedSections(initialSections)
+  }, [initialSections])
+
+  useEffect(() => {
+    setStartingBalance(initialStartingBalance)
+  }, [initialStartingBalance])
 
   const pushColumnsToUrl = (nextColumns: string[]) => {
     const params = new URLSearchParams(searchParams.toString())
@@ -101,7 +113,6 @@ export function ReportColumnsFilter({
     // When pills are reordered via withPillsReorder, onChange is called with the new order
     const nextColumnKeys = nextColumns as TransactionReportColumnKey[]
     setSelectedColumns(nextColumnKeys)
-    pushColumnsToUrl(nextColumnKeys)
     setDropdownOpened(false)
   }
 
@@ -117,6 +128,22 @@ export function ReportColumnsFilter({
       setIsSavingColumns(false)
       return
     }
+
+    pushColumnsToUrl(selectedColumns)
+
+    const params = new URLSearchParams(searchParams.toString())
+    const reportSectionsParam = selectedSections.join(',')
+    if (reportSectionsParam) params.set('sections', reportSectionsParam)
+    else params.delete('sections')
+
+    if (startingBalance && String(startingBalance).trim()) {
+      params.set('sb', String(startingBalance))
+    } else {
+      params.delete('sb')
+    }
+
+    const query = params.toString()
+    router.push(query ? `${pathname}?${query}` : pathname)
 
     setFeedback({
       tone: 'success',
@@ -140,16 +167,21 @@ export function ReportColumnsFilter({
       )}
       <Grid>
         <GridCol span={{ base: 12, md: 6 }}>
-          <ReportSectionsFilter initialSections={initialSections} />
+          <ReportSectionsFilter initialSections={selectedSections} onChange={setSelectedSections} />
         </GridCol>
         <GridCol span={{ base: 12, md: 6 }}>
-          <StartingBalanceFilter initialStartingBalance={initialStartingBalance} />
+          <StartingBalanceFilter
+            initialStartingBalance={startingBalance}
+            onChange={setStartingBalance}
+          />
         </GridCol>
       </Grid>
 
-      <Flex wrap="wrap" gap="sm">
+      <Flex justify="flex-end" align="end" gap="sm" direction={{ base: 'column', md: 'row' }}>
         <MultiSelect
           flex={1}
+          style={{ flex: 1, minWidth: 0, width: '100%' }}
+          label="Table columns"
           placeholder="Shown columns"
           data={TRANSACTION_REPORT_COLUMN_OPTIONS.map((column) => ({
             value: column.value,
@@ -167,19 +199,16 @@ export function ReportColumnsFilter({
           size="sm"
           className="reportColumnsFilter"
           styles={{
-            root: { minWidth: 280 },
+            root: { minWidth: 0, width: '100%' },
             input: { minHeight: 36 },
             pillsList: responsivePillsListStyle,
           }}
         />
-        <Button
-          flex={{ base: '100%', xs: 'initial' }}
-          variant="default"
-          onClick={handleSaveColumns}
-          loading={isSavingColumns}
-        >
-          Save
-        </Button>
+        <Box w={{ base: '100%', md: 'auto' }}>
+          <Button variant="default" fullWidth onClick={handleSaveColumns} loading={isSavingColumns}>
+            Save
+          </Button>
+        </Box>
       </Flex>
     </Stack>
   )
