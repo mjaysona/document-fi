@@ -36,6 +36,7 @@ type Option = {
 
 type PreviewControlPanelsProps = {
   logoUrl?: string
+  searchInput?: ReactNode
   initialStartingBalance?: string
   initialTransactionType: TransactionTypeFilterValue
   initialFrom?: string
@@ -61,6 +62,7 @@ const serializeCsv = (values: string[]): string => {
 
 export function PreviewControlPanels({
   logoUrl,
+  searchInput,
   initialStartingBalance,
   initialTransactionType,
   initialFrom,
@@ -221,7 +223,10 @@ export function PreviewControlPanels({
   return (
     <Stack gap="xs">
       <Group justify="space-between" gap="xs" align="flex-end" wrap="wrap">
-        <Box>{toolbarLeft}</Box>
+        <Group gap="sm" align="center" style={{ flex: 1, minWidth: 0 }} wrap="wrap">
+          <Box>{toolbarLeft}</Box>
+          {searchInput ? <Box style={{ flex: 1, minWidth: 280 }}>{searchInput}</Box> : null}
+        </Group>
         <Group gap="xs" align="center" style={{ flexShrink: 0 }}>
           <ActionIcon
             variant={filterOpen || activeFilterCount > 0 ? 'filled' : 'default'}

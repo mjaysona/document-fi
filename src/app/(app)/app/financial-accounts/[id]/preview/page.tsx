@@ -23,6 +23,7 @@ import { parseReportSections } from './reportSections'
 import styles from './page.module.scss'
 import { TransactionReportDocument } from '@/app/(app)/app/financial-accounts/[id]/preview/components/TransactionReportDocument'
 import { PreviewControlPanels } from './PreviewControlPanels'
+import { PreviewSearchInput } from './SearchInput'
 
 const REPORT_COLUMN_KEY_SET = new Set<TransactionReportColumnKey>(
   TRANSACTION_REPORT_COLUMN_OPTIONS.map((option) => option.value),
@@ -52,6 +53,7 @@ type Props = {
     cols?: string
     sb?: string
     tt?: string
+    search?: string
     sections?: string
     statuses?: string
     transactionPurposes?: string
@@ -112,6 +114,35 @@ const toLocalDateOnly = (date: Date): string => {
   return `${year}-${month}-${day}`
 }
 
+const matchesSearchQuery = (
+  transaction: {
+    referenceNumber?: string | null
+    description?: string | null
+    particulars?: string | null
+    from?: string | null
+    to?: string | null
+  },
+  searchQuery: string,
+): boolean => {
+  const normalizedSearch = searchQuery.trim().toLowerCase()
+  if (!normalizedSearch) return true
+
+  const haystacks = [
+    transaction.referenceNumber,
+    transaction.description,
+    transaction.particulars,
+    transaction.from,
+    transaction.to,
+  ]
+
+  return haystacks.some((value) =>
+    String(value || '')
+      .trim()
+      .toLowerCase()
+      .includes(normalizedSearch),
+  )
+}
+
 export default async function FinancialAccountPreviewPage({ params, searchParams }: Props) {
   const { id } = await params
   const {
@@ -121,6 +152,7 @@ export default async function FinancialAccountPreviewPage({ params, searchParams
     cols,
     sb,
     tt,
+    search,
     sections,
     statuses,
     transactionPurposes,
@@ -154,6 +186,7 @@ export default async function FinancialAccountPreviewPage({ params, searchParams
   const customStartingBalance = parseOptionalNumberInput(sb)
   const hasCustomStartingBalance = customStartingBalance !== null
   const transactionTypeFilter = parseTransactionTypeFilter(tt)
+  const searchQuery = String(search || '').trim()
   const visibleReportSections = parseReportSections(sections)
   const initialFilterStatuses = parseCsvParam(statuses).filter(
     (value): value is TransactionStatus => value === 'completed' || value === 'failed',
@@ -184,9 +217,13 @@ export default async function FinancialAccountPreviewPage({ params, searchParams
     ;[fromDate, toDate] = [toDate, fromDate]
   }
 
+  const searchedTransactions = searchQuery
+    ? allTransactions.filter((item) => matchesSearchQuery(item, searchQuery))
+    : allTransactions
+
   const hasDateRange = fromDate || toDate
   const dateFilteredTransactions = hasDateRange
-    ? allTransactions.filter((item) => {
+    ? searchedTransactions.filter((item) => {
         const transactionDate = parseTransactionDate(item.transactionDate)
         if (!transactionDate) return false
 
@@ -194,7 +231,7 @@ export default async function FinancialAccountPreviewPage({ params, searchParams
         if (toDate && transactionDate.getTime() > toDate.getTime()) return false
         return true
       })
-    : []
+    : searchedTransactions
 
   const accountTransactions = dateFilteredTransactions.filter((item) => {
     if (
@@ -270,6 +307,7 @@ export default async function FinancialAccountPreviewPage({ params, searchParams
         </Flex>
       </Flex>
       <PreviewControlPanels
+        searchInput={<PreviewSearchInput initialSearch={searchQuery} />}
         logoUrl={logoUrl}
         initialStartingBalance={sb}
         initialTransactionType={transactionTypeFilter}
