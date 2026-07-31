@@ -47,9 +47,14 @@
   --report-trailing-space: var(--page-inline-pad);
 }
 
-@media (min-width: 1024px) {
-  .print-area {
-    min-width: 953px;
+@media (max-width: 48em) {
+  .toolbarRow {
+    padding-bottom: 8px;
+  }
+
+  .print-area__wrapper {
+    padding-top: 16px;
+    padding-bottom: 32px;
   }
 }
 

@@ -143,6 +143,30 @@ export function PreviewControlPanels({
     initialSourceAccounts.length +
     initialDestinationAccounts.length
 
+  const controlBarStyle = useMemo(
+    () => ({
+      flexDirection: isDesktop ? ('row' as const) : ('column' as const),
+    }),
+    [isDesktop],
+  )
+
+  const leftColumnStyle = useMemo(
+    () => ({
+      flex: isDesktop ? ('1 1 0%' as const) : ('1 1 auto' as const),
+      minWidth: 0,
+      width: '100%',
+    }),
+    [isDesktop],
+  )
+
+  const actionsRowStyle = useMemo(
+    () => ({
+      flexShrink: 0,
+      width: isDesktop ? 'auto' : '100%',
+    }),
+    [isDesktop],
+  )
+
   useEffect(() => {
     setStatuses(initialStatuses)
   }, [initialStatuses])
@@ -230,12 +254,27 @@ export function PreviewControlPanels({
 
   return (
     <Stack gap="xs">
-      <Group justify="space-between" gap="xs" align="flex-end" wrap="wrap">
-        <Group gap="sm" align="center" style={{ flex: 1, minWidth: 0 }} wrap="wrap">
-          <Box>{toolbarLeft}</Box>
-          {searchInput ? <Box style={{ flex: 1, minWidth: 280 }}>{searchInput}</Box> : null}
-        </Group>
-        <Group gap="xs" align="center" style={{ flexShrink: 0 }}>
+      <Group
+        justify="space-between"
+        gap="xs"
+        align={isDesktop ? 'flex-end' : 'stretch'}
+        wrap="nowrap"
+        style={controlBarStyle}
+      >
+        <Stack gap="xs" style={leftColumnStyle}>
+          {toolbarLeft ? <Box>{toolbarLeft}</Box> : null}
+          {searchInput ? (
+            <Box style={{ display: 'flex', flex: 1, minWidth: 0, width: '100%' }}>
+              {searchInput}
+            </Box>
+          ) : null}
+        </Stack>
+        <Group
+          gap="xs"
+          align="center"
+          justify={isDesktop ? 'flex-end' : 'flex-start'}
+          style={actionsRowStyle}
+        >
           <ActionIcon
             variant={filterOpen || activeFilterCount > 0 ? 'filled' : 'default'}
             size={36}
