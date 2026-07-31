@@ -730,6 +730,8 @@ export function TransactionReportDocument({
             </article>
           </div>
         ))}
+
+        <div className={styles['pages__trailing-space']} aria-hidden="true" />
       </div>
 
       <div className={styles['measure-layer']} aria-hidden="true">

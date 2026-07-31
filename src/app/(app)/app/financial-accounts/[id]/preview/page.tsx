@@ -12,7 +12,6 @@ import {
 } from '../../../records/transactions/actions'
 import { buildTransactionReportData } from './reportData'
 import { PrintButton } from './PrintButton'
-import { ShareButton } from './ShareButton'
 import { type TransactionTypeFilterValue } from '@/app/(app)/app/financial-accounts/[id]/preview/TransactionTypeFilter'
 import {
   DEFAULT_TRANSACTION_REPORT_COLUMNS,
@@ -21,9 +20,10 @@ import {
 } from './columns'
 import { parseReportSections } from './reportSections'
 import styles from './page.module.scss'
-import { TransactionReportDocument } from '@/app/(app)/app/financial-accounts/[id]/preview/components/TransactionReportDocument'
+import { StaticTransactionReportDocument } from '@/app/(app)/app/financial-accounts/[id]/preview/components/StaticTransactionReportDocument'
 import { PreviewControlPanels } from './PreviewControlPanels'
 import { PreviewSearchInput } from './SearchInput'
+import { getLatestSharedFinancialReportLink } from './shareActions'
 
 const REPORT_COLUMN_KEY_SET = new Set<TransactionReportColumnKey>(
   TRANSACTION_REPORT_COLUMN_OPTIONS.map((option) => option.value),
@@ -160,14 +160,21 @@ export default async function FinancialAccountPreviewPage({ params, searchParams
     destinationAccounts,
   } = await searchParams
 
-  const [accountResult, transactionsResult, previewColumnsResult, banksResult, purposesResult] =
-    await Promise.all([
-      getFinancialAccountById(id),
-      getAllTransactionsForFinancialAccount(id),
-      getUserTransactionPreviewTableColumnsConfig(),
-      getBanks(),
-      getTransactionPurposes(),
-    ])
+  const [
+    accountResult,
+    transactionsResult,
+    previewColumnsResult,
+    banksResult,
+    purposesResult,
+    latestShareResult,
+  ] = await Promise.all([
+    getFinancialAccountById(id),
+    getAllTransactionsForFinancialAccount(id),
+    getUserTransactionPreviewTableColumnsConfig(),
+    getBanks(),
+    getTransactionPurposes(),
+    getLatestSharedFinancialReportLink(id),
+  ])
 
   const normalizedColsParam = String(cols || '').trim()
   const visibleColumns = normalizedColsParam
@@ -288,6 +295,14 @@ export default async function FinancialAccountPreviewPage({ params, searchParams
     },
   })
 
+  const initialShareToken = latestShareResult.success ? latestShareResult.data?.token : undefined
+  const initialShareExpiresAt = latestShareResult.success
+    ? latestShareResult.data?.expiresAt
+    : undefined
+  const initialShareIsRevoked = latestShareResult.success
+    ? (latestShareResult.data?.isRevoked ?? false) || (latestShareResult.data?.isExpired ?? false)
+    : false
+
   return (
     <Stack>
       <Flex gap="sm" align="start" wrap="nowrap">
@@ -307,6 +322,7 @@ export default async function FinancialAccountPreviewPage({ params, searchParams
         </Flex>
       </Flex>
       <PreviewControlPanels
+        financialAccountId={account.id}
         searchInput={<PreviewSearchInput initialSearch={searchQuery} />}
         logoUrl={logoUrl}
         initialStartingBalance={sb}
@@ -319,12 +335,15 @@ export default async function FinancialAccountPreviewPage({ params, searchParams
         initialTransactionPurposes={initialFilterTransactionPurposes}
         initialSourceAccounts={initialFilterSourceAccounts}
         initialDestinationAccounts={initialFilterDestinationAccounts}
+        initialShareToken={initialShareToken}
+        initialShareExpiresAt={initialShareExpiresAt}
+        initialShareIsRevoked={initialShareIsRevoked}
         transactionPurposeOptions={transactionPurposeOptions}
         bankOptions={bankOptions}
       />
       <div className={styles['print-area__wrapper']}>
         <div className={styles['print-area']}>
-          <TransactionReportDocument
+          <StaticTransactionReportDocument
             report={report}
             visibleColumns={visibleColumns}
             transactionTypeFilter={transactionTypeFilter}

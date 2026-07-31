@@ -80,6 +80,7 @@ export interface Config {
     'transaction-purposes': TransactionPurpose;
     transactions: Transaction;
     'transaction-receipts': TransactionReceipt;
+    'shared-report-links': SharedReportLink;
     'user-configurations': UserConfiguration;
     quotes: Quote;
     'weight-bill-receipts': WeightBillReceipt;
@@ -109,6 +110,7 @@ export interface Config {
     'transaction-purposes': TransactionPurposesSelect<false> | TransactionPurposesSelect<true>;
     transactions: TransactionsSelect<false> | TransactionsSelect<true>;
     'transaction-receipts': TransactionReceiptsSelect<false> | TransactionReceiptsSelect<true>;
+    'shared-report-links': SharedReportLinksSelect<false> | SharedReportLinksSelect<true>;
     'user-configurations': UserConfigurationsSelect<false> | UserConfigurationsSelect<true>;
     quotes: QuotesSelect<false> | QuotesSelect<true>;
     'weight-bill-receipts': WeightBillReceiptsSelect<false> | WeightBillReceiptsSelect<true>;
@@ -559,6 +561,25 @@ export interface TransactionReceipt {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "shared-report-links".
+ */
+export interface SharedReportLink {
+  id: string;
+  token: string;
+  financialAccount: string | FinancialAccount;
+  sharedBy: string | User;
+  /**
+   * Saved URL query snapshot used for rendering the shared report.
+   */
+  snapshotQuery?: string | null;
+  expiresAt?: string | null;
+  isRevoked?: boolean | null;
+  lastAccessedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "user-configurations".
  */
 export interface UserConfiguration {
@@ -827,6 +848,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'transaction-receipts';
         value: string | TransactionReceipt;
+      } | null)
+    | ({
+        relationTo: 'shared-report-links';
+        value: string | SharedReportLink;
       } | null)
     | ({
         relationTo: 'user-configurations';
@@ -1155,6 +1180,21 @@ export interface TransactionReceiptsSelect<T extends boolean = true> {
   height?: T;
   focalX?: T;
   focalY?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "shared-report-links_select".
+ */
+export interface SharedReportLinksSelect<T extends boolean = true> {
+  token?: T;
+  financialAccount?: T;
+  sharedBy?: T;
+  snapshotQuery?: T;
+  expiresAt?: T;
+  isRevoked?: T;
+  lastAccessedAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

@@ -884,7 +884,9 @@ const mapTransactionDocToListItem = (doc: any): TransactionListItem => ({
         ? String(doc.transactionPurpose)
         : undefined,
   transactionPurposeName:
-    doc.transactionPurpose && typeof doc.transactionPurpose === 'object' && doc.transactionPurpose.name
+    doc.transactionPurpose &&
+    typeof doc.transactionPurpose === 'object' &&
+    doc.transactionPurpose.name
       ? String(doc.transactionPurpose.name)
       : undefined,
   particulars: doc.particulars ? String(doc.particulars) : undefined,
@@ -1329,6 +1331,52 @@ export async function getUserTransactionPreviewTableColumnsConfig(): Promise<{
   }
 }
 
+const isTransientMongoWriteConflict = (error: unknown): boolean => {
+  const message =
+    typeof error === 'object' && error !== null && 'message' in error
+      ? String((error as { message?: unknown }).message || '')
+      : String(error || '')
+
+  const normalizedMessage = message.toLowerCase()
+
+  return (
+    normalizedMessage.includes('write conflict') ||
+    normalizedMessage.includes('yielding is disabled') ||
+    normalizedMessage.includes('please retry your operation') ||
+    normalizedMessage.includes('transaction')
+  )
+}
+
+const sleep = async (ms: number): Promise<void> => {
+  await new Promise((resolve) => setTimeout(resolve, ms))
+}
+
+const withWriteConflictRetry = async <T>(
+  operation: () => Promise<T>,
+  options: { maxRetries?: number; initialDelayMs?: number } = {},
+): Promise<T> => {
+  const maxRetries = options.maxRetries ?? 3
+  const initialDelayMs = options.initialDelayMs ?? 80
+
+  let attempt = 0
+
+  while (true) {
+    try {
+      return await operation()
+    } catch (error) {
+      attempt += 1
+      const shouldRetry = attempt <= maxRetries && isTransientMongoWriteConflict(error)
+
+      if (!shouldRetry) {
+        throw error
+      }
+
+      const backoff = initialDelayMs * attempt
+      await sleep(backoff)
+    }
+  }
+}
+
 export async function saveTransactionTableColumns(columns: string[]): Promise<{
   success: boolean
   error?: string
@@ -1381,47 +1429,49 @@ export async function saveTransactionTableColumns(columns: string[]): Promise<{
       ),
     )
 
-    const payload = await getPayload({ config })
-    const existing = await payload.find({
-      collection: 'user-configurations',
-      where: {
-        user: {
-          equals: session.user.id,
+    await withWriteConflictRetry(async () => {
+      const payload = await getPayload({ config })
+      const existing = await payload.find({
+        collection: 'user-configurations',
+        where: {
+          user: {
+            equals: session.user.id,
+          },
         },
-      },
-      depth: 0,
-      limit: 1,
-      overrideAccess: true,
+        depth: 0,
+        limit: 1,
+        overrideAccess: true,
+      })
+
+      const existingDoc = existing.docs[0] as any | undefined
+
+      if (existingDoc?.id) {
+        await payload.update({
+          collection: 'user-configurations',
+          id: String(existingDoc.id),
+          data: {
+            transactionsConfig: {
+              ...(existingDoc.transactionsConfig || {}),
+              tableColumns: sanitizedColumns,
+            },
+          },
+          depth: 0,
+          overrideAccess: true,
+        })
+      } else {
+        await payload.create({
+          collection: 'user-configurations',
+          data: {
+            user: session.user.id,
+            transactionsConfig: {
+              tableColumns: sanitizedColumns,
+            },
+          },
+          depth: 0,
+          overrideAccess: true,
+        })
+      }
     })
-
-    const existingDoc = existing.docs[0] as any | undefined
-
-    if (existingDoc?.id) {
-      await payload.update({
-        collection: 'user-configurations',
-        id: String(existingDoc.id),
-        data: {
-          transactionsConfig: {
-            ...(existingDoc.transactionsConfig || {}),
-            tableColumns: sanitizedColumns,
-          },
-        },
-        depth: 0,
-        overrideAccess: true,
-      })
-    } else {
-      await payload.create({
-        collection: 'user-configurations',
-        data: {
-          user: session.user.id,
-          transactionsConfig: {
-            tableColumns: sanitizedColumns,
-          },
-        },
-        depth: 0,
-        overrideAccess: true,
-      })
-    }
 
     return { success: true }
   } catch (error) {
@@ -1482,47 +1532,49 @@ export async function saveTransactionPreviewTableColumns(columns: string[]): Pro
       ),
     )
 
-    const payload = await getPayload({ config })
-    const existing = await payload.find({
-      collection: 'user-configurations',
-      where: {
-        user: {
-          equals: session.user.id,
+    await withWriteConflictRetry(async () => {
+      const payload = await getPayload({ config })
+      const existing = await payload.find({
+        collection: 'user-configurations',
+        where: {
+          user: {
+            equals: session.user.id,
+          },
         },
-      },
-      depth: 0,
-      limit: 1,
-      overrideAccess: true,
+        depth: 0,
+        limit: 1,
+        overrideAccess: true,
+      })
+
+      const existingDoc = existing.docs[0] as any | undefined
+
+      if (existingDoc?.id) {
+        await payload.update({
+          collection: 'user-configurations',
+          id: String(existingDoc.id),
+          data: {
+            transactionsConfig: {
+              ...(existingDoc.transactionsConfig || {}),
+              previewTableColumns: sanitizedColumns,
+            },
+          },
+          depth: 0,
+          overrideAccess: true,
+        })
+      } else {
+        await payload.create({
+          collection: 'user-configurations',
+          data: {
+            user: session.user.id,
+            transactionsConfig: {
+              previewTableColumns: sanitizedColumns,
+            },
+          },
+          depth: 0,
+          overrideAccess: true,
+        })
+      }
     })
-
-    const existingDoc = existing.docs[0] as any | undefined
-
-    if (existingDoc?.id) {
-      await payload.update({
-        collection: 'user-configurations',
-        id: String(existingDoc.id),
-        data: {
-          transactionsConfig: {
-            ...(existingDoc.transactionsConfig || {}),
-            previewTableColumns: sanitizedColumns,
-          },
-        },
-        depth: 0,
-        overrideAccess: true,
-      })
-    } else {
-      await payload.create({
-        collection: 'user-configurations',
-        data: {
-          user: session.user.id,
-          transactionsConfig: {
-            previewTableColumns: sanitizedColumns,
-          },
-        },
-        depth: 0,
-        overrideAccess: true,
-      })
-    }
 
     return { success: true }
   } catch (error) {

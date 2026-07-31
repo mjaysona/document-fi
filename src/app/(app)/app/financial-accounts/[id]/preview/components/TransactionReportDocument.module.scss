@@ -15,6 +15,12 @@
   flex: 0 0 auto;
 }
 
+.pages__trailing-space {
+  flex: 0 0 var(--report-trailing-space, 0px);
+  width: var(--report-trailing-space, 0px);
+  height: 1px;
+}
+
 .document {
   width: 794px;
   min-height: 1123px;

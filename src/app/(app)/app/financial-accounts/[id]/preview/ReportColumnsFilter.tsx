@@ -101,14 +101,6 @@ export function ReportColumnsFilter({
     setStartingBalance(initialStartingBalance)
   }, [initialStartingBalance])
 
-  const pushColumnsToUrl = (nextColumns: string[]) => {
-    const params = new URLSearchParams(searchParams.toString())
-    params.set('cols', serializeReportColumnKeys(nextColumns))
-
-    const query = params.toString()
-    router.push(query ? `${pathname}?${query}` : pathname)
-  }
-
   const handleColumnsChange = (nextColumns: string[]) => {
     // When pills are reordered via withPillsReorder, onChange is called with the new order
     const nextColumnKeys = nextColumns as TransactionReportColumnKey[]
@@ -129,9 +121,9 @@ export function ReportColumnsFilter({
       return
     }
 
-    pushColumnsToUrl(selectedColumns)
-
     const params = new URLSearchParams(searchParams.toString())
+    params.set('cols', serializeReportColumnKeys(selectedColumns))
+
     const reportSectionsParam = selectedSections.join(',')
     if (reportSectionsParam) params.set('sections', reportSectionsParam)
     else params.delete('sections')

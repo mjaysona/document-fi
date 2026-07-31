@@ -26,7 +26,7 @@ import {
 } from './reportSections'
 import type { TransactionReportColumnKey } from './columns'
 import { ShareButton } from '@/app/(app)/app/financial-accounts/[id]/preview/ShareButton'
-import { PrintButton } from '@/app/(app)/app/records/quotations/[id]/preview/PrintButton'
+import { PrintButton } from '@/app/(app)/app/financial-accounts/[id]/preview/PrintButton'
 import { CONTAINER_BREAKPOINTS } from '@/constants/breakpoints'
 
 type Option = {
@@ -35,6 +35,7 @@ type Option = {
 }
 
 type PreviewControlPanelsProps = {
+  financialAccountId: string
   logoUrl?: string
   searchInput?: ReactNode
   initialStartingBalance?: string
@@ -47,6 +48,9 @@ type PreviewControlPanelsProps = {
   initialTransactionPurposes: string[]
   initialSourceAccounts: string[]
   initialDestinationAccounts: string[]
+  initialShareToken?: string
+  initialShareExpiresAt?: string
+  initialShareIsRevoked?: boolean
   transactionPurposeOptions: Option[]
   bankOptions: Option[]
   toolbarLeft?: ReactNode
@@ -61,6 +65,7 @@ const serializeCsv = (values: string[]): string => {
 }
 
 export function PreviewControlPanels({
+  financialAccountId,
   logoUrl,
   searchInput,
   initialStartingBalance,
@@ -73,6 +78,9 @@ export function PreviewControlPanels({
   initialTransactionPurposes,
   initialSourceAccounts,
   initialDestinationAccounts,
+  initialShareToken,
+  initialShareExpiresAt,
+  initialShareIsRevoked,
   transactionPurposeOptions,
   bankOptions,
   toolbarLeft,
@@ -245,7 +253,12 @@ export function PreviewControlPanels({
             <Settings size={16} />
           </ActionIcon>
           <PrintButton />
-          <ShareButton />
+          <ShareButton
+            financialAccountId={financialAccountId}
+            initialShareToken={initialShareToken}
+            initialShareExpiresAt={initialShareExpiresAt}
+            initialIsRevoked={initialShareIsRevoked}
+          />
         </Group>
       </Group>
 

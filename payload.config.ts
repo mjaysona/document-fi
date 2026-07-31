@@ -44,6 +44,7 @@ import Transactions from './src/collections/Transactions'
 import TransactionPurposes from './src/collections/TransactionPurposes'
 import TransactionReceipts from './src/collections/TransactionReceipts'
 import UserConfigurations from './src/collections/UserConfigurations'
+import SharedReportLinks from './src/collections/SharedReportLinks'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -83,6 +84,7 @@ export default buildConfig({
     TransactionPurposes,
     Transactions,
     TransactionReceipts,
+    SharedReportLinks,
     UserConfigurations,
     Quotes,
     WeightBillReceipts,

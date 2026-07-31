@@ -1,0 +1,102 @@
+.page {
+  min-height: 100vh;
+  background: #f1f3f5;
+  --page-inline-pad: clamp(12px, 4vw, 64px);
+  --page-top-pad: clamp(16px, 3vw, 24px);
+  --page-bottom-pad: clamp(32px, 6vw, 56px);
+  --report-top-pad: clamp(16px, 4vw, 32px);
+  --report-bottom-pad: clamp(40px, 8vw, 64px);
+}
+
+.wrapper {
+  padding: var(--page-top-pad) 0 var(--page-bottom-pad);
+}
+
+.toolbarRow {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: #f1f3f5;
+  padding-bottom: 12px;
+  padding-inline: var(--page-inline-pad);
+}
+
+.toolbar {
+  width: 100%;
+  margin: 0 auto 16px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.print-area__wrapper {
+  overflow-x: auto;
+  padding-top: var(--report-top-pad);
+  padding-right: 0;
+  padding-bottom: var(--report-bottom-pad);
+  padding-left: var(--page-inline-pad);
+  display: flex;
+  justify-content: center;
+}
+
+.print-area {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  flex: 1 1 auto;
+  padding: 0;
+  --report-trailing-space: var(--page-inline-pad);
+}
+
+@media (min-width: 1024px) {
+  .print-area {
+    min-width: 953px;
+  }
+}
+
+@media print {
+  .page {
+    background: #fff;
+    min-height: 0;
+  }
+
+  .wrapper {
+    padding: 0 !important;
+  }
+
+  .toolbarRow {
+    display: none !important;
+  }
+
+  .toolbar {
+    display: none !important;
+  }
+
+  .print-area__wrapper {
+    overflow: visible !important;
+    padding: 0 !important;
+    display: block !important;
+  }
+
+  .print-area {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    flex: none;
+  }
+
+  @page {
+    size: A4 portrait;
+    margin: 14mm;
+  }
+}
+
+.unavailable {
+  max-width: 760px;
+  margin: 40px auto;
+  text-align: center;
+  padding-inline: var(--page-inline-pad);
+}
