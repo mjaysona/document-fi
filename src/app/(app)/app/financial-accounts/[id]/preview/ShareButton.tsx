@@ -14,6 +14,7 @@ import {
   TextInput,
   Tooltip,
 } from '@mantine/core'
+import { useMediaQuery } from '@mantine/hooks'
 import { Share2, Copy, Check, Link2Off } from 'lucide-react'
 import { generateFinancialReportShareLink, revokeFinancialReportShareLink } from './shareActions'
 
@@ -59,6 +60,7 @@ export function ShareButton({
   const [isGenerating, setIsGenerating] = useState(false)
   const [isRevoking, setIsRevoking] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const isMobile = useMediaQuery('(max-width: 40em)')
 
   const baseUrl =
     typeof window !== 'undefined'
@@ -130,25 +132,37 @@ export function ShareButton({
               <Text size="sm" c="dimmed">
                 {formatExpiry(shareExpiresAt)}
               </Text>
-              <Group gap="xs" wrap="nowrap">
+              <Group gap="xs" align="stretch" wrap={isMobile ? 'wrap' : 'nowrap'}>
                 <TextInput
                   value={shareUrl}
                   readOnly
-                  style={{ flex: 1 }}
+                  style={{ flex: 1, minWidth: 0 }}
                   styles={{ input: { fontFamily: 'monospace', fontSize: 12 } }}
                 />
                 <CopyButton value={shareUrl} timeout={2000}>
                   {({ copied, copy }) => (
-                    <Tooltip label={copied ? 'Copied!' : 'Copy link'} withArrow>
-                      <ActionIcon
+                    isMobile ? (
+                      <Button
                         variant={copied ? 'filled' : 'default'}
                         color={copied ? 'teal' : undefined}
+                        leftSection={copied ? <Check size={14} /> : <Copy size={14} />}
                         onClick={copy}
-                        size="lg"
+                        fullWidth
                       >
-                        {copied ? <Check size={16} /> : <Copy size={16} />}
-                      </ActionIcon>
-                    </Tooltip>
+                        {copied ? 'Copied' : 'Copy link'}
+                      </Button>
+                    ) : (
+                      <Tooltip label={copied ? 'Copied!' : 'Copy link'} withArrow>
+                        <ActionIcon
+                          variant={copied ? 'filled' : 'default'}
+                          color={copied ? 'teal' : undefined}
+                          onClick={copy}
+                          size="lg"
+                        >
+                          {copied ? <Check size={16} /> : <Copy size={16} />}
+                        </ActionIcon>
+                      </Tooltip>
+                    )
                   )}
                 </CopyButton>
               </Group>
