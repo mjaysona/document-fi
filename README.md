@@ -104,6 +104,54 @@ pnpm run assign user        # Assign roles to users
 pnpm run assign tenant-user # Assign tenant roles
 ```
 
+## Deployment
+
+Production deployment is handled by the [deployment workflow](.github/workflows/deploy.yml). It is a manual GitHub Actions workflow; it does not deploy automatically when code is pushed.
+
+### One-time server setup
+
+The workflow deploys to a Linux droplet over SSH. Before the first deployment, configure the server to:
+
+- Provide a compatible Node.js runtime (the workflow builds with Node.js 22), npm, and PM2.
+- Have the `/var/www/document-fi` directory available to the deployment user. The workflow installs pnpm 10 on the server if needed.
+- Have the application's production environment variables available at runtime. The workflow creates `.env.local` on the GitHub runner for migrations and the build, but does not copy it to the droplet. Keep runtime secrets on the server or provide them through the process environment.
+- Run the app through PM2 under the name `document-fi`. The workflow starts it on the first deploy and restarts it on later deploys.
+- Allow the GitHub Actions runner to reach the configured SSH host and port.
+
+The workflow does not configure the droplet's firewall, web server/reverse proxy, or TLS. Configure those separately if the app should be reachable through a public hostname; the Next.js server uses port 3000 by default.
+
+### GitHub Actions secrets
+
+Add these repository secrets under **Settings → Secrets and variables → Actions**:
+
+| Secret | Purpose |
+| --- | --- |
+| `DROPLET_HOST` | Droplet IP address or SSH hostname |
+| `DROPLET_PORT` | SSH port |
+| `DROPLET_USER` | SSH deployment user |
+| `DROPLET_SSH_KEY` | Private SSH key for that user |
+| `DROPLET_SSH_PASSPHRASE` | Passphrase for the SSH key, if it has one |
+| `BUILD_ENV_FILE` | Full multiline `.env.local` contents used for migrations and build |
+| `MONGODB_ATLAS_PROJECT_ID` | MongoDB Atlas project ID |
+| `MONGODB_ATLAS_PUBLIC_API_KEY` | Atlas API public key |
+| `MONGODB_ATLAS_PRIVATE_API_KEY` | Atlas API private key |
+| `MONGODB_ATLAS_CLIENT_ID` | Atlas CLI client ID |
+| `MONGODB_ATLAS_CLIENT_SECRET` | Atlas CLI client secret |
+
+Include build-time variables such as `NEXT_PUBLIC_SERVER_URL` in `BUILD_ENV_FILE`; `NEXT_PUBLIC_*` values are embedded into the client bundle during the build. The Atlas API credentials let the workflow temporarily allowlist the GitHub runner's IP address, run Payload migrations, and then remove that IP from the Atlas access list.
+
+### Deploying
+
+1. Push the desired code to the repository's branch you intend to deploy.
+2. In GitHub, open **Actions**, select **Deploy**, and choose **Run workflow**.
+3. Wait for the workflow to finish, then check the site and the Actions logs if deployment fails.
+
+The workflow builds on GitHub, copies `.next`, `public`, and the required package/config files to `/var/www/document-fi`, installs production dependencies on the droplet, and restarts PM2. It does not copy the repository or `.env.local` to the server.
+
+### nip.io hostname
+
+This project has used a nip.io hostname containing the droplet's IP address as its public URL. nip.io resolves that hostname to the embedded IP; no separate DNS record is created by the workflow. Set `NEXT_PUBLIC_SERVER_URL` to the public URL in `BUILD_ENV_FILE` so it is available during the build. The nip.io hostname itself does not configure the droplet's firewall, reverse proxy, or HTTPS certificate; those remain separate server configuration.
+
 ## Project Structure
 
 ```
