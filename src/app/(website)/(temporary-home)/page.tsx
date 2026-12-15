@@ -36,7 +36,7 @@ export default async function HomePage() {
           <p className={styles.eyebrow}>
             <span /> Construction / Farming / Supplies
           </p>
-          <h1>richland</h1>
+          <h1>richland.</h1>
           <p className={styles['hero__heading']}>Grounded in work that builds and grows.</p>
           <p className={styles['hero__description']}>
             Bringing together businesses in construction, farming, and supplies. Our new website is
