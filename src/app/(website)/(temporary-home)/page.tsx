@@ -1,22 +1,11 @@
 import { Button } from '@/app/(app)/components/Button'
-import { auth } from '@/app/(app)/lib/auth'
 import { ArrowDownRight, ArrowUpRight } from 'lucide-react'
-import { headers as getHeaders } from 'next/headers'
 import Link from 'next/link'
-import { redirect } from 'next/navigation'
 import styles from './page.module.css'
 
 export const dynamic = 'force-dynamic'
 
-export default async function HomePage() {
-  const session = await auth.api.getSession({
-    headers: await getHeaders(),
-  })
-
-  if (session) {
-    redirect('/app')
-  }
-
+export default function HomePage() {
   return (
     <main className={styles.page}>
       <section className={styles.hero}>
