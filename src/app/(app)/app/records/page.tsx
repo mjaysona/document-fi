@@ -4,7 +4,7 @@ import { Card, Group, SimpleGrid, Text, UnstyledButton } from '@mantine/core'
 import { Fragment } from 'react'
 import { useRouter } from 'next/navigation'
 import classes from './page.module.scss'
-import { FileText, ReceiptText, Weight } from 'lucide-react'
+import { CalendarClock, FileText, ReceiptText, Weight } from 'lucide-react'
 
 export default function Page() {
   const router = useRouter()
@@ -44,6 +44,15 @@ export default function Page() {
             <ReceiptText size={32} />
             <Text size="xs" mt={7}>
               Transaction
+            </Text>
+          </UnstyledButton>
+          <UnstyledButton
+            className={classes.item}
+            onClick={() => router.push('/app/records/attendance')}
+          >
+            <CalendarClock size={32} />
+            <Text size="xs" mt={7}>
+              Attendance
             </Text>
           </UnstyledButton>
         </SimpleGrid>

@@ -47,6 +47,8 @@ import UserConfigurations from './src/collections/UserConfigurations'
 import SharedReportLinks from './src/collections/SharedReportLinks'
 import Clients from './src/collections/Clients'
 import Projects from './src/collections/Projects'
+import Attendance from './src/collections/Attendance'
+import AttendanceProofs from './src/collections/AttendanceProofs'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -78,6 +80,8 @@ export default buildConfig({
     Posts,
     Clients,
     Projects,
+    Attendance,
+    AttendanceProofs,
     UserPreferences,
     Vehicles,
     Equipment,
@@ -190,6 +194,9 @@ export default buildConfig({
               },
               'transaction-receipts': {
                 prefix: 'app/transactions',
+              },
+              'attendance-proofs': {
+                prefix: 'app/attendance',
               },
               'equipment-media': {
                 prefix: 'app/equipment',

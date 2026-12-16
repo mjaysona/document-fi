@@ -4,6 +4,11 @@ import { withPayload } from '@payloadcms/next/withPayload'
 const nextConfig = {
   // Your Next.js config here
   reactCompiler: false,
+  experimental: {
+    serverActions: {
+      bodySizeLimit: '12mb',
+    },
+  },
   // Your Next.js config here
   turbopack: { root: process.cwd() },
   async rewrites() {

@@ -72,6 +72,8 @@ export interface Config {
     posts: Post;
     clients: Client;
     projects: Project;
+    attendance: Attendance;
+    'attendance-proofs': AttendanceProof;
     'user-preferences': UserPreference;
     vehicles: Vehicle;
     equipment: Equipment;
@@ -104,6 +106,8 @@ export interface Config {
     posts: PostsSelect<false> | PostsSelect<true>;
     clients: ClientsSelect<false> | ClientsSelect<true>;
     projects: ProjectsSelect<false> | ProjectsSelect<true>;
+    attendance: AttendanceSelect<false> | AttendanceSelect<true>;
+    'attendance-proofs': AttendanceProofsSelect<false> | AttendanceProofsSelect<true>;
     'user-preferences': UserPreferencesSelect<false> | UserPreferencesSelect<true>;
     vehicles: VehiclesSelect<false> | VehiclesSelect<true>;
     equipment: EquipmentSelect<false> | EquipmentSelect<true>;
@@ -329,6 +333,43 @@ export interface Project {
   remainingBalance?: number | null;
   updatedAt: string;
   createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "attendance".
+ */
+export interface Attendance {
+  id: string;
+  employee: string | User;
+  timeIn: string;
+  timeOut?: string | null;
+  type: 'lunch' | 'work' | 'travel' | 'overtime';
+  location: 'office' | 'field';
+  remarks?: string | null;
+  proofType?: ('photo' | 'document' | 'other') | null;
+  proof?: (string | null) | AttendanceProof;
+  status: 'pending' | 'approved' | 'rejected';
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "attendance-proofs".
+ */
+export interface AttendanceProof {
+  id: string;
+  prefix?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -868,6 +909,14 @@ export interface PayloadLockedDocument {
         value: string | Project;
       } | null)
     | ({
+        relationTo: 'attendance';
+        value: string | Attendance;
+      } | null)
+    | ({
+        relationTo: 'attendance-proofs';
+        value: string | AttendanceProof;
+      } | null)
+    | ({
         relationTo: 'user-preferences';
         value: string | UserPreference;
       } | null)
@@ -1092,6 +1141,41 @@ export interface ProjectsSelect<T extends boolean = true> {
   remainingBalance?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "attendance_select".
+ */
+export interface AttendanceSelect<T extends boolean = true> {
+  employee?: T;
+  timeIn?: T;
+  timeOut?: T;
+  type?: T;
+  location?: T;
+  remarks?: T;
+  proofType?: T;
+  proof?: T;
+  status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "attendance-proofs_select".
+ */
+export interface AttendanceProofsSelect<T extends boolean = true> {
+  prefix?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+  focalX?: T;
+  focalY?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

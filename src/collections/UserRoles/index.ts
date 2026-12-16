@@ -13,6 +13,7 @@ import { selectedItemsField } from '@/fields/NonRepeatingArraySelectField'
 
 const configurableCollections = [
   'accounts',
+  'attendance',
   'banks',
   'clients',
   'financial-accounts',

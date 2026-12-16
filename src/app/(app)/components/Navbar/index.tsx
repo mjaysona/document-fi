@@ -10,6 +10,7 @@ import {
   ChevronDown,
   ChevronUp,
   BriefcaseBusiness,
+  CalendarClock,
   FileText,
   LayoutDashboard,
   // Landmark,
@@ -17,6 +18,7 @@ import {
   Settings,
   Users,
   Weight,
+  Wrench,
 } from 'lucide-react'
 import { usePathname, useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
@@ -36,6 +38,7 @@ export const Navbar = ({
 }: NavbarProps) => {
   const [isSigningOut, setIsSigningOut] = useState<Boolean>(false)
   const [recordsOpened, setRecordsOpened] = useState(true)
+  const [toolingOpened, setToolingOpened] = useState(true)
   const router = useRouter()
   const pathname = usePathname()
   const { user } = useAuth()
@@ -45,6 +48,7 @@ export const Navbar = ({
   const isWeightBillsActive = pathname.startsWith('/app/records/weight-bills')
   const isQuotationsActive = pathname.startsWith('/app/records/quotations')
   const isTransactionsActive = pathname.startsWith('/app/records/transactions')
+  const isAttendanceActive = pathname.startsWith('/app/records/attendance')
   const isClientsActive = pathname.startsWith('/app/clients')
   const isProjectsActive = pathname.startsWith('/app/projects')
 
@@ -112,6 +116,32 @@ export const Navbar = ({
           active: isTransactionsActive,
           hidden: !hasReadAccess,
         },
+        {
+          id: 'attendance',
+          label: 'Attendance',
+          icon: CalendarClock,
+          path: '/app/records/attendance',
+          active: isAttendanceActive,
+          hidden: false,
+        },
+      ],
+    },
+    {
+      id: 'tooling',
+      label: 'Tooling',
+      icon: Wrench,
+      path: '/app/tooling/time-clock',
+      active: pathname.startsWith('/app/tooling'),
+      opened: toolingOpened,
+      children: [
+        {
+          id: 'time-clock',
+          label: 'Time Clock',
+          icon: CalendarClock,
+          path: '/app/tooling/time-clock',
+          active: pathname === '/app/tooling/time-clock',
+          hidden: false,
+        },
       ],
     },
   ]
@@ -169,7 +199,7 @@ export const Navbar = ({
                 </Menu.Target>
 
                 <Menu.Dropdown>
-                  <Menu.Item
+                  {/* <Menu.Item
                     leftSection={<LayoutDashboard size={16} />}
                     onClick={() => navigateTo('/app/records/weight-bills/new')}
                   >
@@ -180,7 +210,7 @@ export const Navbar = ({
                     onClick={() => navigateTo('/app/records/quotations/add')}
                   >
                     Quotation
-                  </Menu.Item>
+                  </Menu.Item> */}
                   <Menu.Item
                     leftSection={<FileText size={16} />}
                     onClick={() => navigateTo('/app/records/transactions/add')}
@@ -233,8 +263,9 @@ export const Navbar = ({
                         return
                       }
 
-                      if (id === 'records' && children?.length) {
-                        setRecordsOpened((prev) => !prev)
+                      if ((id === 'records' || id === 'tooling') && children?.length) {
+                        if (id === 'records') setRecordsOpened((prev) => !prev)
+                        if (id === 'tooling') setToolingOpened((prev) => !prev)
                         return
                       }
 
