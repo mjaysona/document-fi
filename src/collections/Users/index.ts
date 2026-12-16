@@ -30,6 +30,21 @@ const Users: CollectionConfig = {
     externalUsersMe,
     externalUsersUpdateAccount,
   ],
+  hooks: {
+    beforeChange: [
+      ({ data, originalDoc }) => {
+        const nameParts = ['firstName', 'middleName', 'lastName']
+          .map((field) => {
+            const value = data[field] ?? originalDoc?.[field]
+            return typeof value === 'string' ? value.trim() : ''
+          })
+          .filter(Boolean)
+
+        if (nameParts.length > 0) data.name = nameParts.join(' ')
+        return data
+      },
+    ],
+  },
   fields: [
     {
       type: 'relationship',
@@ -78,6 +93,26 @@ const Users: CollectionConfig = {
             {
               name: 'image',
               label: 'Image',
+              type: 'text',
+            },
+          ],
+        },
+        {
+          type: 'row',
+          fields: [
+            {
+              name: 'firstName',
+              label: 'First Name',
+              type: 'text',
+            },
+            {
+              name: 'middleName',
+              label: 'Middle Name',
+              type: 'text',
+            },
+            {
+              name: 'lastName',
+              label: 'Last Name',
               type: 'text',
             },
           ],

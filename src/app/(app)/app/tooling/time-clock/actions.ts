@@ -4,35 +4,86 @@ import { auth } from '@/app/(app)/lib/auth'
 import { headers } from 'next/headers'
 import { getPayload } from 'payload'
 import config from '~/payload.config'
-import { hasReadPermission } from '@/utilities/getRolePermissions'
 
-export type AttendanceType = 'lunch' | 'work' | 'travel' | 'overtime'
-export type AttendanceLocation = 'office' | 'field'
-export type AttendanceProof = 'photo' | 'document' | 'other'
+export type AttendanceType = 'work' | 'lunch' | 'overtime'
+export type AttendanceDirection = 'in' | 'out'
 
 export type AttendanceEntry = {
   id: string
-  timeIn: string
-  timeOut: string | null
+  name: string
   type: AttendanceType
-  location: AttendanceLocation
-  remarks: string
-  proofType: AttendanceProof | ''
-  hasProof: boolean
-  userName: string
-  status: 'pending' | 'approved' | 'rejected'
+  direction: AttendanceDirection
+  dateTime: string
+  latitude: number | null
+  longitude: number | null
+  photoUrl: string | null
 }
 
 type ActionResult<T> = { success: true; data: T } | { success: false; error: string }
 
+export type AttendanceUserOption = {
+  value: string
+  label: string
+}
+
 async function getAttendanceContext() {
   const session = await auth.api.getSession({ headers: await headers() })
   const userId = session?.user?.id
-  if (!userId) throw new Error('You must be signed in to use Time Clock.')
+  if (!userId) throw new Error('You must be signed in to submit attendance.')
 
   return {
     userId: String(userId),
     payload: await getPayload({ config }),
+  }
+}
+
+function getUserDisplayName(user: Record<string, unknown> | null | undefined): string {
+  if (!user) return 'Unknown user'
+
+  const nameParts = ['firstName', 'middleName', 'lastName']
+    .map((field) => (typeof user[field] === 'string' ? user[field].trim() : ''))
+    .filter(Boolean)
+  if (nameParts.length > 0) return nameParts.join(' ')
+
+  for (const field of ['name', 'email', 'id']) {
+    if (typeof user[field] === 'string' && user[field]) return user[field]
+  }
+  return 'Unknown user'
+}
+
+export async function getAttendanceUsers(): Promise<ActionResult<AttendanceUserOption[]>> {
+  try {
+    const { payload } = await getAttendanceContext()
+    const users: AttendanceUserOption[] = []
+    let page = 1
+
+    while (true) {
+      const result = await payload.find({
+        collection: 'users',
+        sort: 'name',
+        page,
+        limit: 200,
+        depth: 0,
+        overrideAccess: true,
+      })
+
+      users.push(
+        ...result.docs.map((user) => ({
+          value: String(user.id),
+          label: getUserDisplayName(user as unknown as Record<string, unknown>),
+        })),
+      )
+
+      if (page >= result.totalPages) break
+      page += 1
+    }
+
+    return { success: true, data: users }
+  } catch (error) {
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Unable to load users.',
+    }
   }
 }
 
@@ -41,77 +92,48 @@ function toEntry(record: Record<string, unknown>): AttendanceEntry {
     record.employee && typeof record.employee === 'object'
       ? (record.employee as Record<string, unknown>)
       : null
-  const userId = relatedUser?.id ?? record.employee
+  const location =
+    record.location && typeof record.location === 'object'
+      ? (record.location as Record<string, unknown>)
+      : null
+  const photo =
+    record.photo && typeof record.photo === 'object'
+      ? (record.photo as Record<string, unknown>)
+      : null
+  const photoFileName = typeof photo?.filename === 'string' ? photo.filename : ''
 
   return {
     id: String(record.id),
-    timeIn: String(record.timeIn),
-    timeOut: record.timeOut ? String(record.timeOut) : null,
+    name: (typeof record.name === 'string' && record.name) || getUserDisplayName(relatedUser),
     type: String(record.type) as AttendanceType,
-    location: String(record.location) as AttendanceLocation,
-    remarks: typeof record.remarks === 'string' ? record.remarks : '',
-    proofType: (typeof record.proofType === 'string' ? record.proofType : '') as
-      | AttendanceProof
-      | '',
-    hasProof: Boolean(record.proof),
-    status: String(record.status) as AttendanceEntry['status'],
-    userName:
-      (typeof relatedUser?.name === 'string' && relatedUser.name) ||
-      (typeof relatedUser?.email === 'string' && relatedUser.email) ||
-      String(userId || 'Unknown user'),
+    direction: String(record.direction) as AttendanceDirection,
+    dateTime: String(record.dateTime),
+    latitude: typeof location?.latitude === 'number' ? location.latitude : null,
+    longitude: typeof location?.longitude === 'number' ? location.longitude : null,
+    photoUrl:
+      (typeof photo?.url === 'string' && photo.url) ||
+      (photoFileName ? `/api/attendance-proofs/file/${encodeURIComponent(photoFileName)}` : null),
   }
 }
 
-export async function getAttendanceData(includeAllEntries = false): Promise<
-  ActionResult<{
-    activeEntry: AttendanceEntry | null
-    entries: AttendanceEntry[]
-  }>
-> {
+export async function getAttendanceData(
+  includeAllEntries = false,
+): Promise<ActionResult<AttendanceEntry[]>> {
   try {
     const { userId, payload } = await getAttendanceContext()
-    let canViewAllEntries = false
-    if (includeAllEntries) {
-      const currentUser = await payload.findByID({
-        collection: 'users',
-        id: userId,
-        depth: 2,
-        overrideAccess: true,
-      })
-      canViewAllEntries = hasReadPermission(currentUser, 'attendance')
-    }
 
-    const [activeResult, entriesResult] = await Promise.all([
-      payload.find({
-        collection: 'attendance',
-        where: {
-          and: [{ employee: { equals: userId } }, { timeOut: { exists: false } }],
-        },
-        sort: '-timeIn',
-        limit: 1,
-        depth: 0,
-        overrideAccess: true,
-      }),
-      payload.find({
-        collection: 'attendance',
-        ...(canViewAllEntries ? {} : { where: { employee: { equals: userId } } }),
-        sort: '-timeIn',
-        limit: 50,
-        depth: 1,
-        overrideAccess: true,
-      }),
-    ])
+    const result = await payload.find({
+      collection: 'attendance',
+      ...(includeAllEntries ? {} : { where: { employee: { equals: userId } } }),
+      sort: '-dateTime',
+      limit: 50,
+      depth: 1,
+      overrideAccess: true,
+    })
 
     return {
       success: true,
-      data: {
-        activeEntry: activeResult.docs[0]
-          ? toEntry(activeResult.docs[0] as unknown as Record<string, unknown>)
-          : null,
-        entries: entriesResult.docs.map((record) =>
-          toEntry(record as unknown as Record<string, unknown>),
-        ),
-      },
+      data: result.docs.map((record) => toEntry(record as unknown as Record<string, unknown>)),
     }
   } catch (error) {
     return {
@@ -121,135 +143,97 @@ export async function getAttendanceData(includeAllEntries = false): Promise<
   }
 }
 
-export async function clockIn(formData: FormData): Promise<ActionResult<null>> {
-  let uploadedProofId: string | undefined
+export async function submitAttendance(formData: FormData): Promise<ActionResult<null>> {
+  let uploadedPhotoId: string | undefined
   let payloadClient: Awaited<ReturnType<typeof getPayload>> | undefined
 
   try {
-    const { userId, payload } = await getAttendanceContext()
+    const { payload } = await getAttendanceContext()
     payloadClient = payload
+
+    const employeeId = String(formData.get('employee') || '')
     const type = String(formData.get('type') || '') as AttendanceType
-    const location = String(formData.get('location') || '') as AttendanceLocation
-    const proofTypeValue = String(formData.get('proofType') || '')
-    const remarks = String(formData.get('remarks') || '')
-    const proofFileValue = formData.get('proofFile')
-    const proofFile =
-      proofFileValue instanceof File && proofFileValue.size > 0 ? proofFileValue : null
-    const validTypes: AttendanceType[] = ['lunch', 'work', 'travel', 'overtime']
-    const validLocations: AttendanceLocation[] = ['office', 'field']
-    const validProofs: AttendanceProof[] = ['photo', 'document', 'other']
+    const direction = String(formData.get('direction') || '') as AttendanceDirection
+    const dateTimeValue = String(formData.get('dateTime') || '')
+    const latitude = Number(formData.get('latitude'))
+    const longitude = Number(formData.get('longitude'))
+    const photoValue = formData.get('photo')
+    const photo = photoValue instanceof File && photoValue.size > 0 ? photoValue : null
+    const validTypes: AttendanceType[] = ['work', 'lunch', 'overtime']
+    const validDirections: AttendanceDirection[] = ['in', 'out']
+    const parsedDateTime = new Date(dateTimeValue)
 
-    if (!validTypes.includes(type) || !validLocations.includes(location)) {
-      throw new Error('Choose a valid attendance type and location.')
+    if (!validTypes.includes(type)) throw new Error('Choose a valid attendance type.')
+    if (!validDirections.includes(direction)) throw new Error('Choose In or Out.')
+    if (!employeeId) throw new Error('Choose a user for this attendance entry.')
+    if (Number.isNaN(parsedDateTime.getTime())) {
+      throw new Error('The photo does not contain a valid capture date and time.')
     }
-    if (proofTypeValue && !validProofs.includes(proofTypeValue as AttendanceProof)) {
-      throw new Error('Choose a valid proof type.')
+    if (
+      !Number.isFinite(latitude) ||
+      !Number.isFinite(longitude) ||
+      latitude < -90 ||
+      latitude > 90 ||
+      longitude < -180 ||
+      longitude > 180
+    ) {
+      throw new Error('The photo does not contain valid GPS coordinates.')
     }
-    if (remarks.length > 1000) throw new Error('Remarks must be 1000 characters or fewer.')
-    if (proofFile && proofFile.size > 10 * 1024 * 1024) {
-      throw new Error('Proof files must be 10 MB or smaller.')
-    }
-    if (proofFile && !proofFile.type.startsWith('image/') && proofFile.type !== 'application/pdf') {
-      throw new Error('Proof files must be an image or PDF.')
-    }
+    if (!photo) throw new Error('Capture a photo before submitting attendance.')
+    if (photo.size > 10 * 1024 * 1024) throw new Error('Photos must be 10 MB or smaller.')
+    if (!photo.type.startsWith('image/')) throw new Error('Choose a valid image file.')
 
-    const activeResult = await payload.find({
-      collection: 'attendance',
-      where: {
-        and: [{ employee: { equals: userId } }, { timeOut: { exists: false } }],
-      },
-      limit: 1,
+    const user = await payload.findByID({
+      collection: 'users',
+      id: employeeId,
       depth: 0,
       overrideAccess: true,
     })
-    if (activeResult.docs.length > 0) {
-      throw new Error('Clock out of your active entry before starting another one.')
-    }
-
-    let proofType = proofTypeValue as AttendanceProof | ''
-    if (proofFile) {
-      if (!proofType) proofType = proofFile.type === 'application/pdf' ? 'document' : 'photo'
-      const buffer = Buffer.from(await proofFile.arrayBuffer())
-      const uploadedProof = await payload.create({
-        collection: 'attendance-proofs',
-        data: {},
-        file: {
-          data: buffer,
-          name: proofFile.name,
-          mimetype: proofFile.type,
-          size: buffer.length,
-        },
-        depth: 0,
-        overrideAccess: true,
-      })
-      uploadedProofId = String(uploadedProof.id)
-    }
+    const photoBuffer = Buffer.from(await photo.arrayBuffer())
+    const uploadedPhoto = await payload.create({
+      collection: 'attendance-proofs',
+      data: {},
+      file: {
+        data: photoBuffer,
+        name: photo.name,
+        mimetype: photo.type,
+        size: photoBuffer.length,
+      },
+      depth: 0,
+      overrideAccess: true,
+    })
+    uploadedPhotoId = String(uploadedPhoto.id)
 
     await payload.create({
       collection: 'attendance',
       data: {
-        employee: userId,
-        timeIn: new Date().toISOString(),
+        employee: employeeId,
+        name: getUserDisplayName(user as unknown as Record<string, unknown>),
         type,
-        location,
-        remarks: remarks.trim(),
-        ...(proofType ? { proofType } : {}),
-        ...(uploadedProofId ? { proof: uploadedProofId } : {}),
-        status: 'pending',
+        direction,
+        dateTime: parsedDateTime.toISOString(),
+        location: { latitude, longitude },
+        photo: uploadedPhotoId,
       },
       overrideAccess: true,
     })
-    uploadedProofId = undefined
+    uploadedPhotoId = undefined
 
     return { success: true, data: null }
   } catch (error) {
-    if (uploadedProofId && payloadClient) {
+    if (uploadedPhotoId && payloadClient) {
       await payloadClient
         .delete({
           collection: 'attendance-proofs',
-          id: uploadedProofId,
+          id: uploadedPhotoId,
           overrideAccess: true,
         })
         .catch(() => undefined)
     }
+
     return {
       success: false,
-      error: error instanceof Error ? error.message : 'Unable to clock in.',
-    }
-  }
-}
-
-export async function clockOut(id: string): Promise<ActionResult<null>> {
-  try {
-    const { userId, payload } = await getAttendanceContext()
-    const result = await payload.find({
-      collection: 'attendance',
-      where: {
-        and: [{ id: { equals: id } }, { employee: { equals: userId } }],
-      },
-      limit: 1,
-      depth: 0,
-      overrideAccess: true,
-    })
-    const record = result.docs[0]
-    if (!record) throw new Error('Attendance entry not found.')
-    if (record.timeOut) throw new Error('This attendance entry is already closed.')
-
-    await payload.update({
-      collection: 'attendance',
-      id: record.id,
-      data: {
-        employee: userId,
-        timeOut: new Date().toISOString(),
-      },
-      overrideAccess: true,
-    })
-
-    return { success: true, data: null }
-  } catch (error) {
-    return {
-      success: false,
-      error: error instanceof Error ? error.message : 'Unable to clock out.',
+      error: error instanceof Error ? error.message : 'Unable to save attendance.',
     }
   }
 }

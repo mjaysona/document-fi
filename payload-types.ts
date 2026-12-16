@@ -180,6 +180,9 @@ export interface User {
   userRoles?: (string | UserRole)[] | null;
   name?: string | null;
   image?: string | null;
+  firstName?: string | null;
+  middleName?: string | null;
+  lastName?: string | null;
   providers?: {
     google?: {
       id?: string | null;
@@ -340,15 +343,16 @@ export interface Project {
  */
 export interface Attendance {
   id: string;
+  name: string;
   employee: string | User;
-  timeIn: string;
-  timeOut?: string | null;
-  type: 'lunch' | 'work' | 'travel' | 'overtime';
-  location: 'office' | 'field';
-  remarks?: string | null;
-  proofType?: ('photo' | 'document' | 'other') | null;
-  proof?: (string | null) | AttendanceProof;
-  status: 'pending' | 'approved' | 'rejected';
+  type: 'work' | 'lunch' | 'overtime';
+  direction: 'in' | 'out';
+  dateTime: string;
+  location: {
+    latitude: number;
+    longitude: number;
+  };
+  photo: string | AttendanceProof;
   updatedAt: string;
   createdAt: string;
 }
@@ -1046,6 +1050,9 @@ export interface UsersSelect<T extends boolean = true> {
   userRoles?: T;
   name?: T;
   image?: T;
+  firstName?: T;
+  middleName?: T;
+  lastName?: T;
   providers?:
     | T
     | {
@@ -1147,15 +1154,18 @@ export interface ProjectsSelect<T extends boolean = true> {
  * via the `definition` "attendance_select".
  */
 export interface AttendanceSelect<T extends boolean = true> {
+  name?: T;
   employee?: T;
-  timeIn?: T;
-  timeOut?: T;
   type?: T;
-  location?: T;
-  remarks?: T;
-  proofType?: T;
-  proof?: T;
-  status?: T;
+  direction?: T;
+  dateTime?: T;
+  location?:
+    | T
+    | {
+        latitude?: T;
+        longitude?: T;
+      };
+  photo?: T;
   updatedAt?: T;
   createdAt?: T;
 }

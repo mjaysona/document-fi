@@ -10,8 +10,8 @@ const readAttendanceProofs: Access<Record<string, unknown>> = async (args) =>
 const AttendanceProofs: CollectionConfig = {
   slug: 'attendance-proofs',
   labels: {
-    singular: 'Attendance Proof',
-    plural: 'Attendance Proofs',
+    singular: 'Attendance Photo',
+    plural: 'Attendance Photos',
   },
   access: {
     create: createAttendanceProofs,
@@ -20,7 +20,7 @@ const AttendanceProofs: CollectionConfig = {
     delete: () => false,
   },
   upload: {
-    mimeTypes: ['image/*', 'application/pdf'],
+    mimeTypes: ['image/*'],
   },
   admin: {
     group: {
