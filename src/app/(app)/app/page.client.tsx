@@ -28,7 +28,7 @@ type PageClientProps = {
 
 const formatCurrency = (value?: number) =>
   typeof value === 'number'
-    ? new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(value)
+    ? new Intl.NumberFormat('en-US', { style: 'currency', currency: 'PHP' }).format(value)
     : '—'
 
 const PageClient: React.FC<PageClientProps> = ({ recentTransactions, recentAccounts }) => {
@@ -131,7 +131,7 @@ const PageClient: React.FC<PageClientProps> = ({ recentTransactions, recentAccou
             </Button>
           </Paper>
         </Grid.Col>
-        <Grid.Col span={{ base: 12, md: 6 }}>
+        {/* <Grid.Col span={{ base: 12, md: 6 }}>
           <Paper withBorder p="md" radius="md" key="someTitle2">
             <Box>
               <Text
@@ -196,7 +196,7 @@ const PageClient: React.FC<PageClientProps> = ({ recentTransactions, recentAccou
               View all accounts
             </Button>
           </Paper>
-        </Grid.Col>
+        </Grid.Col> */}
       </Grid>
     </>
   )

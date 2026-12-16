@@ -112,7 +112,6 @@ export default function ProjectsPage() {
                   >
                     {project.name}
                   </Text>
-                  <BriefcaseBusiness className={classes.icon} size={22} strokeWidth={1.5} />
                 </Group>
 
                 {project.type === 'supplier' ? (
