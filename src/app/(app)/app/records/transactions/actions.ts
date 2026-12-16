@@ -51,6 +51,10 @@ export type ProjectOption = {
   id: string
   name: string
   clientId?: string
+  clientName?: string
+  type?: 'supplier'
+  contractPrice?: number
+  remainingBalance?: number
 }
 
 export type TransactionListItem = {
@@ -719,6 +723,19 @@ export async function getProjects(): Promise<{
             : doc.client
               ? String(doc.client)
               : undefined,
+        clientName:
+          doc.client && typeof doc.client === 'object' && doc.client.name
+            ? String(doc.client.name)
+            : undefined,
+        type: doc.type === 'supplier' ? 'supplier' : undefined,
+        contractPrice:
+          typeof doc.contractPrice === 'number' && Number.isFinite(doc.contractPrice)
+            ? doc.contractPrice
+            : undefined,
+        remainingBalance:
+          typeof doc.remainingBalance === 'number' && Number.isFinite(doc.remainingBalance)
+            ? doc.remainingBalance
+            : undefined,
       })),
     }
   } catch (error) {

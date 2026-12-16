@@ -314,6 +314,16 @@ export interface Client {
 export interface Project {
   id: string;
   name: string;
+  type?: 'supplier' | null;
+  contractPrice?: number | null;
+  /**
+   * Auto-synced from completed transactions linked to this project.
+   */
+  paid?: number | null;
+  /**
+   * Contract Price minus completed transaction amounts for this project.
+   */
+  remainingBalance?: number | null;
   client?: (string | null) | Client;
   updatedAt: string;
   createdAt: string;
@@ -593,7 +603,8 @@ export interface TransactionReceipt {
 export interface SharedReportLink {
   id: string;
   token: string;
-  financialAccount: string | FinancialAccount;
+  financialAccount?: (string | null) | FinancialAccount;
+  client?: (string | null) | Client;
   sharedBy: string | User;
   /**
    * Saved URL query snapshot used for rendering the shared report.
@@ -1064,6 +1075,10 @@ export interface ClientsSelect<T extends boolean = true> {
  */
 export interface ProjectsSelect<T extends boolean = true> {
   name?: T;
+  type?: T;
+  contractPrice?: T;
+  paid?: T;
+  remainingBalance?: T;
   client?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -1248,6 +1263,7 @@ export interface TransactionReceiptsSelect<T extends boolean = true> {
 export interface SharedReportLinksSelect<T extends boolean = true> {
   token?: T;
   financialAccount?: T;
+  client?: T;
   sharedBy?: T;
   snapshotQuery?: T;
   expiresAt?: T;

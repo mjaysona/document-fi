@@ -20,7 +20,14 @@ const SharedReportLinks: CollectionConfig = {
   },
   admin: {
     useAsTitle: 'token',
-    defaultColumns: ['financialAccount', 'sharedBy', 'expiresAt', 'isRevoked', 'createdAt'],
+    defaultColumns: [
+      'client',
+      'financialAccount',
+      'sharedBy',
+      'expiresAt',
+      'isRevoked',
+      'createdAt',
+    ],
   },
   fields: [
     {
@@ -39,7 +46,13 @@ const SharedReportLinks: CollectionConfig = {
       label: 'Financial Account',
       type: 'relationship',
       relationTo: 'financial-accounts',
-      required: true,
+      index: true,
+    },
+    {
+      name: 'client',
+      label: 'Client',
+      type: 'relationship',
+      relationTo: 'clients',
       index: true,
     },
     {

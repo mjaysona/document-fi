@@ -2,6 +2,7 @@ import type { CollectionConfig, Field } from 'payload'
 import { createdByField } from '@/fields/CreatedByField'
 import { updatedByField } from '@/fields/UpdatedByField'
 import { getAffectedAccountIds, getRecomputeHints, syncAccountBalances } from './balanceSync'
+import { getAffectedProjectIds, syncProjectPaid } from './projectPaidSync'
 import {
   createTransactions,
   readTransactions,
@@ -746,6 +747,14 @@ const Transactions: CollectionConfig = {
       async ({ doc, previousDoc, req }) => {
         if (req.context?.skipTransactionBalanceSync) return doc
 
+        await syncProjectPaid({
+          req,
+          projectIds: getAffectedProjectIds({
+            doc: doc as Record<string, unknown>,
+            previousDoc: previousDoc as Record<string, unknown>,
+          }),
+        })
+
         await syncAccountBalances({
           req,
           accountIds: getAffectedAccountIds({
@@ -764,6 +773,13 @@ const Transactions: CollectionConfig = {
     afterDelete: [
       async ({ doc, req }) => {
         if (req.context?.skipTransactionBalanceSync) return doc
+
+        await syncProjectPaid({
+          req,
+          projectIds: getAffectedProjectIds({
+            previousDoc: doc as Record<string, unknown>,
+          }),
+        })
 
         await syncAccountBalances({
           req,

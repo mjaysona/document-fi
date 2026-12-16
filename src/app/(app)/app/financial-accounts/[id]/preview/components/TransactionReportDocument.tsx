@@ -106,6 +106,7 @@ const renderCellValue = (row: TransactionReportTableRow, column: TransactionRepo
   if (column === 'transactionDate') return row.transactionDate
   if (column === 'sourceAccount') return row.sourceBank
   if (column === 'destinationAccount') return row.destinationBank
+  if (column === 'client') return row.client
   if (column === 'financialAccount') return row.financialAccount
   if (column === 'from') return row.from
   if (column === 'to') return row.to

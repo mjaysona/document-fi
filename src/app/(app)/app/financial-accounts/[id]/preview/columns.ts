@@ -5,6 +5,7 @@ export const TRANSACTION_REPORT_COLUMN_OPTIONS = [
   { value: 'transactionStatus', label: 'Status' },
   { value: 'sourceAccount', label: 'Source Bank' },
   { value: 'destinationAccount', label: 'Destination Bank' },
+  { value: 'client', label: 'Client' },
   { value: 'financialAccount', label: 'Financial Account' },
   { value: 'transactionPurpose', label: 'Transaction Purpose' },
   { value: 'from', label: 'From' },

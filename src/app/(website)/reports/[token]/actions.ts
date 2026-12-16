@@ -128,6 +128,26 @@ const mapTransactionDocToListItem = (doc: any): TransactionListItem => ({
     doc.transactionPurpose.name
       ? String(doc.transactionPurpose.name)
       : undefined,
+  clientId:
+    doc.client && typeof doc.client === 'object'
+      ? String(doc.client.id)
+      : doc.client
+        ? String(doc.client)
+        : undefined,
+  clientName:
+    doc.client && typeof doc.client === 'object' && doc.client.name
+      ? String(doc.client.name)
+      : undefined,
+  projectId:
+    doc.project && typeof doc.project === 'object'
+      ? String(doc.project.id)
+      : doc.project
+        ? String(doc.project)
+        : undefined,
+  projectName:
+    doc.project && typeof doc.project === 'object' && doc.project.name
+      ? String(doc.project.name)
+      : undefined,
   particulars: doc.particulars ? String(doc.particulars) : undefined,
   transactionType: normalizeTransactionType(doc.transactionType),
   financialAccountId:
@@ -279,16 +299,22 @@ export async function getPublicFinancialReport(token: string): Promise<{
       return { success: false, error: 'This share link has expired.' }
     }
 
+    const clientId =
+      link.client && typeof link.client === 'object'
+        ? String(link.client.id)
+        : String(link.client || '')
     const financialAccountId =
       link.financialAccount && typeof link.financialAccount === 'object'
         ? String(link.financialAccount.id)
         : String(link.financialAccount || '')
+    const isClientReport = Boolean(clientId)
+    const reportEntityId = clientId || financialAccountId
 
-    if (!financialAccountId) return { success: false, error: 'Shared report not found.' }
+    if (!reportEntityId) return { success: false, error: 'Shared report not found.' }
 
-    const account = await payload.findByID({
-      collection: 'financial-accounts',
-      id: financialAccountId,
+    const reportEntity = await payload.findByID({
+      collection: isClientReport ? 'clients' : 'financial-accounts',
+      id: reportEntityId,
       depth: 1,
       overrideAccess: true,
     })
@@ -308,7 +334,10 @@ export async function getPublicFinancialReport(token: string): Promise<{
     const sourceAccounts = queryParams.get('sourceAccounts') || undefined
     const destinationAccounts = queryParams.get('destinationAccounts') || undefined
 
-    const visibleColumns = parseReportColumnKeys(cols)
+    const parsedVisibleColumns = parseReportColumnKeys(cols)
+    const visibleColumns = isClientReport
+      ? parsedVisibleColumns.map((column) => (column === 'financialAccount' ? 'client' : column))
+      : parsedVisibleColumns
 
     let fromDate = parseDateInput(from, 'start')
     let toDate = parseDateInput(to, 'end')
@@ -317,11 +346,14 @@ export async function getPublicFinancialReport(token: string): Promise<{
       ;[fromDate, toDate] = [toDate, fromDate]
     }
 
-    const customStartingBalance = parseOptionalNumberInput(sb)
+    const customStartingBalance = isClientReport ? null : parseOptionalNumberInput(sb)
     const hasCustomStartingBalance = customStartingBalance !== null
     const transactionTypeFilter = parseTransactionTypeFilter(tt)
     const searchQuery = String(search || '').trim()
-    const visibleReportSections = parseReportSections(sections)
+    const parsedReportSections = parseReportSections(sections)
+    const visibleReportSections = isClientReport
+      ? parsedReportSections.filter((section) => section === 'date' || section === 'chart')
+      : parsedReportSections
 
     const initialFilterStatuses = parseCsvParam(statuses).filter(
       (value): value is TransactionStatus => value === 'completed' || value === 'failed',
@@ -337,8 +369,8 @@ export async function getPublicFinancialReport(token: string): Promise<{
       const result = await payload.find({
         collection: 'transactions',
         where: {
-          financialAccount: {
-            equals: financialAccountId,
+          [isClientReport ? 'client' : 'financialAccount']: {
+            equals: reportEntityId,
           },
         },
         sort: 'transactionDate',
@@ -356,7 +388,12 @@ export async function getPublicFinancialReport(token: string): Promise<{
       page = currentPage + 1
     }
 
-    const allTransactions = docs.map((doc) => mapTransactionDocToListItem(doc))
+    const allTransactions = docs.map((doc) => {
+      const item = mapTransactionDocToListItem(doc)
+      return isClientReport
+        ? { ...item, clientId, clientName: String(reportEntity.name || '') }
+        : item
+    })
 
     const searchedTransactions = searchQuery
       ? allTransactions.filter((item) => matchesSearchQuery(item, searchQuery))
@@ -406,16 +443,17 @@ export async function getPublicFinancialReport(token: string): Promise<{
       return true
     })
 
-    const startingBalance =
-      typeof account.startingBalance === 'number'
-        ? account.startingBalance
-        : Number(account.startingBalance || 0)
+    const startingBalance = isClientReport
+      ? 0
+      : typeof reportEntity.startingBalance === 'number'
+        ? reportEntity.startingBalance
+        : Number(reportEntity.startingBalance || 0)
 
     const report = buildTransactionReportData({
       header: {
-        title: String(account.name || ''),
-        logoUrl: logoUrl || account.primaryLogoUrl || null,
-        referenceNumber: String(account.id || ''),
+        title: String(reportEntity.name || ''),
+        logoUrl: logoUrl || (!isClientReport ? reportEntity.primaryLogoUrl : null) || null,
+        referenceNumber: String(reportEntity.id || ''),
         date: new Date().toISOString(),
         fromDate: fromDate ? toLocalDateOnly(fromDate) : null,
         toDate: toDate ? toLocalDateOnly(toDate) : null,
@@ -433,7 +471,7 @@ export async function getPublicFinancialReport(token: string): Promise<{
     return {
       success: true,
       data: {
-        accountName: String(account.name || 'Transaction Report'),
+        accountName: String(reportEntity.name || 'Transaction Report'),
         report,
         visibleColumns,
         transactionTypeFilter,

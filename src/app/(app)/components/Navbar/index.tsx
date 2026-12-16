@@ -9,11 +9,13 @@ import {
   ArrowRightFromLine,
   ChevronDown,
   ChevronUp,
+  BriefcaseBusiness,
   FileText,
   LayoutDashboard,
-  Landmark,
+  // Landmark,
   LogOut,
   Settings,
+  Users,
   Weight,
 } from 'lucide-react'
 import { usePathname, useRouter } from 'next/navigation'
@@ -43,21 +45,41 @@ export const Navbar = ({
   const isWeightBillsActive = pathname.startsWith('/app/records/weight-bills')
   const isQuotationsActive = pathname.startsWith('/app/records/quotations')
   const isTransactionsActive = pathname.startsWith('/app/records/transactions')
-  const isFinancialAccountsActive = pathname.startsWith('/app/financial-accounts')
+  const isClientsActive = pathname.startsWith('/app/clients')
+  const isProjectsActive = pathname.startsWith('/app/projects')
 
   useEffect(() => {
     if (isRecordsActive) setRecordsOpened(true)
   }, [isRecordsActive])
 
   const navItems = [
+    /*
     {
       id: 'financial-accounts',
       label: 'Financial Accounts',
       icon: Landmark,
       path: '/app/financial-accounts',
-      active: isFinancialAccountsActive,
+      active: pathname.startsWith('/app/financial-accounts'),
       hidden: false,
     },
+    */
+    {
+      id: 'clients',
+      label: 'Clients',
+      icon: Users,
+      path: '/app/clients',
+      active: isClientsActive,
+      hidden: false,
+    },
+    {
+      id: 'projects',
+      label: 'Projects',
+      icon: BriefcaseBusiness,
+      path: '/app/projects',
+      active: isProjectsActive,
+      hidden: false,
+    },
+
     {
       id: 'records',
       label: 'Records',
@@ -66,22 +88,22 @@ export const Navbar = ({
       active: isRecordsActive && !isWeightBillsActive && !isQuotationsActive,
       opened: recordsOpened,
       children: [
-        {
-          id: 'weight-bills',
-          label: 'Weight Bills',
-          icon: Weight,
-          path: '/app/records/weight-bills',
-          active: isWeightBillsActive,
-          hidden: false,
-        },
-        {
-          id: 'quotations',
-          label: 'Quotations',
-          icon: FileText,
-          path: '/app/records/quotations',
-          active: isQuotationsActive,
-          hidden: false,
-        },
+        // {
+        //   id: 'weight-bills',
+        //   label: 'Weight Bills',
+        //   icon: Weight,
+        //   path: '/app/records/weight-bills',
+        //   active: isWeightBillsActive,
+        //   hidden: false,
+        // },
+        // {
+        //   id: 'quotations',
+        //   label: 'Quotations',
+        //   icon: FileText,
+        //   path: '/app/records/quotations',
+        //   active: isQuotationsActive,
+        //   hidden: false,
+        // },
         {
           id: 'transactions',
           label: 'Transactions',

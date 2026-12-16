@@ -27,6 +27,7 @@ export type TransactionReportTableRow = {
   updatedAt: string
   sourceBank: string
   destinationBank: string
+  client: string
   financialAccount: string
   status: string
   from: string
@@ -243,6 +244,7 @@ export function buildTransactionReportData(args: {
     updatedAt: formatDate(item.lastUpdated),
     sourceBank: normalizeString(item.sourceAccountName),
     destinationBank: normalizeString(item.destinationAccountName),
+    client: normalizeString(item.clientName),
     financialAccount: normalizeString(item.financialAccountName),
     status: normalizeString(item.transactionStatus),
     from: normalizeString(item.from),
