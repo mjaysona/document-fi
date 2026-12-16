@@ -419,6 +419,18 @@ const Transactions: CollectionConfig = {
       relationTo: 'transaction-purposes',
     },
     {
+      name: 'client',
+      label: 'Client',
+      type: 'relationship',
+      relationTo: 'clients',
+    },
+    {
+      name: 'project',
+      label: 'Project',
+      type: 'relationship',
+      relationTo: 'projects',
+    },
+    {
       name: 'particulars',
       label: 'Particulars',
       type: 'textarea',

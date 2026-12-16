@@ -31,14 +31,18 @@ import {
   analyzeReceiptFile,
   createTransactionWithReceipt,
   deleteTransaction,
+  getClients,
   getBanks,
   getFinancialAccounts,
+  getProjects,
   getTransactionPurposes,
   getTransactionById,
   processTransactionReceipt,
   updateTransactionWithReceipt,
   type BankOption,
+  type ClientOption,
   type FinancialAccountOption,
+  type ProjectOption,
   type TransactionStatus,
   type TransactionPurposeOption,
   type TransactionType,
@@ -63,6 +67,8 @@ type TransactionFormValues = {
   transactionDate: string
   description: string
   transactionPurpose: string | null
+  client: string | null
+  project: string | null
   particulars: string
   transactionType: TransactionType | null
   sourceAccount: string | null
@@ -153,7 +159,9 @@ export default function AddTransactionPage() {
   const transactionId = params?.id
   const isEditMode = pathname?.includes('/app/records/transactions/') && pathname?.endsWith('/edit')
   const [banks, setBanks] = useState<BankOption[]>([])
+  const [clients, setClients] = useState<ClientOption[]>([])
   const [financialAccounts, setFinancialAccounts] = useState<FinancialAccountOption[]>([])
+  const [projects, setProjects] = useState<ProjectOption[]>([])
   const [transactionPurposes, setTransactionPurposes] = useState<TransactionPurposeOption[]>([])
   const [isLoading, setIsLoading] = useState(Boolean(isEditMode))
   const [isSaving, setIsSaving] = useState(false)
@@ -170,6 +178,8 @@ export default function AddTransactionPage() {
       transactionDate: '',
       description: '',
       transactionPurpose: null,
+      client: null,
+      project: null,
       particulars: '',
       transactionType: 'debit',
       sourceAccount: null,
@@ -346,6 +356,8 @@ export default function AddTransactionPage() {
       transactionDate: tx.transactionDate ?? '',
       description: tx.description,
       transactionPurpose: tx.transactionPurpose ?? null,
+      client: tx.client ?? null,
+      project: tx.project ?? null,
       particulars: tx.particulars ?? '',
       transactionType: tx.transactionType ?? null,
       destinationAccount: tx.destinationAccount ?? null,
@@ -489,16 +501,21 @@ export default function AddTransactionPage() {
     const load = async () => {
       setIsLoading(Boolean(isEditMode))
 
-      const [banksResult, accountsResult, purposesResult] = await Promise.all([
-        getBanks(),
-        getFinancialAccounts(),
-        getTransactionPurposes(),
-      ])
+      const [banksResult, accountsResult, purposesResult, clientsResult, projectsResult] =
+        await Promise.all([
+          getBanks(),
+          getFinancialAccounts(),
+          getTransactionPurposes(),
+          getClients(),
+          getProjects(),
+        ])
 
       if (!isMounted) return
       if (banksResult.success) setBanks(banksResult.data)
       if (accountsResult.success) setFinancialAccounts(accountsResult.data)
       if (purposesResult.success) setTransactionPurposes(purposesResult.data)
+      if (clientsResult.success) setClients(clientsResult.data)
+      if (projectsResult.success) setProjects(projectsResult.data)
 
       if (!isEditMode) {
         setIsLoading(false)
@@ -528,6 +545,8 @@ export default function AddTransactionPage() {
         transactionDate: tx.transactionDate ?? '',
         description: tx.description,
         transactionPurpose: tx.transactionPurpose ?? null,
+        client: tx.client ?? null,
+        project: tx.project ?? null,
         particulars: tx.particulars ?? '',
         transactionType: tx.transactionType ?? null,
         destinationAccount: tx.destinationAccount ?? null,
@@ -720,6 +739,8 @@ export default function AddTransactionPage() {
     if (form.values.particulars.trim())
       formData.append('particulars', form.values.particulars.trim())
     formData.append('transactionPurpose', form.values.transactionPurpose ?? '')
+    formData.append('client', form.values.client ?? '')
+    formData.append('project', form.values.project ?? '')
     if (form.values.transactionType) formData.append('transactionType', form.values.transactionType)
     if (form.values.sourceAccount) formData.append('sourceAccount', form.values.sourceAccount)
     if (form.values.destinationAccount)
@@ -1088,6 +1109,8 @@ export default function AddTransactionPage() {
                 <Group mb="md" justify="space-between" align="center">
                   <Text fw={700}>Transaction Details</Text>
                   <Group>
+                    {/*
+                      TODO: Remove this commented-out field if finalized as not needed.
                     <Group gap="xxs">
                       <Switch
                         label="Allocated fund"
@@ -1100,6 +1123,9 @@ export default function AddTransactionPage() {
                         </span>
                       </Tooltip>
                     </Group>
+                    */}
+                    {/*
+                      TODO: Remove this commented-out field if finalized as not needed.
                     <Group gap="xxs">
                       <Switch
                         label="Is for allocation"
@@ -1114,10 +1140,13 @@ export default function AddTransactionPage() {
                         </span>
                       </Tooltip>
                     </Group>
+                    */}
                   </Group>
                 </Group>
                 <Grid gap="sm">
-                  <Grid.Col span={{ base: 12, sm: 6 }}>
+                  {/*
+                    TODO: Remove this commented-out field if finalized as not needed.
+                    <Grid.Col span={{ base: 12, sm: 6 }}>
                     <Select
                       label="Financial Account"
                       searchable
@@ -1131,79 +1160,83 @@ export default function AddTransactionPage() {
                       required
                       disabled={isEditMode}
                     />
-                  </Grid.Col>
-                  <Grid.Col span={{ base: 12, sm: 6 }}>
-                    <Select
-                      label="Purpose"
-                      data={transactionPurposes.map((purpose) => ({
-                        value: purpose.id,
-                        label: purpose.name,
-                      }))}
-                      value={form.values.transactionPurpose}
-                      onChange={(value) => form.setFieldValue('transactionPurpose', value)}
-                      clearable
-                      error={form.errors.transactionPurpose}
-                    />
-                    {/* <NumberInput
-                      label="Current Balance"
-                      value={selectedAccountCurrentBalance}
-                      min={0}
-                      leftSection="₱"
-                      decimalScale={2}
-                      fixedDecimalScale
-                      thousandSeparator=","
-                      hideControls
-                      disabled
-                      placeholder="Select financial account"
-                    /> */}
-                  </Grid.Col>
-                  <Grid.Col span={{ base: 12, sm: 6 }}>
-                    <DateTimePicker
-                      label="Transaction date"
-                      value={parseDateTimeValue(form.values.transactionDate)}
-                      onChange={(value) => {
-                        if (!value) {
-                          form.setFieldValue('transactionDate', '')
-                          return
-                        }
-                        const parsed = new Date(String(value || '').trim())
-                        form.setFieldValue(
-                          'transactionDate',
-                          Number.isNaN(parsed.getTime()) ? '' : parsed.toISOString(),
-                        )
-                      }}
-                      valueFormat="MMM DD, YYYY hh:mm A"
-                      clearable={false}
-                      error={form.errors.transactionDate}
-                      required
-                      disabled={!form.values.financialAccount}
-                    />
-                  </Grid.Col>
-                  <Grid.Col span={{ base: 12, sm: 6 }}>
-                    <Select
-                      label="Transaction type"
-                      data={[
-                        { label: 'Debit (Cash Out)', value: 'debit' },
-                        { label: 'Credit (Cash In)', value: 'credit' },
-                      ]}
-                      value={form.values.transactionType}
-                      onChange={(value) => {
-                        if (value) {
-                          const sourceBank = form.values.sourceAccount
-                          const destinationBank = form.values.destinationAccount
-                          const fromValue = form.values.from
-                          const toValue = form.values.to
-                          form.setFieldValue('transactionType', value as TransactionType)
-                          form.setFieldValue('sourceAccount', destinationBank)
-                          form.setFieldValue('destinationAccount', sourceBank)
-                          form.setFieldValue('from', toValue)
-                          form.setFieldValue('to', fromValue)
-                        }
-                      }}
-                      clearable={false}
-                      error={form.errors.transactionType}
-                      required
-                    />
+                    </Grid.Col>
+                  */}
+                  {/* <NumberInput
+                    label="Current Balance"
+                    value={selectedAccountCurrentBalance}
+                    min={0}
+                    leftSection="₱"
+                    decimalScale={2}
+                    fixedDecimalScale
+                    thousandSeparator=","
+                    hideControls
+                    disabled
+                    placeholder="Select financial account"
+                  /> */}
+                  {/*
+                    TODO: Remove this commented-out field if finalized as not needed.
+                    <Grid.Col span={{ base: 12, sm: 6 }}>
+                      <Select
+                        label="Purpose"
+                        data={transactionPurposes.map((purpose) => ({
+                          value: purpose.id,
+                          label: purpose.name,
+                        }))}
+                        value={form.values.transactionPurpose}
+                        onChange={(value) => form.setFieldValue('transactionPurpose', value)}
+                        clearable
+                        error={form.errors.transactionPurpose}
+                      />
+                    </Grid.Col>
+                  */}
+                  <Grid.Col span={12}>
+                    <Grid>
+                      <Grid.Col span={{ base: 12, sm: 6 }}>
+                        <Select
+                          label="Client"
+                          searchable
+                          clearable
+                          data={clients.map((client) => ({
+                            value: client.id,
+                            label: client.name,
+                          }))}
+                          value={form.values.client}
+                          onChange={(value) => {
+                            form.setFieldValue('client', value)
+                            const selectedProject = projects.find(
+                              (project) => project.id === form.values.project,
+                            )
+                            if (selectedProject?.clientId && selectedProject.clientId !== value) {
+                              form.setFieldValue('project', null)
+                            }
+                          }}
+                        />
+                      </Grid.Col>
+                      <Grid.Col span={{ base: 12, sm: 6 }}>
+                        <Select
+                          label="Project"
+                          searchable
+                          clearable
+                          data={projects
+                            .filter(
+                              (project) =>
+                                !form.values.client ||
+                                !project.clientId ||
+                                project.clientId === form.values.client,
+                            )
+                            .map((project) => ({ value: project.id, label: project.name }))}
+                          value={form.values.project}
+                          onChange={(value) => {
+                            form.setFieldValue('project', value)
+                            const selectedProject = projects.find((project) => project.id === value)
+                            if (selectedProject?.clientId) {
+                              form.setFieldValue('client', selectedProject.clientId)
+                            }
+                          }}
+                        />
+                      </Grid.Col>
+                    </Grid>
                   </Grid.Col>
                   <Grid.Col span={{ base: 12, md: 6 }}>
                     <Fieldset legend="From" p="sm" m="0" radius="md">
@@ -1268,6 +1301,54 @@ export default function AddTransactionPage() {
                         </Grid.Col>
                       </Grid>
                     </Fieldset>
+                  </Grid.Col>
+                  <Grid.Col span={{ base: 12, sm: 6 }}>
+                    <DateTimePicker
+                      label="Transaction date"
+                      value={parseDateTimeValue(form.values.transactionDate)}
+                      onChange={(value) => {
+                        if (!value) {
+                          form.setFieldValue('transactionDate', '')
+                          return
+                        }
+                        const parsed = new Date(String(value || '').trim())
+                        form.setFieldValue(
+                          'transactionDate',
+                          Number.isNaN(parsed.getTime()) ? '' : parsed.toISOString(),
+                        )
+                      }}
+                      valueFormat="MMM DD, YYYY hh:mm A"
+                      clearable={false}
+                      error={form.errors.transactionDate}
+                      required
+                      disabled={!form.values.financialAccount}
+                    />
+                  </Grid.Col>
+                  <Grid.Col span={{ base: 12, sm: 6 }}>
+                    <Select
+                      label="Transaction type"
+                      data={[
+                        { label: 'Debit (Cash Out)', value: 'debit' },
+                        { label: 'Credit (Cash In)', value: 'credit' },
+                      ]}
+                      value={form.values.transactionType}
+                      onChange={(value) => {
+                        if (value) {
+                          const sourceBank = form.values.sourceAccount
+                          const destinationBank = form.values.destinationAccount
+                          const fromValue = form.values.from
+                          const toValue = form.values.to
+                          form.setFieldValue('transactionType', value as TransactionType)
+                          form.setFieldValue('sourceAccount', destinationBank)
+                          form.setFieldValue('destinationAccount', sourceBank)
+                          form.setFieldValue('from', toValue)
+                          form.setFieldValue('to', fromValue)
+                        }
+                      }}
+                      clearable={false}
+                      error={form.errors.transactionType}
+                      required
+                    />
                   </Grid.Col>
                   <Grid.Col span={{ base: 12, sm: 6 }}>
                     <Grid
@@ -1379,32 +1460,35 @@ export default function AddTransactionPage() {
                       hideControls
                     />
                   </Grid.Col>
-                  {!form.values.isForAllocation && (
-                    <Grid.Col span={12}>
-                      <Group gap={6} mb={4} align="center">
-                        <Text size="sm" fw={500}>
-                          Running Balance
-                        </Text>
-                        <Tooltip label="Running balance is the amount after this transaction is added or deducted (Amount + Transaction Fee).">
-                          <span style={{ display: 'inline-flex', cursor: 'help' }}>
-                            <CircleHelp size={14} />
-                          </span>
-                        </Tooltip>
-                      </Group>
-                      <NumberInput
-                        value={projectedRunningBalance}
-                        error={runningBalanceError}
-                        min={0}
-                        leftSection="₱"
-                        decimalScale={2}
-                        fixedDecimalScale
-                        thousandSeparator=","
-                        hideControls
-                        disabled
-                        placeholder="Enter account, type, and amount"
-                      />
-                    </Grid.Col>
-                  )}
+                  {/*
+                    TODO: Remove this commented-out field if finalized as not needed.
+                    {!form.values.isForAllocation && (
+                      <Grid.Col span={12}>
+                        <Group gap={6} mb={4} align="center">
+                          <Text size="sm" fw={500}>
+                            Running Balance
+                          </Text>
+                          <Tooltip label="Running balance is the amount after this transaction is added or deducted (Amount + Transaction Fee).">
+                            <span style={{ display: 'inline-flex', cursor: 'help' }}>
+                              <CircleHelp size={14} />
+                            </span>
+                          </Tooltip>
+                        </Group>
+                        <NumberInput
+                          value={projectedRunningBalance}
+                          error={runningBalanceError}
+                          min={0}
+                          leftSection="₱"
+                          decimalScale={2}
+                          fixedDecimalScale
+                          thousandSeparator=","
+                          hideControls
+                          disabled
+                          placeholder="Enter account, type, and amount"
+                        />
+                      </Grid.Col>
+                    )}
+                  */}
                   <Grid.Col span={{ base: 12, md: 6 }}>
                     <Textarea
                       label="Description"
@@ -1505,7 +1589,7 @@ export default function AddTransactionPage() {
                       zIndex={100}
                       overlayProps={{ radius: 'md', blur: 2 }}
                     />
-                    {isEditMode || activeReceiptImageUrl ? (
+                    {!activeReceiptImageUrl ? (
                       <Button
                         fullWidth
                         variant="outline"

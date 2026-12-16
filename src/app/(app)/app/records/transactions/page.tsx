@@ -28,14 +28,16 @@ import {
   type DataTablePaginationState,
 } from '@/app/(app)/components/ui/DataTable'
 import {
+  getClients,
   getBanks,
-  getFinancialAccounts,
+  getProjects,
   getTransactionPurposes,
   getTransactionsPage,
   getUserTransactionTableColumnsConfig,
   saveTransactionTableColumns,
   type BankOption,
-  type FinancialAccountOption,
+  type ClientOption,
+  type ProjectOption,
   type TransactionStatus,
   type TransactionPurposeOption,
   type TransactionType,
@@ -171,7 +173,8 @@ export default function TransactionsPage() {
   const initialSearch = searchParams.get('search')?.trim() || ''
   const initialSortBy = searchParams.get('sortBy')
   const initialSortOrder = searchParams.get('sortOrder')
-  const initialFilterFinancialAccount = searchParams.get('financialAccount')?.trim() || ''
+  const initialFilterClient = searchParams.get('client')?.trim() || ''
+  const initialFilterProject = searchParams.get('project')?.trim() || ''
   const initialFilterTypes = parseCsvParam(searchParams.get('types')).filter(
     (value): value is TransactionType => value === 'debit' || value === 'credit',
   )
@@ -201,16 +204,16 @@ export default function TransactionsPage() {
 
   const [items, setItems] = useState<TransactionListItem[]>([])
   const [banks, setBanks] = useState<BankOption[]>([])
-  const [financialAccounts, setFinancialAccounts] = useState<FinancialAccountOption[]>([])
+  const [clients, setClients] = useState<ClientOption[]>([])
+  const [projects, setProjects] = useState<ProjectOption[]>([])
   const [transactionPurposes, setTransactionPurposes] = useState<TransactionPurposeOption[]>([])
   const [isBootstrapping, setIsBootstrapping] = useState(true)
   const [search, setSearch] = useState(initialSearch)
   const [debouncedSearch, setDebouncedSearch] = useState(initialSearch)
   const [filterOpen, setFilterOpen] = useState(false)
   const [tableConfigOpen, setTableConfigOpen] = useState(false)
-  const [filterFinancialAccount, setFilterFinancialAccount] = useState<string | null>(
-    initialFilterFinancialAccount || null,
-  )
+  const [filterClient, setFilterClient] = useState<string | null>(initialFilterClient || null)
+  const [filterProject, setFilterProject] = useState<string | null>(initialFilterProject || null)
   const [filterTypes, setFilterTypes] = useState<string[]>(initialFilterTypes)
   const [filterStatuses, setFilterStatuses] = useState<string[]>(initialFilterStatuses)
   const [filterTransactionPurposes, setFilterTransactionPurposes] = useState<string[]>(
@@ -243,7 +246,6 @@ export default function TransactionsPage() {
   const [isSavingTableColumns, setIsSavingTableColumns] = useState(false)
   const [pagination, setPagination] = useState<DataTablePaginationState | null>(null)
   const [expandedRows, setExpandedRows] = useState<string[]>([])
-  const hasAppliedInitialQueryFilters = useRef(false)
   const previousResetSignatureRef = useRef<string | null>(null)
   const tableColsParam = searchParams.get('tableCols')
   const pageParam = searchParams.get('page')
@@ -251,21 +253,6 @@ export default function TransactionsPage() {
     parseTableColumnKeys(tableColsParam),
   )
   const [clientPage, setClientPage] = useState<number>(parseClientPageParam(pageParam))
-
-  const initialFinancialAccountFilter = useMemo(
-    () => searchParams.get('financialAccount')?.trim() || '',
-    [searchParams],
-  )
-
-  const financialAccountsQuery = useQuery({
-    queryKey: ['financial-accounts-options'],
-    queryFn: () => getFinancialAccounts(),
-    staleTime: 5 * 60 * 1000,
-    gcTime: 30 * 60 * 1000,
-    refetchOnMount: false,
-    refetchOnWindowFocus: false,
-    refetchOnReconnect: false,
-  })
 
   useEffect(() => {
     const timeoutId = setTimeout(() => {
@@ -279,11 +266,14 @@ export default function TransactionsPage() {
     let isMounted = true
 
     const loadInitial = async () => {
-      const [banksResult, purposesResult, savedColumnsResult] = await Promise.all([
-        getBanks(),
-        getTransactionPurposes(),
-        getUserTransactionTableColumnsConfig(),
-      ])
+      const [banksResult, purposesResult, clientsResult, projectsResult, savedColumnsResult] =
+        await Promise.all([
+          getBanks(),
+          getTransactionPurposes(),
+          getClients(),
+          getProjects(),
+          getUserTransactionTableColumnsConfig(),
+        ])
 
       if (!isMounted) return
 
@@ -293,6 +283,14 @@ export default function TransactionsPage() {
 
       if (purposesResult.success) {
         setTransactionPurposes(purposesResult.data)
+      }
+
+      if (clientsResult.success) {
+        setClients(clientsResult.data)
+      }
+
+      if (projectsResult.success) {
+        setProjects(projectsResult.data)
       }
 
       // Initialize table columns: URL params > saved config > defaults
@@ -312,62 +310,16 @@ export default function TransactionsPage() {
   }, [])
 
   useEffect(() => {
-    const result = financialAccountsQuery.data
-    if (!result) return
-
-    if (result.success) {
-      setFinancialAccounts(result.data)
-      return
-    }
-
-    setFinancialAccounts([])
-    setFeedback({
-      tone: 'error',
-      message: result.error ?? 'Failed to load financial accounts.',
-    })
-  }, [financialAccountsQuery.data])
-
-  useEffect(() => {
-    if (hasAppliedInitialQueryFilters.current) return
-    if (financialAccounts.length === 0) return
-
-    hasAppliedInitialQueryFilters.current = true
-
-    if (!initialFinancialAccountFilter) return
-
-    const matchingAccount = financialAccounts.find(
-      (account) =>
-        account.id === initialFinancialAccountFilter ||
-        account.name === initialFinancialAccountFilter,
-    )
-
-    if (matchingAccount) {
-      setFilterFinancialAccount(matchingAccount.id)
-    }
-  }, [financialAccounts, initialFinancialAccountFilter])
-
-  useEffect(() => {
     setClientPage(parseClientPageParam(searchParams.get('page')))
   }, [searchParams])
-
-  useEffect(() => {
-    if (filterFinancialAccount) return
-    if (initialFinancialAccountFilter) return
-    if (financialAccounts.length === 0) return
-
-    const defaultAccount = financialAccounts.find((account) => account.isDefault)
-
-    if (defaultAccount?.id) {
-      setFilterFinancialAccount(defaultAccount.id)
-    }
-  }, [filterFinancialAccount, financialAccounts, initialFinancialAccountFilter])
 
   const pageResetSignature = useMemo(
     () =>
       JSON.stringify({
         filterDateRange,
         filterDestinationAccounts: [...filterDestinationAccounts].sort(),
-        filterFinancialAccount,
+        filterClient,
+        filterProject,
         filterSourceAccounts: [...filterSourceAccounts].sort(),
         filterStatuses: [...filterStatuses].sort(),
         filterTransactionPurposes: [...filterTransactionPurposes].sort(),
@@ -378,7 +330,8 @@ export default function TransactionsPage() {
     [
       filterDateRange,
       filterDestinationAccounts,
-      filterFinancialAccount,
+      filterClient,
+      filterProject,
       filterSourceAccounts,
       filterStatuses,
       filterTransactionPurposes,
@@ -410,7 +363,8 @@ export default function TransactionsPage() {
       page: clientPage,
       pageSize: 10,
       search: debouncedSearch,
-      financialAccountId: filterFinancialAccount || null,
+      clientId: filterClient || null,
+      projectId: filterProject || null,
       transactionPurposeIds: [...filterTransactionPurposes].sort(),
       transactionTypes: [...filterTypes]
         .filter((value): value is TransactionType => value === 'debit' || value === 'credit')
@@ -430,7 +384,8 @@ export default function TransactionsPage() {
       debouncedSearch,
       filterDateRange,
       filterDestinationAccounts,
-      filterFinancialAccount,
+      filterClient,
+      filterProject,
       filterSourceAccounts,
       filterStatuses,
       filterTransactionPurposes,
@@ -496,8 +451,12 @@ export default function TransactionsPage() {
     if (serializedColumns) params.set('tableCols', serializedColumns)
     else params.delete('tableCols')
 
-    if (filterFinancialAccount) params.set('financialAccount', filterFinancialAccount)
-    else params.delete('financialAccount')
+    if (filterClient) params.set('client', filterClient)
+    else params.delete('client')
+
+    if (filterProject) params.set('project', filterProject)
+    else params.delete('project')
+    params.delete('financialAccount')
 
     const typeValues = [...filterTypes]
       .filter((value): value is TransactionType => value === 'debit' || value === 'credit')
@@ -546,7 +505,8 @@ export default function TransactionsPage() {
     clientPage,
     filterDateRange,
     filterDestinationAccounts,
-    filterFinancialAccount,
+    filterClient,
+    filterProject,
     filterSourceAccounts,
     filterStatuses,
     filterTransactionPurposes,
@@ -634,15 +594,29 @@ export default function TransactionsPage() {
     return selectedTableColumns.map((key) => ({ key, label: labelMap.get(key) || key }))
   }, [selectedTableColumns])
 
-  const financialAccountOptions = useMemo(
+  const clientOptions = useMemo(
     () =>
-      financialAccounts
-        .map((account) => ({
-          value: account.id,
-          label: account.name,
+      clients
+        .map((client) => ({
+          value: client.id,
+          label: client.name,
         }))
         .sort((a, b) => a.label.localeCompare(b.label)),
-    [financialAccounts],
+    [clients],
+  )
+
+  const projectOptions = useMemo(
+    () =>
+      projects
+        .filter(
+          (project) => !filterClient || !project.clientId || project.clientId === filterClient,
+        )
+        .map((project) => ({
+          value: project.id,
+          label: project.name,
+        }))
+        .sort((a, b) => a.label.localeCompare(b.label)),
+    [filterClient, projects],
   )
 
   const sourceAccountOptions = useMemo(
@@ -684,68 +658,9 @@ export default function TransactionsPage() {
     [banks],
   )
 
-  const selectedFinancialAccountCurrentBalance = useMemo(() => {
-    if (!filterFinancialAccount) return null
-
-    const selectedAccount = financialAccounts.find(
-      (account) => account.id === filterFinancialAccount,
-    )
-
-    if (!selectedAccount || typeof selectedAccount.currentBalance !== 'number') {
-      return '-'
-    }
-
-    return formatCurrency(selectedAccount.currentBalance)
-  }, [filterFinancialAccount, financialAccounts])
-
-  const selectedFinancialAccountAllocationPool = useMemo(() => {
-    if (!filterFinancialAccount) return null
-
-    const selectedAccount = financialAccounts.find(
-      (account) => account.id === filterFinancialAccount,
-    )
-
-    if (!selectedAccount || typeof selectedAccount.allocationFunds !== 'number') {
-      return '-'
-    }
-
-    return formatCurrency(selectedAccount.allocationFunds)
-  }, [filterFinancialAccount, financialAccounts])
-
-  const selectedFinancialAccountUnallocatedFunds = useMemo(() => {
-    if (!filterFinancialAccount) return null
-
-    const selectedAccount = financialAccounts.find(
-      (account) => account.id === filterFinancialAccount,
-    )
-
-    if (
-      !selectedAccount ||
-      typeof selectedAccount.allocationFunds !== 'number' ||
-      typeof selectedAccount.allocatedFunds !== 'number'
-    ) {
-      return '-'
-    }
-
-    const remainingFunds = selectedAccount.allocationFunds - selectedAccount.allocatedFunds
-    return formatCurrency(remainingFunds)
-  }, [filterFinancialAccount, financialAccounts])
-
-  const selectedFinancialAccountAllocatedFunds = useMemo(() => {
-    if (!filterFinancialAccount) return null
-
-    const selectedAccount = financialAccounts.find(
-      (account) => account.id === filterFinancialAccount,
-    )
-
-    if (!selectedAccount || typeof selectedAccount.allocatedFunds !== 'number') {
-      return '-'
-    }
-
-    return formatCurrency(selectedAccount.allocatedFunds)
-  }, [filterFinancialAccount, financialAccounts])
-
   const activeFilterCount =
+    (filterClient ? 1 : 0) +
+    (filterProject ? 1 : 0) +
     filterTypes.length +
     filterStatuses.length +
     filterTransactionPurposes.length +
@@ -889,11 +804,11 @@ export default function TransactionsPage() {
         label: 'Total amount',
         render: (row) => formatTotalAmount(row.parent.amount, row.parent.transactionFee),
       },
-      currentBalance: {
-        key: 'currentBalance',
-        label: 'Current balance',
-        render: (row) => formatCurrency(row.parent.currentBalance),
-      },
+      // currentBalance: {
+      //   key: 'currentBalance',
+      //   label: 'Current balance',
+      //   render: (row) => formatCurrency(row.parent.currentBalance),
+      // },
       runningBalance: {
         key: 'runningBalance',
         label: 'Running balance',
@@ -970,13 +885,36 @@ export default function TransactionsPage() {
           >
             <Select
               w={{ base: '100%', md: 'auto' }}
-              placeholder="Select financial account"
-              data={financialAccountOptions}
-              value={filterFinancialAccount}
-              onChange={setFilterFinancialAccount}
+              placeholder="Select client"
+              data={clientOptions}
+              value={filterClient}
+              onChange={(value) => {
+                setFilterClient(value)
+                const selectedProject = projects.find((project) => project.id === filterProject)
+                if (selectedProject?.clientId && selectedProject.clientId !== value) {
+                  setFilterProject(null)
+                }
+              }}
               clearable
               searchable
-              style={{ minWidth: 260 }}
+              style={{ minWidth: 220 }}
+              disabled={isLoading}
+            />
+            <Select
+              w={{ base: '100%', md: 'auto' }}
+              placeholder="Select project"
+              data={projectOptions}
+              value={filterProject}
+              onChange={(value) => {
+                setFilterProject(value)
+                const selectedProject = projects.find((project) => project.id === value)
+                if (selectedProject?.clientId) {
+                  setFilterClient(selectedProject.clientId)
+                }
+              }}
+              clearable
+              searchable
+              style={{ minWidth: 220 }}
               disabled={isLoading}
             />
             <Flex
@@ -1014,15 +952,44 @@ export default function TransactionsPage() {
             </Flex>
           </Flex>
           <Group w={{ base: '100%', xs: '100%', md: 'auto' }}>
-            <Button
-              w={{ base: '100%', xs: '100%', md: 'auto' }}
-              variant="filled"
-              size="sm"
-              leftSection={<Plus size={14} />}
-              onClick={() => router.push('/app/records/transactions/add')}
-            >
-              New transaction
-            </Button>
+            <Group w={{ base: '100%', xs: '100%', md: 'auto' }}>
+              <Button
+                w={{ base: '100%', xs: '100%', md: 'auto' }}
+                variant="filled"
+                size="sm"
+                leftSection={<Plus size={14} />}
+                onClick={() => router.push('/app/records/transactions/add')}
+              >
+                New transaction
+              </Button>
+            </Group>
+            <Group gap="xs" align="center">
+              <ActionIcon
+                variant="default"
+                size={36}
+                aria-label="Refresh data"
+                onClick={() => transactionsQuery.refetch()}
+                disabled={isLoading}
+              >
+                <RefreshCw size={16} />
+              </ActionIcon>
+              <ActionIcon
+                variant={filterOpen || activeFilterCount > 0 ? 'filled' : 'default'}
+                size={36}
+                aria-label="Toggle filters"
+                onClick={toggleFilterCollapse}
+              >
+                <Filter size={16} />
+              </ActionIcon>
+              <ActionIcon
+                variant={tableConfigOpen ? 'filled' : 'default'}
+                size={36}
+                aria-label="Table configuration"
+                onClick={toggleTableConfigCollapse}
+              >
+                <Settings size={16} />
+              </ActionIcon>
+            </Group>
           </Group>
         </Flex>
         {feedback && (
@@ -1037,7 +1004,7 @@ export default function TransactionsPage() {
             {feedback.message}
           </Alert>
         )}
-        <Group justify="space-between" align="center">
+        {/* <Group justify="space-between" align="center">
           <Flex gap={{ base: 'xs', sm: 'xl' }} wrap="wrap">
             {selectedFinancialAccountCurrentBalance && (
               <Stack gap={0} align="flex-start">
@@ -1045,43 +1012,16 @@ export default function TransactionsPage() {
                 <Title order={3}>{selectedFinancialAccountCurrentBalance || '-'}</Title>
               </Stack>
             )}
-            {/* <Stack gap={0} align="flex-start">
+            <Stack gap={0} align="flex-start">
                   <Text size="xs">Unallocated funds</Text>
                   <Title order={3}>{selectedFinancialAccountUnallocatedFunds || '-'}</Title>
                   <Text size="xs" c="dimmed">
                     Allocated {selectedFinancialAccountAllocatedFunds || '-'} | Pool{' '}
                     {selectedFinancialAccountAllocationPool || '-'}
                   </Text>
-                </Stack> */}
+                </Stack>
           </Flex>
-          <Group gap="xs" align="center">
-            <ActionIcon
-              variant="default"
-              size={36}
-              aria-label="Refresh data"
-              onClick={() => transactionsQuery.refetch()}
-              disabled={isLoading}
-            >
-              <RefreshCw size={16} />
-            </ActionIcon>
-            <ActionIcon
-              variant={filterOpen || activeFilterCount > 0 ? 'filled' : 'default'}
-              size={36}
-              aria-label="Toggle filters"
-              onClick={toggleFilterCollapse}
-            >
-              <Filter size={16} />
-            </ActionIcon>
-            <ActionIcon
-              variant={tableConfigOpen ? 'filled' : 'default'}
-              size={36}
-              aria-label="Table configuration"
-              onClick={toggleTableConfigCollapse}
-            >
-              <Settings size={16} />
-            </ActionIcon>
-          </Group>
-        </Group>
+        </Group> */}
         {!isLoading && (filterOpen || tableConfigOpen) && (
           <Box>
             <Collapse expanded={filterOpen} transitionDuration={0}>
@@ -1212,6 +1152,8 @@ export default function TransactionsPage() {
                       variant="subtle"
                       size="xs"
                       onClick={() => {
+                        setFilterClient(null)
+                        setFilterProject(null)
                         setFilterTypes([])
                         setFilterStatuses([])
                         setFilterTransactionPurposes([])
@@ -1398,19 +1340,19 @@ export default function TransactionsPage() {
                     </Text>
                   </Flex>
 
-                  <Flex direction="column" className={classes.detailItem}>
+                  {/* <Flex direction="column" className={classes.detailItem}>
                     <Text size="xs" c="dimmed">
                       Current balance
                     </Text>
                     <Text size="sm">{formatCurrency(row.parent.currentBalance)}</Text>
-                  </Flex>
+                  </Flex> */}
 
-                  <Flex direction="column" className={classes.detailItem}>
+                  {/* <Flex direction="column" className={classes.detailItem}>
                     <Text size="xs" c="dimmed">
                       Running balance
                     </Text>
                     <Text size="sm">{formatCurrency(row.parent.runningBalance)}</Text>
-                  </Flex>
+                  </Flex> */}
 
                   <Flex direction="column" className={classes.detailItem}>
                     <Text size="xs" c="dimmed">

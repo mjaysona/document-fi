@@ -42,12 +42,27 @@ export type TransactionPurposeOption = {
   name: string
 }
 
+export type ClientOption = {
+  id: string
+  name: string
+}
+
+export type ProjectOption = {
+  id: string
+  name: string
+  clientId?: string
+}
+
 export type TransactionListItem = {
   receiptImage?: { url?: string }
   id: string
   description: string
   transactionPurposeId?: string
   transactionPurposeName?: string
+  clientId?: string
+  clientName?: string
+  projectId?: string
+  projectName?: string
   particulars?: string
   transactionType?: TransactionType
   financialAccountId?: string
@@ -86,7 +101,8 @@ export type GetTransactionsPageParams = {
   page?: number
   pageSize?: number
   search?: string
-  financialAccountId?: string | null
+  clientId?: string | null
+  projectId?: string | null
   transactionPurposeIds?: string[]
   transactionTypes?: TransactionType[]
   transactionStatuses?: TransactionStatus[]
@@ -116,6 +132,8 @@ export type TransactionFormInput = {
   transactionDate?: string
   description: string
   transactionPurpose?: string | null
+  client?: string | null
+  project?: string | null
   particulars?: string
   transactionType?: TransactionType | null
   sourceAccount?: string
@@ -576,6 +594,8 @@ function mapTransactionInput(
     transactionDate: normalizeTransactionDate(input.transactionDate),
     description: input.description.trim(),
     transactionPurpose: input.transactionPurpose || null,
+    client: input.client || null,
+    project: input.project || null,
     particulars: input.particulars?.trim() || undefined,
     transactionType: input.transactionType,
     sourceAccount: input.sourceAccount || undefined,
@@ -644,6 +664,66 @@ export async function getBanks(): Promise<{
   } catch (error) {
     console.error('Failed to fetch banks:', error)
     return { success: false, data: [], error: 'Failed to load banks.' }
+  }
+}
+
+export async function getClients(): Promise<{
+  success: boolean
+  data: ClientOption[]
+  error?: string
+}> {
+  try {
+    const payload = await getPayload({ config })
+    const result = await payload.find({
+      collection: 'clients',
+      sort: 'name',
+      limit: 500,
+      depth: 0,
+    })
+
+    return {
+      success: true,
+      data: (result.docs as any[]).map((doc) => ({
+        id: String(doc.id),
+        name: String(doc.name || ''),
+      })),
+    }
+  } catch (error) {
+    console.error('Failed to fetch clients:', error)
+    return { success: false, data: [], error: 'Failed to load clients.' }
+  }
+}
+
+export async function getProjects(): Promise<{
+  success: boolean
+  data: ProjectOption[]
+  error?: string
+}> {
+  try {
+    const payload = await getPayload({ config })
+    const result = await payload.find({
+      collection: 'projects',
+      sort: 'name',
+      limit: 500,
+      depth: 1,
+    })
+
+    return {
+      success: true,
+      data: (result.docs as any[]).map((doc) => ({
+        id: String(doc.id),
+        name: String(doc.name || ''),
+        clientId:
+          doc.client && typeof doc.client === 'object'
+            ? String(doc.client.id)
+            : doc.client
+              ? String(doc.client)
+              : undefined,
+      })),
+    }
+  } catch (error) {
+    console.error('Failed to fetch projects:', error)
+    return { success: false, data: [], error: 'Failed to load projects.' }
   }
 }
 
@@ -752,6 +832,26 @@ export async function getTransactions(where?: Record<string, unknown>): Promise<
           typeof doc.transactionPurpose === 'object' &&
           doc.transactionPurpose.name
             ? String(doc.transactionPurpose.name)
+            : undefined,
+        clientId:
+          doc.client && typeof doc.client === 'object'
+            ? String(doc.client.id)
+            : doc.client
+              ? String(doc.client)
+              : undefined,
+        clientName:
+          doc.client && typeof doc.client === 'object' && doc.client.name
+            ? String(doc.client.name)
+            : undefined,
+        projectId:
+          doc.project && typeof doc.project === 'object'
+            ? String(doc.project.id)
+            : doc.project
+              ? String(doc.project)
+              : undefined,
+        projectName:
+          doc.project && typeof doc.project === 'object' && doc.project.name
+            ? String(doc.project.name)
             : undefined,
         particulars: doc.particulars ? String(doc.particulars) : undefined,
         transactionType: normalizeTransactionType(doc.transactionType),
@@ -890,6 +990,26 @@ const mapTransactionDocToListItem = (doc: any): TransactionListItem => ({
     doc.transactionPurpose.name
       ? String(doc.transactionPurpose.name)
       : undefined,
+  clientId:
+    doc.client && typeof doc.client === 'object'
+      ? String(doc.client.id)
+      : doc.client
+        ? String(doc.client)
+        : undefined,
+  clientName:
+    doc.client && typeof doc.client === 'object' && doc.client.name
+      ? String(doc.client.name)
+      : undefined,
+  projectId:
+    doc.project && typeof doc.project === 'object'
+      ? String(doc.project.id)
+      : doc.project
+        ? String(doc.project)
+        : undefined,
+  projectName:
+    doc.project && typeof doc.project === 'object' && doc.project.name
+      ? String(doc.project.name)
+      : undefined,
   particulars: doc.particulars ? String(doc.particulars) : undefined,
   transactionType: normalizeTransactionType(doc.transactionType),
   financialAccountId:
@@ -1004,11 +1124,20 @@ export async function getTransactionsPage(
       })
     }
 
-    const financialAccountId = String(params.financialAccountId || '').trim()
-    if (financialAccountId) {
+    const clientId = String(params.clientId || '').trim()
+    if (clientId) {
       whereAnd.push({
-        financialAccount: {
-          equals: financialAccountId,
+        client: {
+          equals: clientId,
+        },
+      })
+    }
+
+    const projectId = String(params.projectId || '').trim()
+    if (projectId) {
+      whereAnd.push({
+        project: {
+          equals: projectId,
         },
       })
     }
@@ -1712,6 +1841,8 @@ export async function createTransactionWithReceipt(formData: FormData): Promise<
       transactionDate: String(formData.get('transactionDate') || '').trim() || undefined,
       description,
       transactionPurpose: parseRelationshipValue(formData.get('transactionPurpose')),
+      client: parseRelationshipValue(formData.get('client')),
+      project: parseRelationshipValue(formData.get('project')),
       particulars: String(formData.get('particulars') || '').trim() || undefined,
       transactionType: normalizeTransactionType(formData.get('transactionType')),
       sourceAccount: String(formData.get('sourceAccount') || '').trim() || undefined,
@@ -1819,6 +1950,18 @@ export async function getTransactionById(id: string): Promise<{
             ? String((doc as any).transactionPurpose.id)
             : (doc as any).transactionPurpose
               ? String((doc as any).transactionPurpose)
+              : undefined,
+        client:
+          (doc as any).client && typeof (doc as any).client === 'object'
+            ? String((doc as any).client.id)
+            : (doc as any).client
+              ? String((doc as any).client)
+              : undefined,
+        project:
+          (doc as any).project && typeof (doc as any).project === 'object'
+            ? String((doc as any).project.id)
+            : (doc as any).project
+              ? String((doc as any).project)
               : undefined,
         particulars: (doc as any).particulars ? String((doc as any).particulars) : undefined,
         transactionType: normalizeTransactionType((doc as any).transactionType),
@@ -2042,6 +2185,8 @@ export async function updateTransactionWithReceipt(
       transactionDate: String(formData.get('transactionDate') || '').trim() || undefined,
       description: String(formData.get('description') || '').trim(),
       transactionPurpose: parseRelationshipValue(formData.get('transactionPurpose')),
+      client: parseRelationshipValue(formData.get('client')),
+      project: parseRelationshipValue(formData.get('project')),
       particulars: String(formData.get('particulars') || '').trim() || undefined,
       transactionType: normalizeTransactionType(formData.get('transactionType')),
       sourceAccount: String(formData.get('sourceAccount') || '').trim() || undefined,

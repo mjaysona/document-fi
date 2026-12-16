@@ -70,6 +70,8 @@ export interface Config {
     users: User;
     pages: Page;
     posts: Post;
+    clients: Client;
+    projects: Project;
     'user-preferences': UserPreference;
     vehicles: Vehicle;
     equipment: Equipment;
@@ -100,6 +102,8 @@ export interface Config {
     users: UsersSelect<false> | UsersSelect<true>;
     pages: PagesSelect<false> | PagesSelect<true>;
     posts: PostsSelect<false> | PostsSelect<true>;
+    clients: ClientsSelect<false> | ClientsSelect<true>;
+    projects: ProjectsSelect<false> | ProjectsSelect<true>;
     'user-preferences': UserPreferencesSelect<false> | UserPreferencesSelect<true>;
     vehicles: VehiclesSelect<false> | VehiclesSelect<true>;
     equipment: EquipmentSelect<false> | EquipmentSelect<true>;
@@ -295,6 +299,27 @@ export interface Post {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "clients".
+ */
+export interface Client {
+  id: string;
+  name: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "projects".
+ */
+export interface Project {
+  id: string;
+  name: string;
+  client?: (string | null) | Client;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "user-preferences".
  */
 export interface UserPreference {
@@ -473,6 +498,8 @@ export interface Transaction {
   transactionDate?: string | null;
   description?: string | null;
   transactionPurpose?: (string | null) | TransactionPurpose;
+  client?: (string | null) | Client;
+  project?: (string | null) | Project;
   particulars?: string | null;
   transactionType: 'debit' | 'credit';
   sourceAccount?: (string | null) | Bank;
@@ -595,6 +622,8 @@ export interface UserConfiguration {
           | 'transactionDate'
           | 'description'
           | 'transactionPurpose'
+          | 'client'
+          | 'project'
           | 'particulars'
           | 'transactionType'
           | 'sourceAccount'
@@ -632,6 +661,8 @@ export interface UserConfiguration {
           | 'transactionDate'
           | 'description'
           | 'transactionPurpose'
+          | 'client'
+          | 'project'
           | 'particulars'
           | 'transactionType'
           | 'sourceAccount'
@@ -808,6 +839,14 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'posts';
         value: string | Post;
+      } | null)
+    | ({
+        relationTo: 'clients';
+        value: string | Client;
+      } | null)
+    | ({
+        relationTo: 'projects';
+        value: string | Project;
       } | null)
     | ({
         relationTo: 'user-preferences';
@@ -1012,6 +1051,25 @@ export interface PostsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "clients_select".
+ */
+export interface ClientsSelect<T extends boolean = true> {
+  name?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "projects_select".
+ */
+export interface ProjectsSelect<T extends boolean = true> {
+  name?: T;
+  client?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "user-preferences_select".
  */
 export interface UserPreferencesSelect<T extends boolean = true> {
@@ -1128,6 +1186,8 @@ export interface TransactionsSelect<T extends boolean = true> {
   transactionDate?: T;
   description?: T;
   transactionPurpose?: T;
+  client?: T;
+  project?: T;
   particulars?: T;
   transactionType?: T;
   sourceAccount?: T;
