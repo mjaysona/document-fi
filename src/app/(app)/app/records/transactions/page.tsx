@@ -752,6 +752,11 @@ export default function TransactionsPage() {
         label: 'Destination bank',
         render: (row) => row.parent.destinationAccountName || '-',
       },
+      client: {
+        key: 'client',
+        label: 'Client',
+        render: (row) => row.parent.clientName || '-',
+      },
       financialAccount: {
         key: 'financialAccount',
         label: 'Financial account',
@@ -804,11 +809,11 @@ export default function TransactionsPage() {
         label: 'Total amount',
         render: (row) => formatTotalAmount(row.parent.amount, row.parent.transactionFee),
       },
-      // currentBalance: {
-      //   key: 'currentBalance',
-      //   label: 'Current balance',
-      //   render: (row) => formatCurrency(row.parent.currentBalance),
-      // },
+      currentBalance: {
+        key: 'currentBalance',
+        label: 'Current balance',
+        render: (row) => formatCurrency(row.parent.currentBalance),
+      },
       runningBalance: {
         key: 'runningBalance',
         label: 'Running balance',
