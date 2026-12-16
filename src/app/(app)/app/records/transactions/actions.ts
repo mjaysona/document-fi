@@ -1,7 +1,7 @@
 'use server'
 
 import { auth } from '@/app/(app)/lib/auth'
-import { extractTransactionWithGroq } from '@/lib/extraction/groqProvider'
+import { extractTransactionWithGemini } from '@/lib/extraction/geminiProvider'
 import { extractTextFromImageBuffer } from '@/lib/ocrProvider'
 import { getServerSideURL } from '@/utilities/getURL'
 import { headers } from 'next/headers'
@@ -425,7 +425,8 @@ async function createTransactionReceiptFromFormData(formData: FormData): Promise
 
   const arrayBuffer = await file.arrayBuffer()
   const buffer = Buffer.from(arrayBuffer)
-  const { rawText } = await extractTextFromImageBuffer(buffer)
+  const mimeType = file.type || 'image/jpeg'
+  const { rawText } = await extractTextFromImageBuffer(buffer, mimeType)
   const payload = await getPayload({ config })
 
   const receipt = await payload.create({
@@ -434,7 +435,7 @@ async function createTransactionReceiptFromFormData(formData: FormData): Promise
     file: {
       data: buffer,
       name: file.name,
-      mimetype: file.type || 'image/jpeg',
+      mimetype: mimeType,
       size: buffer.length,
     },
     depth: 0,
@@ -2093,7 +2094,7 @@ export async function analyzeReceiptFile(formData: FormData): Promise<ReceiptAna
 
     const arrayBuffer = await file.arrayBuffer()
     const buffer = Buffer.from(arrayBuffer)
-    const { rawText } = await extractTextFromImageBuffer(buffer)
+    const { rawText } = await extractTextFromImageBuffer(buffer, file.type || 'image/jpeg')
     const payload = await getPayload({ config })
     const banksResult = await getBanks()
     const selectedFinancialAccountId = String(formData.get('financialAccount') || '').trim()
@@ -2103,7 +2104,7 @@ export async function analyzeReceiptFile(formData: FormData): Promise<ReceiptAna
       : { bankId: undefined }
 
     try {
-      const extraction = await extractTransactionWithGroq({
+      const extraction = await extractTransactionWithGemini({
         rawOcrText: rawText,
         banks: banksResult.data,
       })
@@ -2157,9 +2158,10 @@ export async function analyzeReceiptFile(formData: FormData): Promise<ReceiptAna
         confidence: extraction.confidence,
         aiExtractedJson: extraction.rawJson as TransactionFormInput['aiExtractedJson'],
       }
-    } catch (groqError) {
-      const errMsg = groqError instanceof Error ? groqError.message : String(groqError)
-      console.error('Groq extraction failed during file analysis:', errMsg)
+    } catch (extractionError) {
+      const errMsg =
+        extractionError instanceof Error ? extractionError.message : String(extractionError)
+      console.error('Gemini extraction failed during file analysis:', errMsg)
       return {
         success: false,
         rawOcrText: rawText,
@@ -2255,14 +2257,15 @@ export async function processTransactionReceipt(
       }
 
       const imageBuffer = Buffer.from(await imageResponse.arrayBuffer())
-      const ocrResult = await extractTextFromImageBuffer(imageBuffer)
+      const mimeType = imageResponse.headers.get('content-type')?.split(';')[0] || 'image/jpeg'
+      const ocrResult = await extractTextFromImageBuffer(imageBuffer, mimeType)
       rawOcrText = ocrResult.rawText
     }
 
     const banksResult = await getBanks()
 
     try {
-      const extraction = await extractTransactionWithGroq({
+      const extraction = await extractTransactionWithGemini({
         rawOcrText,
         banks: banksResult.data,
       })
@@ -2328,7 +2331,7 @@ export async function processTransactionReceipt(
       }
     } catch (error) {
       const errMsg = error instanceof Error ? error.message : String(error)
-      console.error('Groq extraction failed:', errMsg)
+      console.error('Gemini extraction failed:', errMsg)
       return {
         success: false,
         status: rawOcrText.trim() ? 'partial-success' : 'failed',

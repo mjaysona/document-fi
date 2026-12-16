@@ -5,7 +5,7 @@ export type BankEntry = {
   code: string
 }
 
-export type GroqExtractedTransaction = {
+export type ExtractedTransaction = {
   transactionDate?: string
   description?: string
   particulars?: string
@@ -18,17 +18,18 @@ export type GroqExtractedTransaction = {
   to?: string
 }
 
-export type GroqExtractionResult = {
-  extracted: GroqExtractedTransaction
+export type TransactionExtractionResult = {
+  extracted: ExtractedTransaction
   detectedSourceBankCode?: string
   detectedDestinationBankCode?: string
   confidence: number
   rawJson: unknown
 }
 
-const GROQ_API_URL = 'https://api.groq.com/openai/v1/chat/completions'
+const GEMINI_API_URL =
+  'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent'
 
-function sanitizeTransactionType(value?: string): GroqExtractedTransaction['transactionType'] {
+function sanitizeTransactionType(value?: string): ExtractedTransaction['transactionType'] {
   const normalized = String(value || '')
     .toLowerCase()
     .trim()
@@ -40,7 +41,7 @@ function sanitizeTransactionType(value?: string): GroqExtractedTransaction['tran
   return undefined
 }
 
-function sanitizeTransactionStatus(value?: string): GroqExtractedTransaction['transactionStatus'] {
+function sanitizeTransactionStatus(value?: string): ExtractedTransaction['transactionStatus'] {
   const normalized = String(value || '')
     .toLowerCase()
     .trim()
@@ -117,14 +118,14 @@ function hasWaivedFeeSignal(rawOcrText: string): boolean {
   )
 }
 
-export async function extractTransactionWithGroq(params: {
+export async function extractTransactionWithGemini(params: {
   rawOcrText: string
   banks: BankEntry[]
   defaultFinancialAccount?: { bankCode: string; name: string }
-}): Promise<GroqExtractionResult> {
-  const apiKey = process.env.GROQ_API_KEY
+}): Promise<TransactionExtractionResult> {
+  const apiKey = process.env.GEMINI_API_KEY
   if (!apiKey) {
-    throw new Error('Missing GROQ_API_KEY in environment.')
+    throw new Error('Missing GEMINI_API_KEY in environment.')
   }
 
   const bankList = params.banks
@@ -160,6 +161,7 @@ Return ONLY strict JSON with these keys:
 }
 Rules:
 - sourceBankCode and destinationBankCode must be exactly one of the codes from the Available banks list above, or null if not identifiable
+- If the receipt does not identify a destination bank, use sourceBankCode as destinationBankCode because the transaction may be to the same bank
 - particulars should contain the detailed narration, merchant/payment context, or notes from the receipt text
 - description must be a readable sentence derived from particulars when particulars exists (example: "Send Money via instaPay ... Notes Tennis coaching" -> "Sent money via Instapay to 099... from Maria Angelica Pascua for tennis coaching.")
 - transactionType must be debit or credit only
@@ -184,36 +186,36 @@ Rules:
 OCR text:
 ${params.rawOcrText}`
 
-  const response = await fetch(GROQ_API_URL, {
+  const response = await fetch(GEMINI_API_URL, {
     method: 'POST',
     headers: {
-      Authorization: `Bearer ${apiKey}`,
       'Content-Type': 'application/json',
+      'x-goog-api-key': apiKey,
     },
     body: JSON.stringify({
-      model: process.env.GROQ_MODEL || 'llama-3.1-8b-instant',
-      temperature: 0,
-      response_format: { type: 'json_object' },
-      messages: [{ role: 'user', content: prompt }],
+      contents: [{ parts: [{ text: prompt }] }],
+      generationConfig: { temperature: 0, responseMimeType: 'application/json' },
     }),
   })
 
   if (!response.ok) {
     const message = await response.text()
-    throw new Error(`Groq extraction failed (${response.status}): ${message}`)
+    throw new Error(`Gemini extraction failed (${response.status}): ${message}`)
   }
 
   const payload = (await response.json()) as any
-  const content = payload?.choices?.[0]?.message?.content
+  const content = payload?.candidates?.[0]?.content?.parts
+    ?.map((part: { text?: string }) => part?.text ?? '')
+    .join('')
   if (!content) {
-    throw new Error('Groq response did not include message content.')
+    throw new Error('Gemini response did not include message content.')
   }
 
   let parsed: any
   try {
     parsed = JSON.parse(content)
   } catch {
-    throw new Error('Groq returned malformed JSON.')
+    throw new Error('Gemini returned malformed JSON.')
   }
 
   const confidence = Math.max(0, Math.min(100, Number(parsed.confidence) || 0))
@@ -227,7 +229,7 @@ ${params.rawOcrText}`
   const detectedDestinationBankCode =
     typeof parsed.destinationBankCode === 'string' && validCodes.has(parsed.destinationBankCode)
       ? parsed.destinationBankCode
-      : undefined
+      : detectedSourceBankCode
 
   const rawAmount = asOptionalNumber(parsed.amount)
   const rawTransactionFee = asOptionalNumber(parsed.transactionFee)
@@ -250,7 +252,7 @@ ${params.rawOcrText}`
     amountExcludingFee = rawAmount - safeTransactionFee
   }
 
-  const extracted: GroqExtractedTransaction = {
+  const extracted: ExtractedTransaction = {
     transactionDate: sanitizeTransactionDateTime(parsed.transactionDate),
     description: parsed.description || undefined,
     particulars: parsed.particulars || undefined,
