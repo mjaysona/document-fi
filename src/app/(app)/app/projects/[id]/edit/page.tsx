@@ -24,6 +24,7 @@ export default function EditProjectPage() {
   const [clientId, setClientId] = useState(searchParams.get('client') || '')
   const [name, setName] = useState('')
   const [type, setType] = useState<'supplier' | null>(null)
+  const [currency, setCurrency] = useState<'PHP' | 'USD'>('PHP')
   const [contractPrice, setContractPrice] = useState<number | string>('')
   const [isLoading, setIsLoading] = useState(true)
   const [isSaving, setIsSaving] = useState(false)
@@ -45,6 +46,7 @@ export default function EditProjectPage() {
       setClientId((current) => current || result.data?.clientId || '')
       setName(result.data.name)
       setType(result.data.type ?? null)
+      setCurrency(result.data.currency)
       setContractPrice(result.data.contractPrice ?? '')
       setIsLoading(false)
     }
@@ -79,6 +81,7 @@ export default function EditProjectPage() {
     const result = await updateProject(projectId, {
       name: normalizedName,
       type,
+      currency,
       contractPrice: type === 'supplier' ? parsedContractPrice : null,
     })
 
@@ -117,6 +120,21 @@ export default function EditProjectPage() {
           placeholder="No type"
           disabled={isLoading || isSaving}
         />
+        <Select
+          mt="sm"
+          label="Currency"
+          data={[
+            { value: 'PHP', label: 'PHP' },
+            { value: 'USD', label: 'USD' },
+          ]}
+          value={currency}
+          onChange={(value) => {
+            if (value === 'PHP' || value === 'USD') setCurrency(value)
+          }}
+          allowDeselect={false}
+          required
+          disabled={isLoading || isSaving}
+        />
         {type === 'supplier' ? (
           <NumberInput
             mt="sm"
@@ -124,7 +142,7 @@ export default function EditProjectPage() {
             value={contractPrice}
             onChange={setContractPrice}
             min={0}
-            leftSection="₱"
+            leftSection={currency === 'USD' ? '$' : '₱'}
             decimalScale={2}
             fixedDecimalScale
             thousandSeparator=","
@@ -137,7 +155,7 @@ export default function EditProjectPage() {
           <NumberInput
             label="Paid"
             value={typeof project?.paid === 'number' ? project.paid : ''}
-            leftSection="₱"
+            leftSection={currency === 'USD' ? '$' : '₱'}
             decimalScale={2}
             fixedDecimalScale
             thousandSeparator=","
@@ -149,7 +167,7 @@ export default function EditProjectPage() {
           <NumberInput
             label="Remaining Balance"
             value={typeof project?.remainingBalance === 'number' ? project.remainingBalance : ''}
-            leftSection="₱"
+            leftSection={currency === 'USD' ? '$' : '₱'}
             decimalScale={2}
             fixedDecimalScale
             thousandSeparator=","

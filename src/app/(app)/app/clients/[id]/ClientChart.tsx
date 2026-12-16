@@ -13,20 +13,25 @@ interface Transaction {
 interface ClientChartProps {
   transactions?: Transaction[]
   timePeriod?: 'daily' | 'weekly' | 'monthly' | 'yearly'
+  currency?: 'PHP' | 'USD'
 }
 
 type TimePeriod = 'daily' | 'weekly' | 'monthly' | 'yearly'
 
-function formatCurrency(value: number): string {
+function formatCurrency(value: number, currency: 'PHP' | 'USD'): string {
   return new Intl.NumberFormat('en-PH', {
     style: 'currency',
-    currency: 'PHP',
+    currency,
     minimumFractionDigits: 0,
     maximumFractionDigits: 0,
   }).format(value)
 }
 
-export default function ClientChart({ transactions = [], timePeriod = 'daily' }: ClientChartProps) {
+export default function ClientChart({
+  transactions = [],
+  timePeriod = 'daily',
+  currency = 'PHP',
+}: ClientChartProps) {
   const [activeTab, setActiveTab] = useState<string | null>('moneyIn')
 
   const chartData = useMemo(() => {
@@ -124,11 +129,11 @@ export default function ClientChart({ transactions = [], timePeriod = 'daily' }:
             series={[{ name: 'moneyIn', label: 'Money In', color: 'green' }]}
             gridProps={{ yAxisId: 'left' }}
             curveType="linear"
-            yAxisProps={{ tickFormatter: (value) => formatCurrency(value as number) }}
+            yAxisProps={{ tickFormatter: (value) => formatCurrency(value as number, currency) }}
             tooltipProps={{
-              formatter: (value: any) => formatCurrency(value as number),
+              formatter: (value: any) => formatCurrency(value as number, currency),
             }}
-            valueFormatter={(value) => formatCurrency(value as number)}
+            valueFormatter={(value) => formatCurrency(value as number, currency)}
           />
         </Tabs.Panel>
 
@@ -141,11 +146,11 @@ export default function ClientChart({ transactions = [], timePeriod = 'daily' }:
             series={[{ name: 'moneyOut', label: 'Money Out', color: 'red' }]}
             gridProps={{ yAxisId: 'left' }}
             curveType="linear"
-            yAxisProps={{ tickFormatter: (value) => formatCurrency(value as number) }}
+            yAxisProps={{ tickFormatter: (value) => formatCurrency(value as number, currency) }}
             tooltipProps={{
-              formatter: (value: any) => formatCurrency(value as number),
+              formatter: (value: any) => formatCurrency(value as number, currency),
             }}
-            valueFormatter={(value) => formatCurrency(value as number)}
+            valueFormatter={(value) => formatCurrency(value as number, currency)}
           />
         </Tabs.Panel>
       </Tabs>

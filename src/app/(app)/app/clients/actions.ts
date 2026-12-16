@@ -23,6 +23,7 @@ export type ClientProject = {
   name: string
   clientId?: string
   type?: 'supplier'
+  currency: 'PHP' | 'USD'
   contractPrice?: number
   paid?: number
   remainingBalance?: number
@@ -31,6 +32,7 @@ export type ClientProject = {
 export type ProjectInput = {
   name: string
   type?: 'supplier' | null
+  currency: 'PHP' | 'USD'
   contractPrice?: number | null
 }
 
@@ -202,6 +204,7 @@ const mapProject = (doc: any): ClientProject => ({
         ? String(doc.client)
         : undefined,
   type: doc.type === 'supplier' ? 'supplier' : undefined,
+  currency: doc.currency === 'USD' ? 'USD' : 'PHP',
   contractPrice:
     typeof doc.contractPrice === 'number' && Number.isFinite(doc.contractPrice)
       ? doc.contractPrice
@@ -259,6 +262,9 @@ export async function updateProject(
 
     const name = String(input.name || '').trim()
     if (!name) return { success: false, error: 'Project name is required.' }
+    if (input.currency !== 'PHP' && input.currency !== 'USD') {
+      return { success: false, error: 'Select a valid project currency.' }
+    }
 
     const type = input.type === 'supplier' ? 'supplier' : null
     const contractPrice = normalizeNonNegativeNumber(input.contractPrice)
@@ -273,6 +279,7 @@ export async function updateProject(
       data: {
         name,
         type,
+        currency: input.currency,
         contractPrice: type ? contractPrice : null,
       },
       depth: 0,

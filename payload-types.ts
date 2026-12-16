@@ -314,7 +314,9 @@ export interface Client {
 export interface Project {
   id: string;
   name: string;
+  client?: (string | null) | Client;
   type?: 'supplier' | null;
+  currency: 'PHP' | 'USD';
   contractPrice?: number | null;
   /**
    * Auto-synced from completed transactions linked to this project.
@@ -324,7 +326,6 @@ export interface Project {
    * Contract Price minus completed transaction amounts for this project.
    */
   remainingBalance?: number | null;
-  client?: (string | null) | Client;
   updatedAt: string;
   createdAt: string;
 }
@@ -1075,11 +1076,12 @@ export interface ClientsSelect<T extends boolean = true> {
  */
 export interface ProjectsSelect<T extends boolean = true> {
   name?: T;
+  client?: T;
   type?: T;
+  currency?: T;
   contractPrice?: T;
   paid?: T;
   remainingBalance?: T;
-  client?: T;
   updatedAt?: T;
   createdAt?: T;
 }

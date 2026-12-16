@@ -142,18 +142,22 @@ const formatDateTime = (value?: string): string => {
   })
 }
 
-const formatCurrency = (value?: number): string => {
+const formatCurrency = (value?: number, currency: 'PHP' | 'USD' = 'PHP'): string => {
   if (typeof value !== 'number') return '-'
-  return `PHP ${value.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+  return `${currency} ${value.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
 }
 
-const formatTotalAmount = (amount?: number, fee?: number): string => {
+const formatTotalAmount = (
+  amount?: number,
+  fee?: number,
+  currency: 'PHP' | 'USD' = 'PHP',
+): string => {
   const hasAmount = typeof amount === 'number'
   const hasFee = typeof fee === 'number'
   if (!hasAmount && !hasFee) return '-'
 
   const total = (hasAmount ? amount : 0) + (hasFee ? fee : 0)
-  return formatCurrency(total)
+  return formatCurrency(total, currency)
 }
 
 export default function TransactionsPage() {
@@ -797,17 +801,22 @@ export default function TransactionsPage() {
       amount: {
         key: 'amount',
         label: 'Amount',
-        render: (row) => formatCurrency(row.parent.amount),
+        render: (row) => formatCurrency(row.parent.amount, row.parent.projectCurrency),
       },
       transactionFee: {
         key: 'transactionFee',
         label: 'Fee',
-        render: (row) => formatCurrency(row.parent.transactionFee),
+        render: (row) => formatCurrency(row.parent.transactionFee, row.parent.projectCurrency),
       },
       totalAmount: {
         key: 'totalAmount',
         label: 'Total amount',
-        render: (row) => formatTotalAmount(row.parent.amount, row.parent.transactionFee),
+        render: (row) =>
+          formatTotalAmount(
+            row.parent.amount,
+            row.parent.transactionFee,
+            row.parent.projectCurrency,
+          ),
       },
       currentBalance: {
         key: 'currentBalance',
@@ -1326,14 +1335,18 @@ export default function TransactionsPage() {
                     <Text size="xs" c="dimmed">
                       Amount
                     </Text>
-                    <Text size="sm">{formatCurrency(row.parent.amount)}</Text>
+                    <Text size="sm">
+                      {formatCurrency(row.parent.amount, row.parent.projectCurrency)}
+                    </Text>
                   </Flex>
 
                   <Flex direction="column" className={classes.detailItem}>
                     <Text size="xs" c="dimmed">
                       Fee
                     </Text>
-                    <Text size="sm">{formatCurrency(row.parent.transactionFee)}</Text>
+                    <Text size="sm">
+                      {formatCurrency(row.parent.transactionFee, row.parent.projectCurrency)}
+                    </Text>
                   </Flex>
 
                   <Flex direction="column" className={classes.detailItem}>
@@ -1341,7 +1354,11 @@ export default function TransactionsPage() {
                       Total amount
                     </Text>
                     <Text size="sm">
-                      {formatTotalAmount(row.parent.amount, row.parent.transactionFee)}
+                      {formatTotalAmount(
+                        row.parent.amount,
+                        row.parent.transactionFee,
+                        row.parent.projectCurrency,
+                      )}
                     </Text>
                   </Flex>
 

@@ -45,6 +45,12 @@ const Projects: CollectionConfig = {
       required: true,
     },
     {
+      name: 'client',
+      label: 'Client',
+      type: 'relationship',
+      relationTo: 'clients',
+    },
+    {
       name: 'type',
       label: 'Type',
       type: 'select',
@@ -52,6 +58,17 @@ const Projects: CollectionConfig = {
       admin: {
         isClearable: true,
       },
+    },
+    {
+      name: 'currency',
+      label: 'Currency',
+      type: 'select',
+      options: [
+        { label: 'PHP', value: 'PHP' },
+        { label: 'USD', value: 'USD' },
+      ],
+      defaultValue: 'PHP',
+      required: true,
     },
     {
       name: 'contractPrice',
@@ -90,12 +107,6 @@ const Projects: CollectionConfig = {
         readOnly: true,
         description: 'Contract Price minus completed transaction amounts for this project.',
       },
-    },
-    {
-      name: 'client',
-      label: 'Client',
-      type: 'relationship',
-      relationTo: 'clients',
     },
   ],
   hooks: {

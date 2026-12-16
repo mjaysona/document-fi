@@ -2,7 +2,7 @@
 
 import { auth } from '@/app/(app)/lib/auth'
 import { extractTransactionWithGemini } from '@/lib/extraction/geminiProvider'
-import { extractTextFromImageBuffer } from '@/lib/ocrProvider'
+import { extractTextFromImageBuffer, OcrProviderError } from '@/lib/ocrProvider'
 import { getServerSideURL } from '@/utilities/getURL'
 import { headers } from 'next/headers'
 import { getPayload } from 'payload'
@@ -53,6 +53,7 @@ export type ProjectOption = {
   clientId?: string
   clientName?: string
   type?: 'supplier'
+  currency: 'PHP' | 'USD'
   contractPrice?: number
   remainingBalance?: number
 }
@@ -67,6 +68,7 @@ export type TransactionListItem = {
   clientName?: string
   projectId?: string
   projectName?: string
+  projectCurrency?: 'PHP' | 'USD'
   particulars?: string
   transactionType?: TransactionType
   financialAccountId?: string
@@ -728,6 +730,7 @@ export async function getProjects(): Promise<{
             ? String(doc.client.name)
             : undefined,
         type: doc.type === 'supplier' ? 'supplier' : undefined,
+        currency: doc.currency === 'USD' ? 'USD' : 'PHP',
         contractPrice:
           typeof doc.contractPrice === 'number' && Number.isFinite(doc.contractPrice)
             ? doc.contractPrice
@@ -870,6 +873,7 @@ export async function getTransactions(where?: Record<string, unknown>): Promise<
           doc.project && typeof doc.project === 'object' && doc.project.name
             ? String(doc.project.name)
             : undefined,
+        projectCurrency: doc.project?.currency === 'USD' ? 'USD' : 'PHP',
         particulars: doc.particulars ? String(doc.particulars) : undefined,
         transactionType: normalizeTransactionType(doc.transactionType),
         financialAccountId:
@@ -1027,6 +1031,7 @@ const mapTransactionDocToListItem = (doc: any): TransactionListItem => ({
     doc.project && typeof doc.project === 'object' && doc.project.name
       ? String(doc.project.name)
       : undefined,
+  projectCurrency: doc.project?.currency === 'USD' ? 'USD' : 'PHP',
   particulars: doc.particulars ? String(doc.particulars) : undefined,
   transactionType: normalizeTransactionType(doc.transactionType),
   financialAccountId:
@@ -2332,6 +2337,9 @@ export async function analyzeReceiptFile(formData: FormData): Promise<ReceiptAna
     }
   } catch (error) {
     console.error('Failed to analyze receipt file:', error)
+    if (error instanceof OcrProviderError) {
+      return { success: false, error: error.message }
+    }
     return { success: false, error: 'Failed to analyze receipt.' }
   }
 }
@@ -2503,6 +2511,9 @@ export async function processTransactionReceipt(
     }
   } catch (error) {
     console.error('Failed to process transaction receipt:', error)
+    if (error instanceof OcrProviderError) {
+      return { success: false, status: 'failed', error: error.message }
+    }
     return { success: false, status: 'failed', error: 'Failed to process receipt.' }
   }
 }

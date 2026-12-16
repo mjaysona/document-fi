@@ -8,10 +8,10 @@ import { getProjects, type ProjectOption } from '../records/transactions/actions
 import classes from '../clients/page.module.css'
 import { CONTAINER_BREAKPOINTS } from '@/constants/breakpoints'
 
-const formatCurrency = (value: number): string =>
+const formatCurrency = (value: number, currency: 'PHP' | 'USD'): string =>
   new Intl.NumberFormat('en-PH', {
     style: 'currency',
-    currency: 'PHP',
+    currency,
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   }).format(value)
@@ -124,7 +124,7 @@ export default function ProjectsPage() {
                     Remaining Balance
                   </Text>
                   <Text size="md" fw={600}>
-                    {formatCurrency(project.remainingBalance)}
+                    {formatCurrency(project.remainingBalance, project.currency)}
                   </Text>
                 </Stack>
               ) : null}

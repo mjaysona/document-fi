@@ -34,10 +34,10 @@ import ClientChart from './ClientChart'
 
 const periods = [1, 7, 30, 60] as const
 
-function formatCurrency(value: number): string {
+function formatCurrency(value: number, currency: 'PHP' | 'USD' = 'PHP'): string {
   return new Intl.NumberFormat('en-PH', {
     style: 'currency',
-    currency: 'PHP',
+    currency,
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   }).format(value)
@@ -267,7 +267,9 @@ export default function ClientDetailPage() {
               </Text>
             </Group>
             <Text fw={700} mt="xs">
-              {projectContractPrice === null ? '-' : formatCurrency(projectContractPrice)}
+              {projectContractPrice === null
+                ? '-'
+                : formatCurrency(projectContractPrice, selectedProject.currency)}
             </Text>
           </Paper>
           <Paper withBorder p="md" radius="md">
@@ -278,7 +280,7 @@ export default function ClientDetailPage() {
               </Text>
             </Group>
             <Text fw={700} mt="xs">
-              {projectPaid === null ? '-' : formatCurrency(projectPaid)}
+              {projectPaid === null ? '-' : formatCurrency(projectPaid, selectedProject.currency)}
             </Text>
           </Paper>
           <Paper withBorder p="md" radius="md">
@@ -289,7 +291,9 @@ export default function ClientDetailPage() {
               </Text>
             </Group>
             <Text fw={700} mt="xs">
-              {projectRemainingBalance === null ? '-' : formatCurrency(projectRemainingBalance)}
+              {projectRemainingBalance === null
+                ? '-'
+                : formatCurrency(projectRemainingBalance, selectedProject.currency)}
             </Text>
           </Paper>
         </SimpleGrid>
@@ -316,7 +320,11 @@ export default function ClientDetailPage() {
             </Group>
           </Group>
         </Group>
-        <ClientChart transactions={dashboardTransactions} timePeriod="daily" />
+        <ClientChart
+          transactions={dashboardTransactions}
+          timePeriod="daily"
+          currency={selectedProject?.currency}
+        />
         {chartData.length ? (
           <SimpleGrid cols={{ base: 1, md: 2 }} mt="md">
             <BarChart
