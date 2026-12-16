@@ -54,6 +54,7 @@ import classes from '../../page.module.scss'
 import { CONTAINER_BREAKPOINTS } from '@/constants/breakpoints'
 import { useNavigationHistory } from '@/app/providers/NavigationHistory'
 import { matchReceiptEntities } from '@/lib/extraction/matchReceiptEntities'
+import { getProjectCurrencySymbol, type ProjectCurrency } from '@/utilities/projectCurrency'
 
 type Feedback = { type: 'success' | 'error'; message: string }
 
@@ -80,6 +81,8 @@ type TransactionFormValues = {
   referenceNumber: string
   amount: number | string
   transactionFee: number | string
+  subCurrencyAmount: number | string
+  subCurrencyTransactionFee: number | string
   transactionStatus: TransactionStatus | null
   isAllocatedFund: boolean
   isForAllocation: boolean
@@ -191,6 +194,8 @@ export default function AddTransactionPage() {
       referenceNumber: '',
       amount: '',
       transactionFee: '',
+      subCurrencyAmount: '',
+      subCurrencyTransactionFee: '',
       transactionStatus: 'completed',
       isAllocatedFund: false,
       isForAllocation: false,
@@ -211,8 +216,15 @@ export default function AddTransactionPage() {
   })
 
   const [runningBalance, setRunningBalance] = useState<number | ''>('')
-  const projectCurrency =
-    projects.find((project) => project.id === form.values.project)?.currency ?? 'PHP'
+  const selectedProject = projects.find((project) => project.id === form.values.project)
+  const projectCurrency = selectedProject?.currency ?? 'PHP'
+  const subCurrency = selectedProject?.subCurrency
+  const [receiptCurrencyAmounts, setReceiptCurrencyAmounts] = useState<
+    Partial<Record<ProjectCurrency, number>>
+  >({})
+  const [receiptCurrencyFees, setReceiptCurrencyFees] = useState<
+    Partial<Record<ProjectCurrency, number>>
+  >({})
   const [originalTransactionSnapshot, setOriginalTransactionSnapshot] =
     useState<OriginalTransactionSnapshot | null>(null)
 
@@ -236,6 +248,18 @@ export default function AddTransactionPage() {
     ? `/app/records/transactions/${duplicateReferenceTransactionId}/edit`
     : null
   const receiptInputRef = useRef<() => void>(() => {})
+
+  useEffect(() => {
+    if (!subCurrency) return
+    const receiptAmount = receiptCurrencyAmounts[subCurrency]
+    if (form.values.subCurrencyAmount === '' && typeof receiptAmount === 'number') {
+      form.setFieldValue('subCurrencyAmount', receiptAmount)
+    }
+    const receiptFee = receiptCurrencyFees[subCurrency]
+    if (form.values.subCurrencyTransactionFee === '' && typeof receiptFee === 'number') {
+      form.setFieldValue('subCurrencyTransactionFee', receiptFee)
+    }
+  }, [form.values.project, subCurrency, receiptCurrencyAmounts, receiptCurrencyFees])
 
   const resolveReceiptPreviewError = async (failedUrl: string): Promise<string> => {
     const normalized = String(failedUrl || '').trim()
@@ -369,6 +393,8 @@ export default function AddTransactionPage() {
       referenceNumber: tx.referenceNumber ?? '',
       amount: typeof tx.amount === 'number' ? tx.amount : '',
       transactionFee: typeof tx.transactionFee === 'number' ? tx.transactionFee : '',
+      subCurrencyAmount: tx.subCurrencyAmount ?? '',
+      subCurrencyTransactionFee: tx.subCurrencyTransactionFee ?? '',
       transactionStatus: tx.transactionStatus ?? 'completed',
       isAllocatedFund: tx.isAllocatedFund ?? false,
       isForAllocation: tx.isForAllocation ?? false,
@@ -433,6 +459,8 @@ export default function AddTransactionPage() {
     setPendingRawOcrText(undefined)
     setPendingAiExtractedJson(undefined)
     setPendingExtractionConfidence(undefined)
+    setReceiptCurrencyAmounts({})
+    setReceiptCurrencyFees({})
   }
 
   const applyReceiptEntityMatches = (result: {
@@ -487,11 +515,14 @@ export default function AddTransactionPage() {
     setPendingRawOcrText(undefined)
     setPendingAiExtractedJson(undefined)
     setPendingExtractionConfidence(undefined)
+    setReceiptCurrencyAmounts({})
+    setReceiptCurrencyFees({})
     setFeedback(null)
     setIsUploadingReceipt(true)
 
     const formData = new FormData()
     formData.append('file', file)
+    if (selectedProject) formData.append('projectCurrency', projectCurrency)
     if (form.values.financialAccount)
       formData.append('financialAccount', form.values.financialAccount)
     const result = await analyzeReceiptFile(formData)
@@ -500,6 +531,8 @@ export default function AddTransactionPage() {
       setPendingRawOcrText(result.rawOcrText)
       setPendingAiExtractedJson(result.aiExtractedJson)
       setPendingExtractionConfidence(result.confidence)
+      setReceiptCurrencyAmounts(result.subCurrencyAmounts ?? {})
+      setReceiptCurrencyFees(result.subCurrencyFees ?? {})
       if (result.transactionDate) {
         const parsed = new Date(result.transactionDate)
         if (!Number.isNaN(parsed.getTime())) {
@@ -596,6 +629,8 @@ export default function AddTransactionPage() {
         referenceNumber: tx.referenceNumber ?? '',
         amount: typeof tx.amount === 'number' ? tx.amount : '',
         transactionFee: typeof tx.transactionFee === 'number' ? tx.transactionFee : 0,
+        subCurrencyAmount: tx.subCurrencyAmount ?? '',
+        subCurrencyTransactionFee: tx.subCurrencyTransactionFee ?? '',
         transactionStatus: tx.transactionStatus ?? 'completed',
         isAllocatedFund: tx.isAllocatedFund ?? false,
         isForAllocation: tx.isForAllocation ?? false,
@@ -794,6 +829,13 @@ export default function AddTransactionPage() {
       formData.append('referenceNumber', form.values.referenceNumber.trim())
     formData.append('amount', String(parsedAmount))
     formData.append('transactionFee', String(parsedTransactionFee))
+    if (!form.values.project || selectedProject) {
+      formData.append('subCurrencyAmount', subCurrency ? String(form.values.subCurrencyAmount) : '')
+      formData.append(
+        'subCurrencyTransactionFee',
+        subCurrency ? String(form.values.subCurrencyTransactionFee) : '',
+      )
+    }
     if (form.values.isAllocatedFund) {
       formData.append('currentBalance', '')
       formData.append('runningBalance', '')
@@ -1022,6 +1064,8 @@ export default function AddTransactionPage() {
     }
     setPendingAiExtractedJson(result.aiExtractedJson)
     setPendingExtractionConfidence(result.confidence)
+    setReceiptCurrencyAmounts(result.subCurrencyAmounts ?? {})
+    setReceiptCurrencyFees(result.subCurrencyFees ?? {})
 
     if (result.success || result.status === 'partial-success') {
       if (result.transactionDate) {
@@ -1251,6 +1295,8 @@ export default function AddTransactionPage() {
                             )
                             if (selectedProject?.clientId && selectedProject.clientId !== value) {
                               form.setFieldValue('project', null)
+                              form.setFieldValue('subCurrencyAmount', '')
+                              form.setFieldValue('subCurrencyTransactionFee', '')
                             }
                           }}
                         />
@@ -1270,6 +1316,10 @@ export default function AddTransactionPage() {
                             .map((project) => ({ value: project.id, label: project.name }))}
                           value={form.values.project}
                           onChange={(value) => {
+                            if (value !== form.values.project) {
+                              form.setFieldValue('subCurrencyAmount', '')
+                              form.setFieldValue('subCurrencyTransactionFee', '')
+                            }
                             form.setFieldValue('project', value)
                             const selectedProject = projects.find((project) => project.id === value)
                             if (selectedProject?.clientId) {
@@ -1481,7 +1531,7 @@ export default function AddTransactionPage() {
                       onChange={(value) => form.setFieldValue('amount', value)}
                       error={form.errors.amount}
                       min={0}
-                      leftSection={projectCurrency === 'USD' ? '$' : '₱'}
+                      leftSection={getProjectCurrencySymbol(projectCurrency)}
                       decimalScale={2}
                       fixedDecimalScale
                       thousandSeparator=","
@@ -1495,13 +1545,45 @@ export default function AddTransactionPage() {
                       value={form.values.transactionFee}
                       onChange={(value) => form.setFieldValue('transactionFee', value)}
                       min={0}
-                      leftSection={projectCurrency === 'USD' ? '$' : '₱'}
+                      leftSection={getProjectCurrencySymbol(projectCurrency)}
                       decimalScale={2}
                       fixedDecimalScale
                       thousandSeparator=","
                       hideControls
                     />
                   </Grid.Col>
+                  {subCurrency && (
+                    <>
+                      <Grid.Col span={{ base: 12, sm: 6 }}>
+                        <NumberInput
+                          label={`Amount (${subCurrency})`}
+                          value={form.values.subCurrencyAmount}
+                          onChange={(value) => form.setFieldValue('subCurrencyAmount', value)}
+                          min={0}
+                          leftSection={getProjectCurrencySymbol(subCurrency)}
+                          decimalScale={2}
+                          fixedDecimalScale
+                          thousandSeparator=","
+                          hideControls
+                        />
+                      </Grid.Col>
+                      <Grid.Col span={{ base: 12, sm: 6 }}>
+                        <NumberInput
+                          label={`Transaction fee (${subCurrency})`}
+                          value={form.values.subCurrencyTransactionFee}
+                          onChange={(value) =>
+                            form.setFieldValue('subCurrencyTransactionFee', value)
+                          }
+                          min={0}
+                          leftSection={getProjectCurrencySymbol(subCurrency)}
+                          decimalScale={2}
+                          fixedDecimalScale
+                          thousandSeparator=","
+                          hideControls
+                        />
+                      </Grid.Col>
+                    </>
+                  )}
                   {/*
                     TODO: Remove this commented-out field if finalized as not needed.
                     {!form.values.isForAllocation && (

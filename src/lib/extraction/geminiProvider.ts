@@ -1,3 +1,5 @@
+import type { ProjectCurrency } from '@/utilities/projectCurrency'
+
 export type BankEntry = {
   id: string
   name: string
@@ -13,6 +15,8 @@ export type ExtractedTransaction = {
   referenceNumber?: string
   amount?: number
   transactionFee?: number
+  subCurrencyAmounts?: Partial<Record<ProjectCurrency, number>>
+  subCurrencyFees?: Partial<Record<ProjectCurrency, number>>
   transactionStatus?: 'completed' | 'failed'
   from?: string
   to?: string
@@ -61,6 +65,40 @@ function asOptionalNumber(value: unknown): number | undefined {
   }
 
   return undefined
+}
+
+function extractExplicitCurrencyAmount(
+  value: unknown,
+  evidence: unknown,
+  rawOcrText: string,
+  currency: ProjectCurrency,
+  allowWaived = false,
+): number | undefined {
+  const amount = asOptionalNumber(value)
+  if (typeof amount !== 'number' || amount < 0 || typeof evidence !== 'string') return undefined
+  const normalize = (text: string) => text.replace(/\s+/g, ' ').trim().toLowerCase()
+  const excerpt = normalize(evidence)
+  const currencyMarkers: Record<ProjectCurrency, RegExp> = {
+    PHP: /(?:\bphp\b|₱)/i,
+    USD: /(?:\busd\b|\bus\$|\$)/i,
+    CNY: /(?:\bcny\b|\brmb\b|¥|￥)/i,
+  }
+  if (
+    !excerpt ||
+    /[\r\n]/.test(evidence) ||
+    !normalize(rawOcrText).includes(excerpt) ||
+    !currencyMarkers[currency].test(excerpt) ||
+    (Object.keys(currencyMarkers) as ProjectCurrency[]).some(
+      (otherCurrency) => otherCurrency !== currency && currencyMarkers[otherCurrency].test(excerpt),
+    )
+  ) {
+    return undefined
+  }
+  if (allowWaived && amount === 0 && /\b(?:free|waived|no\s+fee)\b/i.test(excerpt)) return 0
+  const numbers = excerpt.match(/\d[\d,]*(?:\.\d+)?/g) ?? []
+  return numbers.length === 1 && Number(numbers[0].replace(/,/g, '')) === amount
+    ? amount
+    : undefined
 }
 
 function asOptionalBoolean(value: unknown): boolean | undefined {
@@ -121,6 +159,7 @@ function hasWaivedFeeSignal(rawOcrText: string): boolean {
 export async function extractTransactionWithGemini(params: {
   rawOcrText: string
   banks: BankEntry[]
+  projectCurrency?: 'PHP' | 'USD' | 'CNY'
   defaultFinancialAccount?: { bankCode: string; name: string }
 }): Promise<TransactionExtractionResult> {
   const apiKey = process.env.GEMINI_API_KEY
@@ -153,6 +192,8 @@ Return ONLY strict JSON with these keys:
   "referenceNumber": string|null,
   "amount": number|null,
   "transactionFee": number|null,
+  "currencyAmounts": { "PHP": { "amount": number|null, "evidence": string|null }, "USD": { "amount": number|null, "evidence": string|null }, "CNY": { "amount": number|null, "evidence": string|null } },
+  "currencyFees": { "PHP": { "amount": number|null, "evidence": string|null }, "USD": { "amount": number|null, "evidence": string|null }, "CNY": { "amount": number|null, "evidence": string|null } },
   "amountIncludesFee": boolean|null,
   "transactionStatus": "completed"|"failed"|null,
   "from": string|null,
@@ -168,7 +209,10 @@ Rules:
 - transactionDate should include time when the receipt provides it; return a valid ISO 8601 datetime string when possible (example: "2026-05-25T14:30:00+08:00").
 - If only date is available, return date-only ISO format (example: "2026-05-25").
 - If the sender (from) or receiver (to) details match the default financial account's bank code and name, infer the transactionType as follows: if sender matches, set transactionType to debit; if receiver matches, set transactionType to credit. Otherwise, use the best available information from the OCR text.
-- amount must be a positive number excluding transaction fee
+- amount and transactionFee must use ${params.projectCurrency || 'the receipt transaction currency'} and amount must exclude the transaction fee
+- For each currency, currencyAmounts must contain the transaction amount excluding any fee only if explicitly stated in that currency on the receipt; never infer or convert, and use null if absent or ambiguous
+- For each currency, currencyFees must contain the transaction fee only if explicitly stated in that currency on the receipt; never infer or convert, and use null if absent or ambiguous. If explicitly free or waived, use 0.
+- For each currency amount or fee, evidence must be the exact receipt text containing that currency indicator and amount, or the explicitly free or waived fee; use null when absent
 - transactionFee must be a non-negative number (use 0 when none)
 - amountIncludesFee should be true only when extracted amount already includes transaction fee; otherwise false
 - If fee text explicitly indicates FREE/waived/no fee, set transactionFee=0 and amountIncludesFee=false, even if a numeric fee is also printed (example: "Transfer Fee PHP 15.00 FREE")
@@ -260,6 +304,31 @@ ${params.rawOcrText}`
     referenceNumber: parsed.referenceNumber || undefined,
     amount: amountExcludingFee,
     transactionFee: safeTransactionFee,
+    subCurrencyAmounts: Object.fromEntries(
+      (['PHP', 'USD', 'CNY'] as const).flatMap((currency) => {
+        const candidate = parsed.currencyAmounts?.[currency]
+        const amount = extractExplicitCurrencyAmount(
+          candidate?.amount,
+          candidate?.evidence,
+          params.rawOcrText,
+          currency,
+        )
+        return amount === undefined ? [] : [[currency, amount]]
+      }),
+    ),
+    subCurrencyFees: Object.fromEntries(
+      (['PHP', 'USD', 'CNY'] as const).flatMap((currency) => {
+        const candidate = parsed.currencyFees?.[currency]
+        const fee = extractExplicitCurrencyAmount(
+          candidate?.amount,
+          candidate?.evidence,
+          params.rawOcrText,
+          currency,
+          true,
+        )
+        return fee === undefined ? [] : [[currency, fee]]
+      }),
+    ),
     transactionStatus: sanitizeTransactionStatus(parsed.transactionStatus),
     from: sanitizeCounterpartyName(parsed.from),
     to: sanitizeCounterpartyName(parsed.to),

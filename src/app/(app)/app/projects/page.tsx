@@ -7,8 +7,9 @@ import { BriefcaseBusiness, Search } from 'lucide-react'
 import { getProjects, type ProjectOption } from '../records/transactions/actions'
 import classes from '../clients/page.module.css'
 import { CONTAINER_BREAKPOINTS } from '@/constants/breakpoints'
+import type { ProjectCurrency } from '@/utilities/projectCurrency'
 
-const formatCurrency = (value: number, currency: 'PHP' | 'USD'): string =>
+const formatCurrency = (value: number, currency: ProjectCurrency): string =>
   new Intl.NumberFormat('en-PH', {
     style: 'currency',
     currency,
@@ -66,6 +67,7 @@ export default function ProjectsPage() {
           <Text size="sm" c="dimmed">
             Projects linked to clients will appear here.
           </Text>
+          <Button onClick={() => router.push('/app/projects/create')}>Create project</Button>
         </Stack>
       </Paper>
     )
@@ -75,9 +77,14 @@ export default function ProjectsPage() {
     <div>
       <Group justify="space-between" mb="md">
         <Title order={5}>Projects</Title>
-        <Text size="sm" c="dimmed">
-          {projects.length} {projects.length === 1 ? 'project' : 'projects'}
-        </Text>
+        <Group>
+          <Text size="sm" c="dimmed">
+            {projects.length} {projects.length === 1 ? 'project' : 'projects'}
+          </Text>
+          <Button variant="outline" onClick={() => router.push('/app/projects/create')}>
+            New project
+          </Button>
+        </Group>
       </Group>
       {error ? <Text c="red">{error}</Text> : null}
       <TextInput
@@ -95,40 +102,42 @@ export default function ProjectsPage() {
       ) : (
         <Grid type="container" breakpoints={CONTAINER_BREAKPOINTS} gap="lg">
           {filteredProjects.map((project) => (
-            <Paper withBorder p="md" radius="md" key={project.id}>
-              <Group justify="space-between">
-                <Text
-                  size="xs"
-                  className={`${classes.title} ${classes['title-link']}`}
-                  onClick={() => editProject(project)}
-                >
-                  {project.name}
-                </Text>
-                <BriefcaseBusiness className={classes.icon} size={22} strokeWidth={1.5} />
-              </Group>
-
-              {project.type === 'supplier' ? (
-                <Group gap="xs" mt="xs">
-                  <Badge color="blue" variant="light">
-                    {project.clientName || '-'}
-                  </Badge>
-                  <Badge color="orange" variant="light">
-                    Supplier
-                  </Badge>
+            <Grid.Col key={project.id} span={{ base: 12, sm: 6, md: 4, xl: 3 }}>
+              <Paper withBorder p="md" radius="md" h="100%">
+                <Group justify="space-between">
+                  <Text
+                    size="xs"
+                    className={`${classes.title} ${classes['title-link']}`}
+                    onClick={() => editProject(project)}
+                  >
+                    {project.name}
+                  </Text>
+                  <BriefcaseBusiness className={classes.icon} size={22} strokeWidth={1.5} />
                 </Group>
-              ) : null}
 
-              {typeof project.remainingBalance === 'number' ? (
-                <Stack gap={2} mt="xs" align="flex-start">
-                  <Text size="xs" c="dimmed">
-                    Remaining Balance
-                  </Text>
-                  <Text size="md" fw={600}>
-                    {formatCurrency(project.remainingBalance, project.currency)}
-                  </Text>
-                </Stack>
-              ) : null}
-            </Paper>
+                {project.type === 'supplier' ? (
+                  <Group gap="xs" mt="xs">
+                    <Badge color="blue" variant="light">
+                      {project.clientName || '-'}
+                    </Badge>
+                    <Badge color="orange" variant="light">
+                      Supplier
+                    </Badge>
+                  </Group>
+                ) : null}
+
+                {typeof project.remainingBalance === 'number' ? (
+                  <Stack gap={2} mt="xs" align="flex-start">
+                    <Text size="xs" c="dimmed">
+                      Remaining Balance
+                    </Text>
+                    <Text size="md" fw={600}>
+                      {formatCurrency(project.remainingBalance, project.currency)}
+                    </Text>
+                  </Stack>
+                ) : null}
+              </Paper>
+            </Grid.Col>
           ))}
         </Grid>
       )}

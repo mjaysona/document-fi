@@ -31,10 +31,11 @@ import {
   type Transaction,
 } from '../actions'
 import ClientChart from './ClientChart'
+import type { ProjectCurrency } from '@/utilities/projectCurrency'
 
 const periods = [1, 7, 30, 60] as const
 
-function formatCurrency(value: number, currency: 'PHP' | 'USD' = 'PHP'): string {
+function formatCurrency(value: number, currency: ProjectCurrency = 'PHP'): string {
   return new Intl.NumberFormat('en-PH', {
     style: 'currency',
     currency,

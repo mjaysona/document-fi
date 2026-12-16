@@ -50,6 +50,7 @@ import {
   type TransactionReportColumnKey,
 } from '../../financial-accounts/[id]/preview/columns'
 import { CONTAINER_BREAKPOINTS } from '@/constants/breakpoints'
+import type { ProjectCurrency } from '@/utilities/projectCurrency'
 import classes from '../page.module.scss'
 import { useAuth } from '@/app/providers/Auth'
 import { hasAppRoleReadAccess } from '@/app/(app)/utils/roleAccess'
@@ -142,7 +143,7 @@ const formatDateTime = (value?: string): string => {
   })
 }
 
-const formatCurrency = (value?: number, currency: 'PHP' | 'USD' = 'PHP'): string => {
+const formatCurrency = (value?: number, currency: ProjectCurrency = 'PHP'): string => {
   if (typeof value !== 'number') return '-'
   return `${currency} ${value.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
 }
@@ -150,7 +151,7 @@ const formatCurrency = (value?: number, currency: 'PHP' | 'USD' = 'PHP'): string
 const formatTotalAmount = (
   amount?: number,
   fee?: number,
-  currency: 'PHP' | 'USD' = 'PHP',
+  currency: ProjectCurrency = 'PHP',
 ): string => {
   const hasAmount = typeof amount === 'number'
   const hasFee = typeof fee === 'number'

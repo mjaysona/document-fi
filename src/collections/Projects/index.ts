@@ -1,4 +1,4 @@
-import type { CollectionConfig, FieldHook } from 'payload'
+import { APIError, type CollectionConfig, type FieldHook } from 'payload'
 import getGenericRoleBasedAccess from '@/collections/utilities/access/getGenericRoleBasedAccess'
 import { AccessType } from '@/enums'
 import { syncProjectPaid } from '@/collections/Transactions/projectPaidSync'
@@ -66,9 +66,24 @@ const Projects: CollectionConfig = {
       options: [
         { label: 'PHP', value: 'PHP' },
         { label: 'USD', value: 'USD' },
+        { label: 'CNY', value: 'CNY' },
       ],
       defaultValue: 'PHP',
       required: true,
+    },
+    {
+      name: 'subCurrency',
+      label: 'Subcurrency',
+      type: 'select',
+      options: [
+        { label: 'PHP', value: 'PHP' },
+        { label: 'USD', value: 'USD' },
+        { label: 'CNY', value: 'CNY' },
+      ],
+      validate: (value: unknown, { siblingData }: { siblingData: Record<string, unknown> }) =>
+        value && value === siblingData?.currency
+          ? 'Subcurrency must be different from the main currency.'
+          : true,
     },
     {
       name: 'contractPrice',
@@ -110,6 +125,40 @@ const Projects: CollectionConfig = {
     },
   ],
   hooks: {
+    beforeChange: [
+      async ({ data, originalDoc, operation, req }) => {
+        if (operation !== 'update' || data?.subCurrency === undefined) return data
+        if ((data.subCurrency ?? null) === (originalDoc?.subCurrency ?? null)) return data
+
+        const transactions = await req.payload.find({
+          collection: 'transactions',
+          where: {
+            and: [
+              { project: { equals: originalDoc.id } },
+              {
+                or: [
+                  { subCurrencyAmount: { greater_than_equal: 0 } },
+                  { subCurrencyTransactionFee: { greater_than_equal: 0 } },
+                ],
+              },
+            ],
+          },
+          limit: 1,
+          depth: 0,
+          overrideAccess: true,
+          req,
+        })
+        if (transactions.totalDocs > 0) {
+          throw new APIError(
+            'Remove existing transaction subcurrency amounts and fees before changing the project subcurrency.',
+            400,
+            undefined,
+            true,
+          )
+        }
+        return data
+      },
+    ],
     afterRead: [
       async ({ doc, req }) => {
         if (!doc?.id) return doc

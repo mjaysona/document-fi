@@ -316,7 +316,8 @@ export interface Project {
   name: string;
   client?: (string | null) | Client;
   type?: 'supplier' | null;
-  currency: 'PHP' | 'USD';
+  currency: 'PHP' | 'USD' | 'CNY';
+  subCurrency?: ('PHP' | 'USD' | 'CNY') | null;
   contractPrice?: number | null;
   /**
    * Auto-synced from completed transactions linked to this project.
@@ -521,6 +522,8 @@ export interface Transaction {
   referenceNumber?: string | null;
   amount: number;
   transactionFee: number;
+  subCurrencyAmount?: number | null;
+  subCurrencyTransactionFee?: number | null;
   /**
    * Auto-computed from From and Source Bank fields
    */
@@ -646,6 +649,8 @@ export interface UserConfiguration {
           | 'referenceNumber'
           | 'amount'
           | 'transactionFee'
+          | 'subCurrencyAmount'
+          | 'subCurrencyTransactionFee'
           | 'sender'
           | 'receiver'
           | 'totalAmount'
@@ -685,6 +690,8 @@ export interface UserConfiguration {
           | 'referenceNumber'
           | 'amount'
           | 'transactionFee'
+          | 'subCurrencyAmount'
+          | 'subCurrencyTransactionFee'
           | 'sender'
           | 'receiver'
           | 'totalAmount'
@@ -1079,6 +1086,7 @@ export interface ProjectsSelect<T extends boolean = true> {
   client?: T;
   type?: T;
   currency?: T;
+  subCurrency?: T;
   contractPrice?: T;
   paid?: T;
   remainingBalance?: T;
@@ -1215,6 +1223,8 @@ export interface TransactionsSelect<T extends boolean = true> {
   referenceNumber?: T;
   amount?: T;
   transactionFee?: T;
+  subCurrencyAmount?: T;
+  subCurrencyTransactionFee?: T;
   sender?: T;
   receiver?: T;
   totalAmount?: T;

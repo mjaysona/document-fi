@@ -502,6 +502,18 @@ const Transactions: CollectionConfig = {
       defaultValue: 0,
     },
     {
+      name: 'subCurrencyAmount',
+      label: 'Subcurrency amount',
+      type: 'number',
+      min: 0,
+    },
+    {
+      name: 'subCurrencyTransactionFee',
+      label: 'Subcurrency transaction fee',
+      type: 'number',
+      min: 0,
+    },
+    {
       name: 'sender',
       label: 'Sender',
       type: 'text',

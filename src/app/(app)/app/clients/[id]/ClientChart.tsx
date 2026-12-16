@@ -3,6 +3,7 @@
 import { useState, useMemo } from 'react'
 import { Card, Tabs, Stack, Text, Center } from '@mantine/core'
 import { LineChart } from '@mantine/charts'
+import type { ProjectCurrency } from '@/utilities/projectCurrency'
 
 interface Transaction {
   transactionDate: string
@@ -13,12 +14,12 @@ interface Transaction {
 interface ClientChartProps {
   transactions?: Transaction[]
   timePeriod?: 'daily' | 'weekly' | 'monthly' | 'yearly'
-  currency?: 'PHP' | 'USD'
+  currency?: ProjectCurrency
 }
 
 type TimePeriod = 'daily' | 'weekly' | 'monthly' | 'yearly'
 
-function formatCurrency(value: number, currency: 'PHP' | 'USD'): string {
+function formatCurrency(value: number, currency: ProjectCurrency): string {
   return new Intl.NumberFormat('en-PH', {
     style: 'currency',
     currency,

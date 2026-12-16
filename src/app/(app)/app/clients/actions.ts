@@ -2,8 +2,13 @@
 
 import { auth } from '@/app/(app)/lib/auth'
 import { headers } from 'next/headers'
-import { getPayload } from 'payload'
+import { APIError, getPayload } from 'payload'
 import config from '~/payload.config'
+import {
+  getProjectCurrency,
+  isProjectCurrency,
+  type ProjectCurrency,
+} from '@/utilities/projectCurrency'
 import type {
   TransactionListItem,
   TransactionStatus,
@@ -23,7 +28,8 @@ export type ClientProject = {
   name: string
   clientId?: string
   type?: 'supplier'
-  currency: 'PHP' | 'USD'
+  currency: ProjectCurrency
+  subCurrency?: ProjectCurrency | null
   contractPrice?: number
   paid?: number
   remainingBalance?: number
@@ -32,8 +38,13 @@ export type ClientProject = {
 export type ProjectInput = {
   name: string
   type?: 'supplier' | null
-  currency: 'PHP' | 'USD'
+  currency: ProjectCurrency
+  subCurrency?: ProjectCurrency | null
   contractPrice?: number | null
+}
+
+export type CreateProjectInput = ProjectInput & {
+  clientId?: string | null
 }
 
 export type Transaction = {
@@ -204,7 +215,8 @@ const mapProject = (doc: any): ClientProject => ({
         ? String(doc.client)
         : undefined,
   type: doc.type === 'supplier' ? 'supplier' : undefined,
-  currency: doc.currency === 'USD' ? 'USD' : 'PHP',
+  currency: getProjectCurrency(doc.currency),
+  subCurrency: isProjectCurrency(doc.subCurrency) ? doc.subCurrency : null,
   contractPrice:
     typeof doc.contractPrice === 'number' && Number.isFinite(doc.contractPrice)
       ? doc.contractPrice
@@ -252,6 +264,58 @@ export async function getProjectById(id: string): Promise<{
   }
 }
 
+export async function createProject(
+  input: CreateProjectInput,
+): Promise<{ success: boolean; id?: string; error?: string }> {
+  try {
+    const session = await auth.api.getSession({ headers: await headers() })
+    if (!session?.user?.id) return { success: false, error: 'Unauthorized' }
+
+    const name = String(input.name || '').trim()
+    if (!name) return { success: false, error: 'Project name is required.' }
+    if (!isProjectCurrency(input.currency)) {
+      return { success: false, error: 'Select a valid project currency.' }
+    }
+    if (
+      input.subCurrency != null &&
+      (!isProjectCurrency(input.subCurrency) || input.subCurrency === input.currency)
+    ) {
+      return { success: false, error: 'Select a different valid subcurrency.' }
+    }
+
+    const type = input.type === 'supplier' ? 'supplier' : null
+    const contractPrice = normalizeNonNegativeNumber(input.contractPrice)
+    if (type === 'supplier' && typeof contractPrice !== 'number') {
+      return { success: false, error: 'A non-negative contract price is required for suppliers.' }
+    }
+
+    const payload = await getPayload({ config })
+    const user = await payload.findByID({
+      collection: 'users',
+      id: session.user.id,
+      depth: 2,
+    })
+    const created = await payload.create({
+      collection: 'projects',
+      user,
+      overrideAccess: false,
+      data: {
+        name,
+        client: input.clientId || null,
+        type,
+        currency: input.currency,
+        subCurrency: input.subCurrency ?? null,
+        contractPrice: type ? contractPrice : null,
+      },
+      depth: 0,
+    })
+    return { success: true, id: String(created.id) }
+  } catch (error) {
+    console.error('Failed to create project:', error)
+    return { success: false, error: 'Failed to create project.' }
+  }
+}
+
 export async function updateProject(
   id: string,
   input: ProjectInput,
@@ -262,8 +326,14 @@ export async function updateProject(
 
     const name = String(input.name || '').trim()
     if (!name) return { success: false, error: 'Project name is required.' }
-    if (input.currency !== 'PHP' && input.currency !== 'USD') {
+    if (!isProjectCurrency(input.currency)) {
       return { success: false, error: 'Select a valid project currency.' }
+    }
+    if (
+      input.subCurrency != null &&
+      (!isProjectCurrency(input.subCurrency) || input.subCurrency === input.currency)
+    ) {
+      return { success: false, error: 'Select a different valid subcurrency.' }
     }
 
     const type = input.type === 'supplier' ? 'supplier' : null
@@ -280,6 +350,7 @@ export async function updateProject(
         name,
         type,
         currency: input.currency,
+        subCurrency: input.subCurrency ?? null,
         contractPrice: type ? contractPrice : null,
       },
       depth: 0,
@@ -287,6 +358,9 @@ export async function updateProject(
     return { success: true }
   } catch (error) {
     console.error('Failed to update project:', error)
+    if (error instanceof APIError && error.status === 400) {
+      return { success: false, error: error.message }
+    }
     return { success: false, error: 'Failed to update project.' }
   }
 }

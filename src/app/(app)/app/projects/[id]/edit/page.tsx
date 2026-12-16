@@ -14,6 +14,13 @@ import {
   Title,
 } from '@mantine/core'
 import { getProjectById, updateProject, type ClientProject } from '../../../clients/actions'
+import {
+  getDefaultProjectSubCurrency,
+  getProjectCurrencySymbol,
+  isProjectCurrency,
+  PROJECT_CURRENCY_OPTIONS,
+  type ProjectCurrency,
+} from '@/utilities/projectCurrency'
 
 export default function EditProjectPage() {
   const router = useRouter()
@@ -24,7 +31,8 @@ export default function EditProjectPage() {
   const [clientId, setClientId] = useState(searchParams.get('client') || '')
   const [name, setName] = useState('')
   const [type, setType] = useState<'supplier' | null>(null)
-  const [currency, setCurrency] = useState<'PHP' | 'USD'>('PHP')
+  const [currency, setCurrency] = useState<ProjectCurrency>('PHP')
+  const [subCurrency, setSubCurrency] = useState<ProjectCurrency | null>(null)
   const [contractPrice, setContractPrice] = useState<number | string>('')
   const [isLoading, setIsLoading] = useState(true)
   const [isSaving, setIsSaving] = useState(false)
@@ -47,6 +55,7 @@ export default function EditProjectPage() {
       setName(result.data.name)
       setType(result.data.type ?? null)
       setCurrency(result.data.currency)
+      setSubCurrency(result.data.subCurrency ?? getDefaultProjectSubCurrency(result.data.currency))
       setContractPrice(result.data.contractPrice ?? '')
       setIsLoading(false)
     }
@@ -82,6 +91,7 @@ export default function EditProjectPage() {
       name: normalizedName,
       type,
       currency,
+      subCurrency,
       contractPrice: type === 'supplier' ? parsedContractPrice : null,
     })
 
@@ -123,16 +133,26 @@ export default function EditProjectPage() {
         <Select
           mt="sm"
           label="Currency"
-          data={[
-            { value: 'PHP', label: 'PHP' },
-            { value: 'USD', label: 'USD' },
-          ]}
+          data={PROJECT_CURRENCY_OPTIONS}
           value={currency}
           onChange={(value) => {
-            if (value === 'PHP' || value === 'USD') setCurrency(value)
+            if (isProjectCurrency(value)) {
+              setCurrency(value)
+              setSubCurrency(getDefaultProjectSubCurrency(value))
+            }
           }}
           allowDeselect={false}
           required
+          disabled={isLoading || isSaving}
+        />
+        <Select
+          mt="sm"
+          label="Subcurrency"
+          data={PROJECT_CURRENCY_OPTIONS.filter((option) => option.value !== currency)}
+          value={subCurrency}
+          onChange={(value) => setSubCurrency(isProjectCurrency(value) ? value : null)}
+          clearable
+          placeholder="None"
           disabled={isLoading || isSaving}
         />
         {type === 'supplier' ? (
@@ -142,7 +162,7 @@ export default function EditProjectPage() {
             value={contractPrice}
             onChange={setContractPrice}
             min={0}
-            leftSection={currency === 'USD' ? '$' : '₱'}
+            leftSection={getProjectCurrencySymbol(currency)}
             decimalScale={2}
             fixedDecimalScale
             thousandSeparator=","
@@ -155,7 +175,7 @@ export default function EditProjectPage() {
           <NumberInput
             label="Paid"
             value={typeof project?.paid === 'number' ? project.paid : ''}
-            leftSection={currency === 'USD' ? '$' : '₱'}
+            leftSection={getProjectCurrencySymbol(currency)}
             decimalScale={2}
             fixedDecimalScale
             thousandSeparator=","
@@ -167,7 +187,7 @@ export default function EditProjectPage() {
           <NumberInput
             label="Remaining Balance"
             value={typeof project?.remainingBalance === 'number' ? project.remainingBalance : ''}
-            leftSection={currency === 'USD' ? '$' : '₱'}
+            leftSection={getProjectCurrencySymbol(currency)}
             decimalScale={2}
             fixedDecimalScale
             thousandSeparator=","
@@ -179,11 +199,7 @@ export default function EditProjectPage() {
         </Group>
       </Fieldset>
       <Group justify="flex-end">
-        <Button
-          variant="default"
-          onClick={() => router.push(clientId ? `/app/clients/${clientId}` : '/app/clients')}
-          disabled={isSaving}
-        >
+        <Button variant="default" onClick={() => router.push('/app/projects')} disabled={isSaving}>
           Cancel
         </Button>
         <Button onClick={handleSave} loading={isSaving} disabled={isLoading || !project}>
