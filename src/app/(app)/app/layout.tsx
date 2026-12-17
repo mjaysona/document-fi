@@ -2,10 +2,13 @@ import Layout from '@/app/(app)/components/Layout'
 import { getServerSessionId } from '@/app/(app)/utils/getServerSessionId'
 import { getPayload } from 'payload'
 import config from '~/payload.config'
+import { redirect } from 'next/navigation'
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
+  const sessionId = await getServerSessionId()
+  if (!sessionId) redirect('/login')
+
   const payload = await getPayload({ config })
-  const sessionId = (await getServerSessionId()) || ''
   let newUserPreferences
   let userPreferences
 

@@ -3,8 +3,6 @@
 import {
   ActionIcon,
   AppShell,
-  Flex,
-  Loader,
   Button,
   Group,
   Menu,
@@ -16,15 +14,15 @@ import {
 } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { LogOut, Menu as MenuIcon, Moon, Sun, UserCircle, X } from 'lucide-react'
-import { useRouter } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
 import classes from './index.module.css'
 import { Logo } from '@/app/(app)/components/Logo'
 import { Navbar } from '@/app/(app)/components/Navbar'
 import { useAuth } from '@/app/providers/Auth'
-import { signOut } from '@/app/(app)/lib/auth-client'
+import { getSession } from '@/app/(app)/lib/auth-client'
 import { useEffect, useState } from 'react'
 import { UserPreference, UserRole } from '~/payload-types'
-import { useMutation } from '@tanstack/react-query'
+import { useMutation, useQuery } from '@tanstack/react-query'
 
 type LayoutProps = {
   children: React.ReactNode
@@ -32,38 +30,30 @@ type LayoutProps = {
 }
 
 export default function Layout({ children, userPreferences }: LayoutProps) {
-  const { isValidSession, user } = useAuth()
-  const [isSigningOut, setIsSigningOut] = useState<boolean>(false)
+  const { user } = useAuth()
   const [isExpanded, setIsExpanded] = useState<boolean>(
     userPreferences?.sidenavState !== 'collapsed',
   )
   const [opened, { toggle: handleToggleColorScheme, close: closeMobileNavbar }] = useDisclosure()
   const router = useRouter()
+  const pathname = usePathname()
   const { setColorScheme } = useMantineColorScheme()
   const colorScheme = useComputedColorScheme('light')
   const mobileBreakpoint = 'sm'
+  const { data: session, refetch: checkSession } = useQuery({
+    queryKey: ['app-session'],
+    queryFn: async () => {
+      const { data, error } = await getSession({ query: { disableRefresh: true } })
+      if (error) throw error
+      return data
+    },
+    refetchInterval: 60_000,
+    refetchOnWindowFocus: true,
+  })
 
   useEffect(() => {
-    logout()
-  }, [isValidSession])
-
-  const logout = async () => {
-    if (!isValidSession) {
-      // TODO: FIX TIHS
-      // signOut({
-      //   fetchOptions: {
-      //     onRequest: () => {
-      //       setIsSigningOut(true)
-      //     },
-      //     onSuccess: () => {
-      //       router.push(
-      //         `/login?success=${encodeURIComponent('Your session has expired. Please log in again.')}`,
-      //       )
-      //     },
-      //   },
-      // })
-    }
-  }
+    void checkSession()
+  }, [pathname, checkSession])
 
   const saveUserPreferences = async (newState: boolean) => {
     if (!userPreferences?.id || mutation.isPending) return
@@ -194,13 +184,11 @@ export default function Layout({ children, userPreferences }: LayoutProps) {
         onNavigate={closeMobileNavbar}
       />
       <AppShell.Main style={{ display: 'flex', flexDirection: 'column' }}>
-        {!isValidSession ? (
-          <>
-            <Flex align="center" gap="xs" pb="xl">
-              <Loader size={36} />
-              <Text>Session expired, logging you out...</Text>
-            </Flex>
-          </>
+        {session === null ? (
+          <Stack align="flex-start" gap="sm">
+            <Text>Your session has expired. Please log in again.</Text>
+            <Button onClick={() => router.push('/login')}>Log in</Button>
+          </Stack>
         ) : (
           children
         )}
