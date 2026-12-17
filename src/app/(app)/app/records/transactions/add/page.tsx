@@ -883,24 +883,25 @@ export default function AddTransactionPage() {
     form.clearFieldError('referenceNumber')
     setDuplicateReferenceTransactionId(null)
 
-    // Add custom validation for financialAccount.
-    if (!form.values.financialAccount) {
-      form.setFieldError('financialAccount', 'Financial account is required.')
-      return
-    }
-
     const validation = form.validate()
 
     if (validation.hasErrors) {
+      setFeedback({ type: 'error', message: 'Please review the highlighted required fields.' })
       return
     }
 
     if (!validateRunningBalanceNotNegative()) {
+      setFeedback({
+        type: 'error',
+        message:
+          'Running balance should not be negative. Please double-check the amount and transaction fee.',
+      })
       return
     }
 
     const { formData, parsedAmount } = createFormData()
     if (typeof parsedAmount !== 'number') {
+      setFeedback({ type: 'error', message: 'Please enter a valid amount.' })
       return
     }
 
@@ -954,15 +955,22 @@ export default function AddTransactionPage() {
     const validation = form.validate()
 
     if (validation.hasErrors) {
+      setFeedback({ type: 'error', message: 'Please review the highlighted required fields.' })
       return
     }
 
     if (!validateRunningBalanceNotNegative()) {
+      setFeedback({
+        type: 'error',
+        message:
+          'Running balance should not be negative. Please double-check the amount and transaction fee.',
+      })
       return
     }
 
     const { formData, parsedAmount } = createFormData()
     if (typeof parsedAmount !== 'number') {
+      setFeedback({ type: 'error', message: 'Please enter a valid amount.' })
       return
     }
 
