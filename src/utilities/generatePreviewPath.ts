@@ -1,4 +1,4 @@
-import { Breadcrumb } from 'node_modules/@payloadcms/plugin-nested-docs/dist/types'
+import type { Breadcrumb } from '@payloadcms/plugin-nested-docs/types'
 import type { CollectionSlug, PayloadRequest } from 'payload'
 
 const collectionPrefixMap: Partial<Record<CollectionSlug, string>> = {

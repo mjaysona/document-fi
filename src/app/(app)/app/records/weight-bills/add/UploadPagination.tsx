@@ -141,6 +141,7 @@ export default function UploadPagination({
             variant={isActive ? 'filled' : 'outline'}
             color={isSaved || isVerified ? 'green' : 'gray'}
             onClick={() => handlePageClick(pageIndex)}
+            disabled={disabled}
             px={10}
             style={{
               opacity: disabled ? (isActive ? 0.9 : 0.7) : 1,

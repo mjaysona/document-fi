@@ -1,6 +1,9 @@
 import { render, screen, fireEvent } from '@testing-library/react'
+import '@testing-library/jest-dom'
 import { MantineProvider } from '@mantine/core'
 import UploadPagination from './UploadPagination'
+
+type Uploads = React.ComponentProps<typeof UploadPagination>['uploads']
 
 const renderWithMantine = (component: React.ReactElement) => {
   return render(<MantineProvider>{component}</MantineProvider>)
@@ -18,11 +21,11 @@ describe('UploadPagination', () => {
       const { container } = renderWithMantine(
         <UploadPagination uploads={[]} activeIndex={0} onPageChange={mockOnPageChange} />,
       )
-      expect(container.firstChild).toBeEmptyDOMElement()
+      expect(screen.queryByRole('button')).not.toBeInTheDocument()
     })
 
     it('should render if uploads.length > 1', () => {
-      const uploads = [{ savedStatus: 'unsaved' }, { savedStatus: 'unsaved' }]
+      const uploads: Uploads = [{ savedStatus: 'unsaved' }, { savedStatus: 'unsaved' }]
       renderWithMantine(
         <UploadPagination uploads={uploads} activeIndex={0} onPageChange={mockOnPageChange} />,
       )
@@ -33,7 +36,7 @@ describe('UploadPagination', () => {
 
   describe('Pagination Boundaries', () => {
     it('should show all items when total <= itemsPerPage', () => {
-      const uploads = [
+      const uploads: Uploads = [
         { savedStatus: 'unsaved' },
         { savedStatus: 'unsaved' },
         { savedStatus: 'unsaved' },
@@ -53,7 +56,7 @@ describe('UploadPagination', () => {
     })
 
     it('should show ellipsis when total > itemsPerPage', () => {
-      const uploads = Array.from({ length: 10 }, () => ({ savedStatus: 'unsaved' }))
+      const uploads: Uploads = Array.from({ length: 10 }, () => ({ savedStatus: 'unsaved' }))
       renderWithMantine(
         <UploadPagination
           uploads={uploads}
@@ -69,7 +72,7 @@ describe('UploadPagination', () => {
     })
 
     it('should show ellipsis on both sides when active is in middle', () => {
-      const uploads = Array.from({ length: 15 }, () => ({ savedStatus: 'unsaved' }))
+      const uploads: Uploads = Array.from({ length: 15 }, () => ({ savedStatus: 'unsaved' }))
       renderWithMantine(
         <UploadPagination
           uploads={uploads}
@@ -87,7 +90,7 @@ describe('UploadPagination', () => {
 
   describe('Navigation Buttons', () => {
     it('should disable previous button when at first page', () => {
-      const uploads = [
+      const uploads: Uploads = [
         { savedStatus: 'unsaved' },
         { savedStatus: 'unsaved' },
         { savedStatus: 'unsaved' },
@@ -101,7 +104,7 @@ describe('UploadPagination', () => {
     })
 
     it('should disable next button when at last page', () => {
-      const uploads = [
+      const uploads: Uploads = [
         { savedStatus: 'unsaved' },
         { savedStatus: 'unsaved' },
         { savedStatus: 'unsaved' },
@@ -115,7 +118,7 @@ describe('UploadPagination', () => {
     })
 
     it('should call onPageChange with previous index when prev clicked', () => {
-      const uploads = [
+      const uploads: Uploads = [
         { savedStatus: 'unsaved' },
         { savedStatus: 'unsaved' },
         { savedStatus: 'unsaved' },
@@ -130,7 +133,7 @@ describe('UploadPagination', () => {
     })
 
     it('should call onPageChange with next index when next clicked', () => {
-      const uploads = [
+      const uploads: Uploads = [
         { savedStatus: 'unsaved' },
         { savedStatus: 'unsaved' },
         { savedStatus: 'unsaved' },
@@ -147,7 +150,7 @@ describe('UploadPagination', () => {
 
   describe('Page Item Rendering', () => {
     it('should highlight active page with filled variant', () => {
-      const uploads = [
+      const uploads: Uploads = [
         { savedStatus: 'unsaved' },
         { savedStatus: 'unsaved' },
         { savedStatus: 'unsaved' },
@@ -161,7 +164,7 @@ describe('UploadPagination', () => {
     })
 
     it('should show check icon for verified items', () => {
-      const uploads = [
+      const uploads: Uploads = [
         { savedStatus: 'unsaved' },
         { savedStatus: 'verified' },
         { savedStatus: 'unsaved' },
@@ -175,7 +178,7 @@ describe('UploadPagination', () => {
     })
 
     it('should style saved/verified items with green color', () => {
-      const uploads = [
+      const uploads: Uploads = [
         { savedStatus: 'unsaved' },
         { savedStatus: 'saved' },
         { savedStatus: 'verified' },
@@ -183,16 +186,15 @@ describe('UploadPagination', () => {
       renderWithMantine(
         <UploadPagination uploads={uploads} activeIndex={0} onPageChange={mockOnPageChange} />,
       )
-      // Saved and verified buttons should have green color
       const buttons = screen.getAllByRole('button')
-      // Buttons 2 and 3 (indices 1 and 2) should be green - check via data attributes or classes
-      expect(buttons[2]).toHaveAttribute('data-color', 'green') // Mantine Button color prop
+      expect(buttons[2].getAttribute('style')).toContain('--mantine-color-green')
+      expect(buttons[3].getAttribute('style')).toContain('--mantine-color-green')
     })
   })
 
   describe('Page Click Navigation', () => {
     it('should call onPageChange when clicking a page number', () => {
-      const uploads = [
+      const uploads: Uploads = [
         { savedStatus: 'unsaved' },
         { savedStatus: 'unsaved' },
         { savedStatus: 'unsaved' },
@@ -206,7 +208,7 @@ describe('UploadPagination', () => {
     })
 
     it('should not call onPageChange when clicking current active page', () => {
-      const uploads = [
+      const uploads: Uploads = [
         { savedStatus: 'unsaved' },
         { savedStatus: 'unsaved' },
         { savedStatus: 'unsaved' },
@@ -222,7 +224,7 @@ describe('UploadPagination', () => {
 
   describe('Disabled State', () => {
     it('should disable all buttons when disabled prop is true', () => {
-      const uploads = [
+      const uploads: Uploads = [
         { savedStatus: 'unsaved' },
         { savedStatus: 'unsaved' },
         { savedStatus: 'unsaved' },
@@ -242,7 +244,7 @@ describe('UploadPagination', () => {
     })
 
     it('should not call onPageChange when disabled', () => {
-      const uploads = [
+      const uploads: Uploads = [
         { savedStatus: 'unsaved' },
         { savedStatus: 'unsaved' },
         { savedStatus: 'unsaved' },
@@ -263,15 +265,15 @@ describe('UploadPagination', () => {
 
   describe('Edge Cases', () => {
     it('should handle single upload gracefully', () => {
-      const uploads = [{ savedStatus: 'unsaved' }]
+      const uploads: Uploads = [{ savedStatus: 'unsaved' }]
       const { container } = renderWithMantine(
         <UploadPagination uploads={uploads} activeIndex={0} onPageChange={mockOnPageChange} />,
       )
-      expect(container.firstChild).toBeEmptyDOMElement()
+      expect(screen.queryByRole('button')).not.toBeInTheDocument()
     })
 
     it('should handle large number of uploads', () => {
-      const uploads = Array.from({ length: 100 }, () => ({ savedStatus: 'unsaved' }))
+      const uploads: Uploads = Array.from({ length: 100 }, () => ({ savedStatus: 'unsaved' }))
       renderWithMantine(
         <UploadPagination
           uploads={uploads}
@@ -286,7 +288,7 @@ describe('UploadPagination', () => {
     })
 
     it('should handle activeIndex out of bounds gracefully', () => {
-      const uploads = [
+      const uploads: Uploads = [
         { savedStatus: 'unsaved' },
         { savedStatus: 'unsaved' },
         { savedStatus: 'unsaved' },
@@ -301,7 +303,7 @@ describe('UploadPagination', () => {
 
   describe('Custom itemsPerPage', () => {
     it('should respect custom itemsPerPage prop', () => {
-      const uploads = Array.from({ length: 20 }, () => ({ savedStatus: 'unsaved' }))
+      const uploads: Uploads = Array.from({ length: 20 }, () => ({ savedStatus: 'unsaved' }))
       renderWithMantine(
         <UploadPagination
           uploads={uploads}
