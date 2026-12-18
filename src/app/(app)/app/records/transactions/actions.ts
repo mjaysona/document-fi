@@ -148,6 +148,7 @@ export type TransactionFormInput = {
   project?: string | null
   particulars?: string
   transactionType?: TransactionType | null
+  applyToBalance?: boolean
   sourceAccount?: string
   destinationAccount?: string
   financialAccount?: string
@@ -622,6 +623,9 @@ function mapTransactionInput(
     project: input.project || null,
     particulars: input.particulars?.trim() || undefined,
     transactionType: input.transactionType,
+    ...(input.applyToBalance !== undefined
+      ? { applyToBalance: Boolean(input.project) && input.applyToBalance }
+      : {}),
     sourceAccount: input.sourceAccount || undefined,
     destinationAccount: input.destinationAccount || undefined,
     financialAccount: input.financialAccount || '',
@@ -1892,6 +1896,7 @@ export async function createTransactionWithReceipt(formData: FormData): Promise<
       project: parseRelationshipValue(formData.get('project')),
       particulars: String(formData.get('particulars') || '').trim() || undefined,
       transactionType: normalizeTransactionType(formData.get('transactionType')),
+      applyToBalance: String(formData.get('applyToBalance')) === 'true',
       sourceAccount: String(formData.get('sourceAccount') || '').trim() || undefined,
       destinationAccount: String(formData.get('destinationAccount') || '').trim() || undefined,
       financialAccount,
@@ -2022,6 +2027,7 @@ export async function getTransactionById(id: string): Promise<{
               : undefined,
         particulars: (doc as any).particulars ? String((doc as any).particulars) : undefined,
         transactionType: normalizeTransactionType((doc as any).transactionType),
+        applyToBalance: (doc as any).applyToBalance === true,
         sourceAccount:
           (doc as any).sourceAccount && typeof (doc as any).sourceAccount === 'object'
             ? String((doc as any).sourceAccount.id)
@@ -2249,6 +2255,7 @@ export async function updateTransactionWithReceipt(
       project: parseRelationshipValue(formData.get('project')),
       particulars: String(formData.get('particulars') || '').trim() || undefined,
       transactionType: normalizeTransactionType(formData.get('transactionType')),
+      applyToBalance: String(formData.get('applyToBalance')) === 'true',
       sourceAccount: String(formData.get('sourceAccount') || '').trim() || undefined,
       destinationAccount: String(formData.get('destinationAccount') || '').trim() || undefined,
       financialAccount,

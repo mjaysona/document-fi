@@ -327,11 +327,12 @@ export interface Project {
   subCurrency?: ('PHP' | 'USD' | 'CNY') | null;
   contractPrice?: number | null;
   /**
-   * Auto-synced from completed transactions linked to this project.
+   * Auto-synced from completed transactions marked for this project balance.
    */
   paid?: number | null;
+  paidCalculationVersion?: number | null;
   /**
-   * Contract Price minus completed transaction amounts for this project.
+   * Contract Price minus tagged, completed transaction amounts for this project.
    */
   remainingBalance?: number | null;
   updatedAt: string;
@@ -559,6 +560,7 @@ export interface Transaction {
   project?: (string | null) | Project;
   particulars?: string | null;
   transactionType: 'debit' | 'credit';
+  applyToBalance?: boolean | null;
   sourceAccount?: (string | null) | Bank;
   destinationAccount?: (string | null) | Bank;
   financialAccount?: (string | null) | FinancialAccount;
@@ -686,6 +688,7 @@ export interface UserConfiguration {
           | 'project'
           | 'particulars'
           | 'transactionType'
+          | 'applyToBalance'
           | 'sourceAccount'
           | 'destinationAccount'
           | 'financialAccount'
@@ -727,6 +730,7 @@ export interface UserConfiguration {
           | 'project'
           | 'particulars'
           | 'transactionType'
+          | 'applyToBalance'
           | 'sourceAccount'
           | 'destinationAccount'
           | 'financialAccount'
@@ -1145,6 +1149,7 @@ export interface ProjectsSelect<T extends boolean = true> {
   subCurrency?: T;
   contractPrice?: T;
   paid?: T;
+  paidCalculationVersion?: T;
   remainingBalance?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -1309,6 +1314,7 @@ export interface TransactionsSelect<T extends boolean = true> {
   project?: T;
   particulars?: T;
   transactionType?: T;
+  applyToBalance?: T;
   sourceAccount?: T;
   destinationAccount?: T;
   financialAccount?: T;

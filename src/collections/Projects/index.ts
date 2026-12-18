@@ -1,7 +1,10 @@
 import { APIError, type CollectionConfig, type FieldHook } from 'payload'
 import getGenericRoleBasedAccess from '@/collections/utilities/access/getGenericRoleBasedAccess'
 import { AccessType } from '@/enums'
-import { syncProjectPaid } from '@/collections/Transactions/projectPaidSync'
+import {
+  PROJECT_PAID_CALCULATION_VERSION,
+  syncProjectPaid,
+} from '@/collections/Transactions/projectPaidSync'
 
 const calculateRemainingBalance: FieldHook = ({ siblingData }) => {
   const contractPrice = siblingData?.contractPrice
@@ -107,8 +110,14 @@ const Projects: CollectionConfig = {
       type: 'number',
       admin: {
         readOnly: true,
-        description: 'Auto-synced from completed transactions linked to this project.',
+        description: 'Auto-synced from completed transactions marked for this project balance.',
       },
+    },
+    {
+      name: 'paidCalculationVersion',
+      type: 'number',
+      defaultValue: 0,
+      admin: { hidden: true },
     },
     {
       name: 'remainingBalance',
@@ -120,7 +129,7 @@ const Projects: CollectionConfig = {
       },
       admin: {
         readOnly: true,
-        description: 'Contract Price minus completed transaction amounts for this project.',
+        description: 'Contract Price minus tagged, completed transaction amounts for this project.',
       },
     },
   ],
@@ -166,7 +175,11 @@ const Projects: CollectionConfig = {
         const projectId = String(doc.id)
         let paid = typeof doc.paid === 'number' && Number.isFinite(doc.paid) ? doc.paid : undefined
 
-        if (typeof paid !== 'number' && !req.context?.skipProjectPaidSync) {
+        if (
+          (typeof paid !== 'number' ||
+            doc.paidCalculationVersion !== PROJECT_PAID_CALCULATION_VERSION) &&
+          !req.context?.skipProjectPaidSync
+        ) {
           const paidByProject = await syncProjectPaid({ req, projectIds: [projectId] })
           paid = paidByProject.get(projectId)
         }

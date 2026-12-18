@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
-import { useParams, useRouter } from 'next/navigation'
+import { useParams, useRouter, useSearchParams } from 'next/navigation'
 import {
   ActionIcon,
   Alert,
@@ -46,8 +46,10 @@ function formatCurrency(value: number, currency: ProjectCurrency = 'PHP'): strin
 
 export default function ClientDetailPage() {
   const router = useRouter()
+  const searchParams = useSearchParams()
   const params = useParams<{ id: string }>()
   const clientId = String(params?.id || '')
+  const projectIdFromUrl = searchParams.get('project')
   const [client, setClient] = useState<ClientDetail | null>(null)
   const [projects, setProjects] = useState<ClientProject[]>([])
   const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null)
@@ -58,6 +60,12 @@ export default function ClientDetailPage() {
   const [isLoading, setIsLoading] = useState(true)
   const [isDeleting, setIsDeleting] = useState(false)
   const [feedback, setFeedback] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (isLoading) return
+    const projectExists = projects.some((project) => project.id === projectIdFromUrl)
+    setSelectedProjectId(projectExists ? projectIdFromUrl : null)
+  }, [clientId, isLoading, projectIdFromUrl, projects])
 
   useEffect(() => {
     let mounted = true

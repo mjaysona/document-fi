@@ -447,6 +447,15 @@ const Transactions: CollectionConfig = {
       ],
     },
     {
+      name: 'applyToBalance',
+      label: 'Debit or credit to project',
+      type: 'checkbox',
+      defaultValue: false,
+      admin: {
+        condition: (data) => Boolean(data?.project),
+      },
+    },
+    {
       name: 'sourceAccount',
       label: 'Source bank',
       type: 'relationship',
@@ -737,6 +746,8 @@ const Transactions: CollectionConfig = {
     beforeChange: [
       ({ data, operation, req, originalDoc }) => {
         const nextData = (data || {}) as Record<string, unknown>
+        const project = 'project' in nextData ? nextData.project : originalDoc?.project
+        if (!project) nextData.applyToBalance = false
 
         if (operation === 'update') {
           // Preserve lastUpdated for balance-sync/system updates.

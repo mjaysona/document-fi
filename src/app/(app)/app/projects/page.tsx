@@ -45,9 +45,15 @@ export default function ProjectsPage() {
     )
   }, [projects, search])
 
-  const editProject = (project: ProjectOption) => {
+  const openProject = (project: ProjectOption) => {
+    if (project.clientId) {
+      router.push(
+        `/app/clients/${encodeURIComponent(project.clientId)}?project=${encodeURIComponent(project.id)}`,
+      )
+      return
+    }
+
     const params = new URLSearchParams({ returnTo: 'projects' })
-    if (project.clientId) params.set('client', project.clientId)
     router.push(`/app/projects/${project.id}/edit?${params.toString()}`)
   }
 
@@ -108,7 +114,7 @@ export default function ProjectsPage() {
                   <Text
                     size="xs"
                     className={`${classes.title} ${classes['title-link']}`}
-                    onClick={() => editProject(project)}
+                    onClick={() => openProject(project)}
                   >
                     {project.name}
                   </Text>

@@ -18,6 +18,7 @@ import {
   Stack,
   TextInput,
   ScrollArea,
+  SegmentedControl,
   Textarea,
   Tooltip,
   Title,
@@ -26,7 +27,7 @@ import {
 } from '@mantine/core'
 import { Dropzone, MIME_TYPES } from '@mantine/dropzone'
 import { DateTimePicker } from '@mantine/dates'
-import { ArrowLeft, Ban, CheckCircle, CircleHelp, Pencil, Upload } from 'lucide-react'
+import { ArrowLeft, Ban, CheckCircle, CircleHelp, Pencil, Upload, WandSparkles } from 'lucide-react'
 import {
   analyzeReceiptFile,
   createTransactionWithReceipt,
@@ -66,6 +67,7 @@ type TransactionFormValues = {
   project: string | null
   particulars: string
   transactionType: TransactionType | null
+  applyToBalance: boolean
   sourceAccount: string | null
   destinationAccount: string | null
   financialAccount: string | null
@@ -178,6 +180,7 @@ export default function AddTransactionPage() {
       project: null,
       particulars: '',
       transactionType: 'debit',
+      applyToBalance: false,
       sourceAccount: null,
       destinationAccount: null,
       financialAccount: null,
@@ -375,6 +378,7 @@ export default function AddTransactionPage() {
       project: tx.project ?? null,
       particulars: tx.particulars ?? '',
       transactionType: tx.transactionType ?? null,
+      applyToBalance: tx.applyToBalance === true,
       destinationAccount: tx.destinationAccount ?? null,
       from: tx.from ?? '',
       to: tx.to ?? '',
@@ -593,6 +597,7 @@ export default function AddTransactionPage() {
         project: tx.project ?? null,
         particulars: tx.particulars ?? '',
         transactionType: tx.transactionType ?? null,
+        applyToBalance: tx.applyToBalance === true,
         destinationAccount: tx.destinationAccount ?? null,
         from: tx.from ?? '',
         to: tx.to ?? '',
@@ -712,6 +717,7 @@ export default function AddTransactionPage() {
     formData.append('client', form.values.client ?? '')
     formData.append('project', form.values.project ?? '')
     if (form.values.transactionType) formData.append('transactionType', form.values.transactionType)
+    formData.append('applyToBalance', String(form.values.applyToBalance))
     if (form.values.sourceAccount) formData.append('sourceAccount', form.values.sourceAccount)
     if (form.values.destinationAccount)
       formData.append('destinationAccount', form.values.destinationAccount)
@@ -1164,6 +1170,7 @@ export default function AddTransactionPage() {
                             )
                             if (selectedProject?.clientId && selectedProject.clientId !== value) {
                               form.setFieldValue('project', null)
+                              form.setFieldValue('applyToBalance', false)
                               form.setFieldValue('subCurrencyAmount', '')
                               form.setFieldValue('subCurrencyTransactionFee', '')
                             }
@@ -1190,6 +1197,7 @@ export default function AddTransactionPage() {
                               form.setFieldValue('subCurrencyTransactionFee', '')
                             }
                             form.setFieldValue('project', value)
+                            if (!value) form.setFieldValue('applyToBalance', false)
                             const selectedProject = projects.find((project) => project.id === value)
                             if (selectedProject?.clientId) {
                               form.setFieldValue('client', selectedProject.clientId)
@@ -1286,32 +1294,100 @@ export default function AddTransactionPage() {
                     />
                   </Grid.Col>
                   <Grid.Col span={{ base: 12, sm: 6 }}>
-                    <Select
-                      label="Transaction type"
-                      data={[
-                        { label: 'Debit (Cash Out)', value: 'debit' },
-                        { label: 'Credit (Cash In)', value: 'credit' },
-                      ]}
-                      value={form.values.transactionType}
-                      onChange={(value) => {
-                        if (value) {
-                          const sourceBank = form.values.sourceAccount
-                          const destinationBank = form.values.destinationAccount
-                          const fromValue = form.values.from
-                          const toValue = form.values.to
-                          form.setFieldValue('transactionType', value as TransactionType)
-                          form.setFieldValue('sourceAccount', destinationBank)
-                          form.setFieldValue('destinationAccount', sourceBank)
-                          form.setFieldValue('from', toValue)
-                          form.setFieldValue('to', fromValue)
-                        }
-                      }}
-                      clearable={false}
-                      error={form.errors.transactionType}
-                      required
-                    />
+                    <Group align="end" gap="sm" wrap="nowrap">
+                      <Select
+                        label="Transaction type"
+                        style={{ flex: '1 1 0', minWidth: 0 }}
+                        data={[
+                          { label: 'Debit (Cash Out)', value: 'debit' },
+                          { label: 'Credit (Cash In)', value: 'credit' },
+                        ]}
+                        value={form.values.transactionType}
+                        onChange={(value) => {
+                          if (value) {
+                            const sourceBank = form.values.sourceAccount
+                            const destinationBank = form.values.destinationAccount
+                            const fromValue = form.values.from
+                            const toValue = form.values.to
+                            form.setFieldValue('transactionType', value as TransactionType)
+                            form.setFieldValue('sourceAccount', destinationBank)
+                            form.setFieldValue('destinationAccount', sourceBank)
+                            form.setFieldValue('from', toValue)
+                            form.setFieldValue('to', fromValue)
+                          }
+                        }}
+                        clearable={false}
+                        error={form.errors.transactionType}
+                        required
+                      />
+                      {form.values.project && (
+                        <Stack gap={4}>
+                          <Text size="sm">
+                            {form.values.transactionType === 'debit'
+                              ? 'Debit to project'
+                              : 'Credit to project'}
+                          </Text>
+                          <SegmentedControl
+                            color="blue"
+                            autoContrast
+                            data={['No', 'Yes']}
+                            value={form.values.applyToBalance ? 'Yes' : 'No'}
+                            onChange={(value) =>
+                              form.setFieldValue('applyToBalance', value === 'Yes')
+                            }
+                          />
+                        </Stack>
+                      )}
+                    </Group>
                   </Grid.Col>
                   <Grid.Col span={{ base: 12, sm: 6 }}>
+                    <Group align="end" gap="sm" wrap="nowrap">
+                      <TextInput
+                        label="Reference #"
+                        value={form.values.referenceNumber}
+                        onChange={(e) => {
+                          form.setFieldValue('referenceNumber', e.currentTarget.value)
+                          setIsReferenceAutoGenerated(false)
+                          form.clearFieldError('referenceNumber')
+                          setDuplicateReferenceTransactionId(null)
+                        }}
+                        error={form.errors.referenceNumber}
+                        required
+                        disabled={!form.values.financialAccount}
+                        style={{ flex: '1 1 0', minWidth: 0 }}
+                      />
+                      {form.errors.referenceNumber === 'Reference number already exists.' &&
+                      duplicateTransactionEditHref ? (
+                        <Button
+                          component="a"
+                          href={duplicateTransactionEditHref}
+                          size="xs"
+                          variant="outline"
+                          mt={6}
+                        >
+                          Open existing transaction
+                        </Button>
+                      ) : null}
+                      <Button
+                        variant="default"
+                        aria-label="Generate reference number"
+                        onClick={() => {
+                          setFeedback(null)
+                          form.clearFieldError('referenceNumber')
+                          setDuplicateReferenceTransactionId(null)
+                          if (!form.values.financialAccount) return
+                          const ref = generateAutoReferenceNumberBase(new Date())
+                          form.setFieldValue('referenceNumber', ref + 'A')
+                          setIsReferenceAutoGenerated(true)
+                        }}
+                        disabled={!form.values.transactionDate || isSaving || isLoading}
+                      >
+                        <Group gap="xs" justify="center" wrap="nowrap">
+                          <WandSparkles size={16} />
+                          <Text visibleFrom="md">Generate</Text>
+                        </Group>
+                      </Button>
+                    </Group>
                     <Grid
                       rowGap="xs"
                       columnGap="xs"
@@ -1319,52 +1395,6 @@ export default function AddTransactionPage() {
                       type="container"
                       breakpoints={CONTAINER_BREAKPOINTS}
                     >
-                      <Grid.Col span={{ base: 12, xxs: 7 }}>
-                        <TextInput
-                          label="Reference #"
-                          value={form.values.referenceNumber}
-                          onChange={(e) => {
-                            form.setFieldValue('referenceNumber', e.currentTarget.value)
-                            setIsReferenceAutoGenerated(false)
-                            form.clearFieldError('referenceNumber')
-                            setDuplicateReferenceTransactionId(null)
-                          }}
-                          error={form.errors.referenceNumber}
-                          required
-                          disabled={!form.values.financialAccount}
-                        />
-                        {form.errors.referenceNumber === 'Reference number already exists.' &&
-                        duplicateTransactionEditHref ? (
-                          <Button
-                            component="a"
-                            href={duplicateTransactionEditHref}
-                            size="xs"
-                            variant="outline"
-                            mt={6}
-                          >
-                            Open existing transaction
-                          </Button>
-                        ) : null}
-                      </Grid.Col>
-                      <Grid.Col span={{ base: 12, xxs: 5 }}>
-                        <Button
-                          fullWidth
-                          variant="default"
-                          onClick={() => {
-                            setFeedback(null)
-                            form.clearFieldError('referenceNumber')
-                            setDuplicateReferenceTransactionId(null)
-                            if (!form.values.financialAccount) return
-                            const ref = generateAutoReferenceNumberBase(new Date())
-                            form.setFieldValue('referenceNumber', ref + 'A')
-                            setIsReferenceAutoGenerated(true)
-                            setFeedback({ type: 'success', message: 'Reference number generated.' })
-                          }}
-                          disabled={!form.values.transactionDate || isSaving || isLoading}
-                        >
-                          Generate
-                        </Button>
-                      </Grid.Col>
                       <Grid.Col span={12}>
                         {isReferenceAutoGenerated ? (
                           <Text size="xs" c="dimmed">
