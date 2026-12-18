@@ -57,6 +57,19 @@ const formatDate = (value?: string): string => {
   })
 }
 
+const formatDateTime = (value?: string): string => {
+  if (!value) return '-'
+  const parsed = new Date(value)
+  if (Number.isNaN(parsed.getTime())) return '-'
+  return parsed.toLocaleString('en-PH', {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  })
+}
+
 const toDateKey = (value?: string): string | null => {
   if (!value) return null
   const parsed = new Date(value)
@@ -98,7 +111,7 @@ export function buildTransactionReportData(args: {
   const sortedTransactions = sortTransactions(args.transactions)
   const rows: TransactionReportTableRow[] = sortedTransactions.map((item) => ({
     referenceNumber: normalizeString(item.referenceNumber),
-    transactionDate: formatDate(item.transactionDate),
+    transactionDate: formatDateTime(item.transactionDate),
     createdAt: formatDate(item.createdAt),
     updatedAt: formatDate(item.lastUpdated),
     sourceBank: normalizeString(item.sourceAccountName),

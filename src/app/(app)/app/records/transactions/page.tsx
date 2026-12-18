@@ -717,7 +717,7 @@ export default function TransactionsPage() {
       transactionDate: {
         key: 'transactionDate',
         label: 'Transaction date',
-        render: (row) => formatDate(row.parent.transactionDate),
+        render: (row) => formatDateTime(row.parent.transactionDate),
       },
       transactionType: {
         key: 'transactionType',
@@ -1226,7 +1226,7 @@ export default function TransactionsPage() {
                     <Text size="xs" c="dimmed">
                       Transaction date
                     </Text>
-                    <Text size="sm">{formatDate(row.parent.transactionDate)}</Text>
+                    <Text size="sm">{formatDateTime(row.parent.transactionDate)}</Text>
                   </Flex>
 
                   <Flex direction="column" className={classes.detailItem}>
