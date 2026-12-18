@@ -66,13 +66,12 @@ export const Navbar = ({
     },
     {
       id: 'projects',
-      label: 'Projects Overview',
+      label: 'Projects',
       icon: BriefcaseBusiness,
       path: '/app/projects',
       active: isProjectsActive,
       hidden: false,
     },
-
     {
       id: 'records',
       label: 'Records',
@@ -204,7 +203,6 @@ export const Navbar = ({
                   <NavLink
                     styles={{
                       body: { display: isExpanded ? 'block' : 'none' },
-                      section: { marginInlineEnd: isExpanded ? 'var(--mantine-spacing-xs)' : '0' },
                     }}
                     active={active}
                     label={isExpanded ? label : undefined}
