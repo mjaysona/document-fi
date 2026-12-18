@@ -16,7 +16,6 @@ const configurableCollections = [
   'attendance',
   'banks',
   'clients',
-  'financial-accounts',
   'equipment',
   'equipment-media',
   'media',

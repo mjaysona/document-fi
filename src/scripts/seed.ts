@@ -3,7 +3,6 @@ import { user } from '../seed/user'
 import config from '@payload-config'
 import { createFirstRole } from '../collections/utilities/createFirstRole'
 import { initialData } from '../seed/db'
-import { financialAccounts } from '../seed/financialAccounts'
 import { banks } from '../seed/banks'
 import { posts } from '../seed/posts'
 
@@ -25,7 +24,6 @@ async function run() {
       await user(payload)
       break
     case 'accounts':
-      await financialAccounts(payload)
       break
     case 'banks':
       await banks(payload)

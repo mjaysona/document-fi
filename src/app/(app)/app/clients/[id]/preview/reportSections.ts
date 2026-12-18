@@ -1,9 +1,4 @@
-export type ReportSectionKey =
-  | 'date'
-  | 'startingBalance'
-  | 'chart'
-  | 'netDifferenceBreakdown'
-  | 'remainingBalanceBreakdown'
+export type ReportSectionKey = 'date' | 'chart' | 'netDifferenceBreakdown'
 
 export const REPORT_SECTION_OPTIONS: Array<{ value: ReportSectionKey; label: string }> = [
   { value: 'date', label: 'Date' },

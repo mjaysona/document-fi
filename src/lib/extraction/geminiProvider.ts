@@ -160,7 +160,6 @@ export async function extractTransactionWithGemini(params: {
   rawOcrText: string
   banks: BankEntry[]
   projectCurrency?: 'PHP' | 'USD' | 'CNY'
-  defaultFinancialAccount?: { bankCode: string; name: string }
 }): Promise<TransactionExtractionResult> {
   const apiKey = process.env.GEMINI_API_KEY
   if (!apiKey) {
@@ -171,15 +170,10 @@ export async function extractTransactionWithGemini(params: {
     .map((bank) => `${bank.code}: ${bank.name} (${bank.shortName})`)
     .join('\n')
 
-  const defaultAccountInfo = params.defaultFinancialAccount
-    ? `\nDefault financial account (for sender/receiver matching):\nBank code: ${params.defaultFinancialAccount.bankCode}\nAccount name: ${params.defaultFinancialAccount.name}`
-    : ''
-
   const prompt = `You are extracting financial transaction fields from OCR text for a Philippine account receipt or statement.
 
 Available banks (code: name):
 ${bankList}
-${defaultAccountInfo}
 
 Return ONLY strict JSON with these keys:
 {
@@ -208,7 +202,7 @@ Rules:
 - transactionType must be debit or credit only
 - transactionDate should include time when the receipt provides it; return a valid ISO 8601 datetime string when possible (example: "2026-05-25T14:30:00+08:00").
 - If only date is available, return date-only ISO format (example: "2026-05-25").
-- If the sender (from) or receiver (to) details match the default financial account's bank code and name, infer the transactionType as follows: if sender matches, set transactionType to debit; if receiver matches, set transactionType to credit. Otherwise, use the best available information from the OCR text.
+- Infer transactionType from the best available information in the OCR text.
 - amount and transactionFee must use ${params.projectCurrency || 'the receipt transaction currency'} and amount must exclude the transaction fee
 - For each currency, currencyAmounts must contain the transaction amount excluding any fee only if explicitly stated in that currency on the receipt; never infer or convert, and use null if absent or ambiguous
 - For each currency, currencyFees must contain the transaction fee only if explicitly stated in that currency on the receipt; never infer or convert, and use null if absent or ambiguous. If explicitly free or waived, use 0.

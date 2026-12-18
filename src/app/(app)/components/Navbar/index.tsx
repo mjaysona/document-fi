@@ -13,7 +13,6 @@ import {
   CalendarClock,
   FileText,
   LayoutDashboard,
-  // Landmark,
   LogOut,
   Settings,
   Users,
@@ -57,16 +56,6 @@ export const Navbar = ({
   }, [isRecordsActive])
 
   const navItems = [
-    /*
-    {
-      id: 'financial-accounts',
-      label: 'Financial Accounts',
-      icon: Landmark,
-      path: '/app/financial-accounts',
-      active: pathname.startsWith('/app/financial-accounts'),
-      hidden: false,
-    },
-    */
     {
       id: 'clients',
       label: 'Clients',

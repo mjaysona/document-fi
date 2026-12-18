@@ -293,12 +293,6 @@ export default async function ClientPreviewPage({ params, searchParams }: Props)
       toDate: toDate ? toLocalDateOnly(toDate) : null,
     },
     transactions: clientTransactions,
-    allClientTransactions: allTransactions,
-    openingBalance: 0,
-    range: {
-      fromDate: fromDate?.toISOString() ?? null,
-      toDate: toDate?.toISOString() ?? null,
-    },
   })
 
   const initialShareToken = latestShareResult.success ? latestShareResult.data?.token : undefined

@@ -21,7 +21,7 @@ import {
   TextInput,
 } from '@mantine/core'
 import { CollapsibleImage } from './CollapsibleImage'
-import { CircleCheck, CircleX, Filter, Plus, RefreshCw, Search, Settings } from 'lucide-react'
+import { CircleCheck, Filter, Plus, RefreshCw, Search, Settings } from 'lucide-react'
 import {
   DataTable,
   type DataTableColumn,
@@ -48,7 +48,7 @@ import {
 import {
   TRANSACTION_REPORT_COLUMN_OPTIONS,
   type TransactionReportColumnKey,
-} from '../../financial-accounts/[id]/preview/columns'
+} from '../../clients/[id]/preview/columns'
 import { CONTAINER_BREAKPOINTS } from '@/constants/breakpoints'
 import type { ProjectCurrency } from '@/utilities/projectCurrency'
 import classes from '../page.module.scss'
@@ -57,17 +57,23 @@ import { hasAppRoleReadAccess } from '@/app/(app)/utils/roleAccess'
 import { DatePickerInput } from '@mantine/dates'
 import { useMediaQuery } from '@mantine/hooks'
 
-const TABLE_COLUMN_KEY_SET = new Set<TransactionReportColumnKey>(
-  TRANSACTION_REPORT_COLUMN_OPTIONS.map((option) => option.value),
+type TransactionTableColumnKey = TransactionReportColumnKey | 'allocatedFunds'
+
+const TRANSACTION_TABLE_COLUMN_OPTIONS = [
+  ...TRANSACTION_REPORT_COLUMN_OPTIONS,
+  { value: 'allocatedFunds', label: 'Allocated Funds' },
+] as const
+const TABLE_COLUMN_KEY_SET = new Set<TransactionTableColumnKey>(
+  TRANSACTION_TABLE_COLUMN_OPTIONS.map((option) => option.value as TransactionTableColumnKey),
 )
 
-const normalizeTableColumnKey = (value: string): TransactionReportColumnKey | null => {
-  return TABLE_COLUMN_KEY_SET.has(value as TransactionReportColumnKey)
-    ? (value as TransactionReportColumnKey)
+const normalizeTableColumnKey = (value: string): TransactionTableColumnKey | null => {
+  return TABLE_COLUMN_KEY_SET.has(value as TransactionTableColumnKey)
+    ? (value as TransactionTableColumnKey)
     : null
 }
 
-const parseTableColumnKeys = (value?: string | null): TransactionReportColumnKey[] => {
+const parseTableColumnKeys = (value?: string | null): TransactionTableColumnKey[] => {
   const normalized = String(value || '').trim()
   if (!normalized) return DEFAULT_TABLE_COLUMNS
 
@@ -75,7 +81,7 @@ const parseTableColumnKeys = (value?: string | null): TransactionReportColumnKey
     .split(',')
     .map((item) => item.trim())
     .map((item) => normalizeTableColumnKey(item))
-    .filter((item): item is TransactionReportColumnKey => Boolean(item))
+    .filter((item): item is TransactionTableColumnKey => Boolean(item))
 
   const unique = Array.from(new Set(parsed))
   return unique.length > 0 ? unique : DEFAULT_TABLE_COLUMNS
@@ -84,7 +90,7 @@ const parseTableColumnKeys = (value?: string | null): TransactionReportColumnKey
 const serializeTableColumnKeys = (keys: string[]): string => {
   const valid = keys
     .map((item) => normalizeTableColumnKey(item))
-    .filter((item): item is TransactionReportColumnKey => Boolean(item))
+    .filter((item): item is TransactionTableColumnKey => Boolean(item))
 
   return Array.from(new Set(valid)).join(',')
 }
@@ -95,12 +101,11 @@ const parseClientPageParam = (value?: string | null): number => {
   return parsed
 }
 
-const parseCsvParam = (value?: string | null): string[] => {
-  return String(value || '')
+const parseCsvParam = (value?: string | null): string[] =>
+  String(value || '')
     .split(',')
     .map((item) => item.trim())
     .filter(Boolean)
-}
 
 type FeedbackState = {
   tone: 'success' | 'error'
@@ -111,14 +116,13 @@ type SortBy = TransactionListSortBy
 type SortOrder = TransactionListSortOrder
 type TransactionParentRow = { parent: TransactionListItem }
 
-const DEFAULT_TABLE_COLUMNS: TransactionReportColumnKey[] = [
+const DEFAULT_TABLE_COLUMNS: TransactionTableColumnKey[] = [
   'referenceNumber',
   'transactionDate',
   'sourceAccount',
   'destinationAccount',
   'transactionType',
   'totalAmount',
-  'runningBalance',
   'transactionStatus',
 ]
 
@@ -164,7 +168,6 @@ const formatTotalAmount = (
 export default function TransactionsPage() {
   const { user } = useAuth()
   const router = useRouter()
-  // Only allow users with an app role that has read access to transactions
   const hasReadAccess = hasAppRoleReadAccess(user?.userRoles, 'transactions')
 
   // Redirect on client if no access, but do not call router.replace during render
@@ -198,7 +201,6 @@ export default function TransactionsPage() {
       isDesktop
         ? {
             flexWrap: 'nowrap' as const,
-            overflowX: 'auto' as const,
           }
         : {
             flexWrap: 'wrap' as const,
@@ -254,7 +256,7 @@ export default function TransactionsPage() {
   const previousResetSignatureRef = useRef<string | null>(null)
   const tableColsParam = searchParams.get('tableCols')
   const pageParam = searchParams.get('page')
-  const [selectedTableColumns, setSelectedTableColumns] = useState<TransactionReportColumnKey[]>(
+  const [selectedTableColumns, setSelectedTableColumns] = useState<TransactionTableColumnKey[]>(
     parseTableColumnKeys(tableColsParam),
   )
   const [clientPage, setClientPage] = useState<number>(parseClientPageParam(pageParam))
@@ -461,7 +463,6 @@ export default function TransactionsPage() {
 
     if (filterProject) params.set('project', filterProject)
     else params.delete('project')
-    params.delete('financialAccount')
 
     const typeValues = [...filterTypes]
       .filter((value): value is TransactionType => value === 'debit' || value === 'credit')
@@ -594,7 +595,7 @@ export default function TransactionsPage() {
 
   const selectedTableColumnOptions = useMemo(() => {
     const labelMap = new Map(
-      TRANSACTION_REPORT_COLUMN_OPTIONS.map((option) => [option.value, option.label]),
+      TRANSACTION_TABLE_COLUMN_OPTIONS.map((option) => [option.value, option.label]),
     )
     return selectedTableColumns.map((key) => ({ key, label: labelMap.get(key) || key }))
   }, [selectedTableColumns])
@@ -688,7 +689,7 @@ export default function TransactionsPage() {
   }
 
   const columns = useMemo<DataTableColumn<TransactionParentRow>[]>(() => {
-    const byKey: Record<TransactionReportColumnKey, DataTableColumn<TransactionParentRow>> = {
+    const byKey: Record<TransactionTableColumnKey, DataTableColumn<TransactionParentRow>> = {
       referenceNumber: {
         key: 'referenceNumber',
         label: 'Reference #',
@@ -757,15 +758,15 @@ export default function TransactionsPage() {
         label: 'Destination bank',
         render: (row) => row.parent.destinationAccountName || '-',
       },
+      project: {
+        key: 'project',
+        label: 'Project',
+        render: (row) => row.parent.projectName || '-',
+      },
       client: {
         key: 'client',
         label: 'Client',
         render: (row) => row.parent.clientName || '-',
-      },
-      financialAccount: {
-        key: 'financialAccount',
-        label: 'Financial account',
-        render: (row) => row.parent.financialAccountName || '-',
       },
       transactionPurpose: {
         key: 'transactionPurpose',
@@ -819,43 +820,10 @@ export default function TransactionsPage() {
             row.parent.projectCurrency,
           ),
       },
-      currentBalance: {
-        key: 'currentBalance',
-        label: 'Current balance',
-        render: (row) => formatCurrency(row.parent.currentBalance),
-      },
-      runningBalance: {
-        key: 'runningBalance',
-        label: 'Running balance',
-        render: (row) => formatCurrency(row.parent.runningBalance),
-      },
-      isAllocatedFund: {
-        key: 'isAllocatedFund',
-        label: 'Allocated fund',
-        render: (row) =>
-          row.parent.isAllocatedFund ? (
-            <CircleCheck size={16} color="green" />
-          ) : (
-            <CircleX size={16} color="gray" />
-          ),
-      },
-      isForAllocation: {
-        key: 'isForAllocation',
-        label: 'For allocation',
-        render: (row) =>
-          row.parent.isForAllocation ? (
-            <CircleCheck size={16} color="green" />
-          ) : (
-            <CircleX size={16} color="gray" />
-          ),
-      },
       allocatedFunds: {
         key: 'allocatedFunds',
         label: 'Allocated funds',
-        render: (row) => {
-          if (!row.parent.isAllocatedFund) return '-'
-          return formatCurrency(row.parent.allocatedFunds)
-        },
+        render: (row) => formatCurrency(row.parent.allocatedFunds),
       },
       description: {
         key: 'description',
@@ -1019,24 +987,6 @@ export default function TransactionsPage() {
             {feedback.message}
           </Alert>
         )}
-        {/* <Group justify="space-between" align="center">
-          <Flex gap={{ base: 'xs', sm: 'xl' }} wrap="wrap">
-            {selectedFinancialAccountCurrentBalance && (
-              <Stack gap={0} align="flex-start">
-                <Text size="xs">Current balance</Text>
-                <Title order={3}>{selectedFinancialAccountCurrentBalance || '-'}</Title>
-              </Stack>
-            )}
-            <Stack gap={0} align="flex-start">
-                  <Text size="xs">Unallocated funds</Text>
-                  <Title order={3}>{selectedFinancialAccountUnallocatedFunds || '-'}</Title>
-                  <Text size="xs" c="dimmed">
-                    Allocated {selectedFinancialAccountAllocatedFunds || '-'} | Pool{' '}
-                    {selectedFinancialAccountAllocationPool || '-'}
-                  </Text>
-                </Stack>
-          </Flex>
-        </Group> */}
         {!isLoading && (filterOpen || tableConfigOpen) && (
           <Box>
             <Collapse expanded={filterOpen} transitionDuration={0}>
@@ -1203,7 +1153,7 @@ export default function TransactionsPage() {
                     flex={6}
                     label="Table columns"
                     placeholder="Shown table columns"
-                    data={TRANSACTION_REPORT_COLUMN_OPTIONS.map((column) => ({
+                    data={TRANSACTION_TABLE_COLUMN_OPTIONS.map((column) => ({
                       value: column.value,
                       label: column.label,
                     }))}
@@ -1327,13 +1277,6 @@ export default function TransactionsPage() {
 
                   <Flex direction="column" className={classes.detailItem}>
                     <Text size="xs" c="dimmed">
-                      Financial account
-                    </Text>
-                    <Text size="sm">{row.parent.financialAccountName || '-'}</Text>
-                  </Flex>
-
-                  <Flex direction="column" className={classes.detailItem}>
-                    <Text size="xs" c="dimmed">
                       Amount
                     </Text>
                     <Text size="sm">
@@ -1361,27 +1304,6 @@ export default function TransactionsPage() {
                         row.parent.projectCurrency,
                       )}
                     </Text>
-                  </Flex>
-
-                  {/* <Flex direction="column" className={classes.detailItem}>
-                    <Text size="xs" c="dimmed">
-                      Current balance
-                    </Text>
-                    <Text size="sm">{formatCurrency(row.parent.currentBalance)}</Text>
-                  </Flex> */}
-
-                  {/* <Flex direction="column" className={classes.detailItem}>
-                    <Text size="xs" c="dimmed">
-                      Running balance
-                    </Text>
-                    <Text size="sm">{formatCurrency(row.parent.runningBalance)}</Text>
-                  </Flex> */}
-
-                  <Flex direction="column" className={classes.detailItem}>
-                    <Text size="xs" c="dimmed">
-                      Allocated fund
-                    </Text>
-                    <Text size="sm">{row.parent.isAllocatedFund ? 'Yes' : 'No'}</Text>
                   </Flex>
 
                   <Flex direction="column" className={classes.detailItem}>

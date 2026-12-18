@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Badge, Button, Group, Grid, Paper, Stack, Text, TextInput, Title } from '@mantine/core'
-import { BriefcaseBusiness, Search } from 'lucide-react'
+import { Search } from 'lucide-react'
 import { getProjects, type ProjectOption } from '../records/transactions/actions'
 import classes from '../clients/page.module.css'
 import { CONTAINER_BREAKPOINTS } from '@/constants/breakpoints'
@@ -81,17 +81,6 @@ export default function ProjectsPage() {
 
   return (
     <div>
-      <Group justify="space-between" mb="md">
-        <Title order={5}>Projects</Title>
-        <Group>
-          <Text size="sm" c="dimmed">
-            {projects.length} {projects.length === 1 ? 'project' : 'projects'}
-          </Text>
-          <Button variant="outline" onClick={() => router.push('/app/projects/create')}>
-            New project
-          </Button>
-        </Group>
-      </Group>
       {error ? <Text c="red">{error}</Text> : null}
       <TextInput
         placeholder="Search projects or clients"
@@ -101,6 +90,16 @@ export default function ProjectsPage() {
         aria-label="Search projects or clients"
         mb="md"
       />
+      <Group justify="space-between" mb="md">
+        <Text size="sm" c="dimmed">
+          {projects.length} {projects.length === 1 ? 'project' : 'projects'}
+        </Text>
+        <Group>
+          <Button variant="outline" onClick={() => router.push('/app/projects/create')}>
+            New project
+          </Button>
+        </Group>
+      </Group>
       {!filteredProjects.length ? (
         <Paper withBorder p="lg" radius="md">
           <Text c="dimmed">No matching projects.</Text>

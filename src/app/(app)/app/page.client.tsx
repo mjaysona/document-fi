@@ -9,29 +9,15 @@ type DashboardTransactionItem = {
   description: string
   amount?: number
   transactionDate?: string
-  financialAccountName?: string
   referenceNumber?: string
   transactionType?: 'debit' | 'credit'
 }
 
-type DashboardAccountItem = {
-  id: string
-  name: string
-  currentBalance?: number
-  bankName?: string
-}
-
 type PageClientProps = {
   recentTransactions: DashboardTransactionItem[]
-  recentAccounts: DashboardAccountItem[]
 }
 
-const formatCurrency = (value?: number) =>
-  typeof value === 'number'
-    ? new Intl.NumberFormat('en-US', { style: 'currency', currency: 'PHP' }).format(value)
-    : '—'
-
-const PageClient: React.FC<PageClientProps> = ({ recentTransactions, recentAccounts }) => {
+const PageClient: React.FC<PageClientProps> = ({ recentTransactions }) => {
   const router = useRouter()
   const { user } = useAuth()
 
@@ -131,72 +117,6 @@ const PageClient: React.FC<PageClientProps> = ({ recentTransactions, recentAccou
             </Button>
           </Paper>
         </Grid.Col>
-        {/* <Grid.Col span={{ base: 12, md: 6 }}>
-          <Paper withBorder p="md" radius="md" key="someTitle2">
-            <Box>
-              <Text
-                span
-                size="xs"
-                c="blue"
-                fw={700}
-                tt="uppercase"
-                style={{ cursor: 'pointer' }}
-                onClick={() => router.push('/app/financial-accounts')}
-              >
-                Accounts
-              </Text>
-            </Box>
-            <Box mt="sm">
-              {recentAccounts.length > 0 ? (
-                <Table horizontalSpacing="xs" highlightOnHover>
-                  <Table.Thead style={{ verticalAlign: 'top' }}>
-                    <Table.Tr>
-                      <Table.Th>
-                        <Text size="xs" tt="uppercase" fw={700} c="dimmed">
-                          Name
-                        </Text>
-                      </Table.Th>
-                      <Table.Th>
-                        <Text size="xs" tt="uppercase" fw={700} c="dimmed">
-                          Current Balance
-                        </Text>
-                      </Table.Th>
-                    </Table.Tr>
-                  </Table.Thead>
-                  <Table.Tbody style={{ verticalAlign: 'top' }}>
-                    {recentAccounts.map((account) => (
-                      <Table.Tr
-                        key={account.id}
-                        style={{ cursor: 'pointer' }}
-                        onClick={() => router.push(`/app/financial-accounts/${account.id}`)}
-                      >
-                        <Table.Td>
-                          {' '}
-                          <Text size="xs">{account.name}</Text>
-                        </Table.Td>
-                        <Table.Td>
-                          <Text size="xs">{formatCurrency(account.currentBalance)}</Text>
-                        </Table.Td>
-                      </Table.Tr>
-                    ))}
-                  </Table.Tbody>
-                </Table>
-              ) : (
-                <Text size="sm" c="dimmed">
-                  No accounts yet.
-                </Text>
-              )}
-            </Box>
-            <Button
-              mt="sm"
-              variant="light"
-              size="sm"
-              onClick={() => router.push('/app/financial-accounts')}
-            >
-              View all accounts
-            </Button>
-          </Paper>
-        </Grid.Col> */}
       </Grid>
     </>
   )

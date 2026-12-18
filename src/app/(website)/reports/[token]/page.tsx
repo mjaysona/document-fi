@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
-import { getPublicFinancialReport } from './actions'
-import { PrintButton } from '@/app/(app)/app/financial-accounts/[id]/preview/PrintButton'
-import { StaticTransactionReportDocument } from '@/app/(app)/app/financial-accounts/[id]/preview/components/StaticTransactionReportDocument'
+import { getPublicClientReport } from './actions'
+import { PrintButton } from '@/app/(app)/app/clients/[id]/preview/PrintButton'
+import { StaticTransactionReportDocument } from '@/app/(app)/app/clients/[id]/preview/components/StaticTransactionReportDocument'
 import styles from './page.module.scss'
 
 type Props = {
@@ -10,21 +10,21 @@ type Props = {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { token } = await params
-  const result = await getPublicFinancialReport(token)
+  const result = await getPublicClientReport(token)
 
   if (!result.success || !result.data) {
     return { title: 'Shared Transaction Report' }
   }
 
   return {
-    title: `Transaction Report - ${result.data.accountName}`,
-    description: `Shared transaction report for ${result.data.accountName}`,
+    title: `Transaction Report - ${result.data.clientName}`,
+    description: `Shared transaction report for ${result.data.clientName}`,
   }
 }
 
 export default async function PublicFinancialReportPage({ params }: Props) {
   const { token } = await params
-  const result = await getPublicFinancialReport(token)
+  const result = await getPublicClientReport(token)
 
   if (!result.success || !result.data) {
     return (

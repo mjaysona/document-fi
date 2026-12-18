@@ -58,12 +58,6 @@ export default function ClientsPage() {
 
   return (
     <div>
-      <Group justify="space-between" mb="md">
-        <Title order={5}>Clients</Title>
-        <Button variant="outline" onClick={goToCreate}>
-          New client
-        </Button>
-      </Group>
       <TextInput
         placeholder="Search clients"
         leftSection={<Search size={16} />}
@@ -72,6 +66,16 @@ export default function ClientsPage() {
         aria-label="Search clients"
         mb="md"
       />
+      <Group justify="space-between" mb="md">
+        <Text size="sm" c="dimmed">
+          {clients.length} {clients.length === 1 ? 'client' : 'clients'}
+        </Text>
+        <Group>
+          <Button variant="outline" onClick={() => router.push('/app/clients/create')}>
+            New client
+          </Button>
+        </Group>
+      </Group>
       {!filteredClients.length ? (
         <Paper withBorder p="lg" radius="md">
           <Text c="dimmed">No matching clients.</Text>

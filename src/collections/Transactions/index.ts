@@ -1,7 +1,6 @@
 import type { CollectionConfig, Field } from 'payload'
 import { createdByField } from '@/fields/CreatedByField'
 import { updatedByField } from '@/fields/UpdatedByField'
-import { getAffectedAccountIds, getRecomputeHints, syncAccountBalances } from './balanceSync'
 import { getAffectedProjectIds, syncProjectPaid } from './projectPaidSync'
 import {
   createTransactions,
@@ -133,7 +132,7 @@ const syncParentAllocatedFunds = async (args: { req: any; parentTransactionIds: 
     }
 
     let nextAllocatedFunds = 0
-    if (parentDoc.isAllocatedFund === true && parentDoc.allocatedFundType === 'completed') {
+    if (parentDoc.allocatedFundType === 'completed') {
       const childTransactions = await getAllChildTransactions({
         req: args.req,
         parentTransactionId,
@@ -152,11 +151,11 @@ const syncParentAllocatedFunds = async (args: { req: any; parentTransactionIds: 
         : 0
 
     if (currentAllocatedFunds !== nextAllocatedFunds) {
-      // Ensure skipTransactionBalanceSync is set on req.context for system updates
+      // Avoid recursively syncing the project total for this system update.
       const originalContext = args.req.context
       args.req.context = {
         ...(args.req.context || {}),
-        skipTransactionBalanceSync: true,
+        skipTransactionProjectSync: true,
       }
 
       try {
@@ -174,9 +173,7 @@ const syncParentAllocatedFunds = async (args: { req: any; parentTransactionIds: 
         const status = getErrorStatusCode(error)
         if (status === 404) continue
 
-        const needsRelationshipRetry =
-          hasValidationErrorForPath(error, 'financialAccount') ||
-          hasValidationErrorForPath(error, 'parentTransaction')
+        const needsRelationshipRetry = hasValidationErrorForPath(error, 'parentTransaction')
 
         if (!needsRelationshipRetry) {
           throw error
@@ -187,7 +184,6 @@ const syncParentAllocatedFunds = async (args: { req: any; parentTransactionIds: 
           id: parentTransactionId,
           data: {
             allocatedFunds: nextAllocatedFunds,
-            financialAccount: getRelationshipId(parentDoc.financialAccount as MaybeRelationship),
             parentTransaction: getRelationshipId(parentDoc.parentTransaction as MaybeRelationship),
           },
           depth: 0,
@@ -225,137 +221,6 @@ const getBankShortName = async (bankValue: unknown, req: any): Promise<string> =
   return ''
 }
 
-const getAllFlaggedTransactions = async (args: {
-  req: any
-  accountId: string
-  flag: 'isForAllocation' | 'isAllocatedFund'
-}): Promise<Array<Record<string, unknown>>> => {
-  const docs: Array<Record<string, unknown>> = []
-  let page = 1
-
-  while (true) {
-    const result = await args.req.payload.find({
-      collection: 'transactions',
-      where: {
-        financialAccount: {
-          equals: args.accountId,
-        },
-        [args.flag]: {
-          equals: true,
-        },
-      },
-      depth: 0,
-      limit: 200,
-      page,
-      overrideAccess: true,
-      req: args.req,
-    })
-
-    docs.push(...(result.docs as Array<Record<string, unknown>>))
-
-    const currentPage = Number(result.page || 1)
-    const totalPages = Number(result.totalPages || 1)
-    if (currentPage >= totalPages) {
-      break
-    }
-
-    page = currentPage + 1
-  }
-
-  return docs
-}
-
-const syncAllocationFunds = async (args: {
-  req: any
-  accountIds: Array<string | null | undefined>
-}) => {
-  const uniqueIds = [...new Set(args.accountIds.filter((value): value is string => Boolean(value)))]
-  if (uniqueIds.length === 0) return
-
-  const req = args.req
-  req.context = {
-    ...(req.context || {}),
-    skipTransactionBalanceSync: true,
-  }
-
-  for (const accountId of uniqueIds) {
-    let account: Record<string, unknown>
-    try {
-      account = (await req.payload.findByID({
-        collection: 'financial-accounts',
-        id: accountId,
-        depth: 0,
-        overrideAccess: true,
-        req,
-      })) as Record<string, unknown>
-    } catch (error) {
-      const status = getErrorStatusCode(error)
-      // If an account no longer exists, skip it so transaction updates don't fail.
-      if (status === 404) {
-        continue
-      }
-      throw error
-    }
-
-    // Compute allocationFunds from all isForAllocation=true transactions
-    const forAllocationTransactions = await getAllFlaggedTransactions({
-      req,
-      accountId,
-      flag: 'isForAllocation',
-    })
-
-    const nextAllocationFunds = forAllocationTransactions.reduce((sum, transaction) => {
-      const amount = toSafeNonNegativeNumber(transaction.amount)
-      const fee = toSafeNonNegativeNumber(transaction.transactionFee)
-      return sum + amount + fee
-    }, 0)
-
-    // Compute allocatedFunds from all isAllocatedFund=true transactions
-    const allocatedTransactions = await getAllFlaggedTransactions({
-      req,
-      accountId,
-      flag: 'isAllocatedFund',
-    })
-
-    const nextAllocatedFunds = allocatedTransactions.reduce((sum, transaction) => {
-      const amount = toSafeNonNegativeNumber(transaction.amount)
-      const fee = toSafeNonNegativeNumber(transaction.transactionFee)
-      return sum + amount + fee
-    }, 0)
-
-    // Update if changed
-    const currentAllocationFunds =
-      typeof account.allocationFunds === 'number' &&
-      Number.isFinite(account.allocationFunds as number)
-        ? (account.allocationFunds as number)
-        : 0
-
-    const currentAllocatedFunds =
-      typeof account.allocatedFunds === 'number' &&
-      Number.isFinite(account.allocatedFunds as number)
-        ? (account.allocatedFunds as number)
-        : 0
-
-    if (
-      currentAllocationFunds !== nextAllocationFunds ||
-      currentAllocatedFunds !== nextAllocatedFunds
-    ) {
-      await req.payload.update({
-        collection: 'financial-accounts',
-        id: accountId,
-        data: {
-          allocationFunds: nextAllocationFunds,
-          allocatedFunds: nextAllocatedFunds,
-        },
-        depth: 0,
-        overrideAccess: true,
-        req,
-        context: req.context,
-      })
-    }
-  }
-}
-
 const Transactions: CollectionConfig = {
   slug: 'transactions',
   labels: {
@@ -375,7 +240,6 @@ const Transactions: CollectionConfig = {
       'referenceNumber',
       'transactionDate',
       'description',
-      'financialAccount',
       'sourceAccount',
       'destinationAccount',
       'totalAmount',
@@ -466,19 +330,6 @@ const Transactions: CollectionConfig = {
       label: 'Destination bank',
       type: 'relationship',
       relationTo: 'banks',
-    },
-    {
-      name: 'financialAccount',
-      label: 'Financial account',
-      type: 'relationship',
-      relationTo: 'financial-accounts',
-      validate: (value: any, { data }: any) => {
-        // Only required if not a child transaction (parentTransaction is not set)
-        if (!data.parentTransaction && !value) {
-          return 'Financial account is required.'
-        }
-        return true
-      },
     },
     {
       name: 'from',
@@ -584,16 +435,6 @@ const Transactions: CollectionConfig = {
       },
     },
     {
-      name: 'currentBalance',
-      label: 'Current balance',
-      type: 'number',
-    },
-    {
-      name: 'runningBalance',
-      label: 'Running balance',
-      type: 'number',
-    },
-    {
       name: 'transactionStatus',
       label: 'Transaction status',
       type: 'select',
@@ -667,28 +508,6 @@ const Transactions: CollectionConfig = {
       },
     },
     {
-      name: 'isAllocatedFund',
-      label: 'Allocated fund',
-      type: 'checkbox',
-      defaultValue: false,
-      admin: {
-        position: 'sidebar',
-        description:
-          'Mark this transaction as an allocated fund to indicate it is part of a fund allocation',
-      },
-    },
-    {
-      name: 'isForAllocation',
-      label: 'For allocation',
-      type: 'checkbox',
-      defaultValue: false,
-      admin: {
-        position: 'sidebar',
-        description:
-          'Mark this transaction as available for allocation to indicate it can be used as a parent for fund allocation',
-      },
-    },
-    {
       name: 'isAutoGenerated',
       label: 'Auto-generated reference',
       type: 'checkbox',
@@ -750,9 +569,7 @@ const Transactions: CollectionConfig = {
         if (!project) nextData.applyToBalance = false
 
         if (operation === 'update') {
-          // Preserve lastUpdated for balance-sync/system updates.
-          // Payload's timestamps: true auto-updates lastUpdated, so we prevent it for sync operations.
-          if (req.context?.skipTransactionBalanceSync) {
+          if (req.context?.skipTransactionProjectSync) {
             nextData.lastUpdated = (originalDoc as Record<string, unknown> | undefined)?.lastUpdated
           } else {
             nextData.lastUpdated = new Date().toISOString()
@@ -768,23 +585,11 @@ const Transactions: CollectionConfig = {
     ],
     afterChange: [
       async ({ doc, previousDoc, req }) => {
-        if (req.context?.skipTransactionBalanceSync) return doc
+        if (req.context?.skipTransactionProjectSync) return doc
 
         await syncProjectPaid({
           req,
           projectIds: getAffectedProjectIds({
-            doc: doc as Record<string, unknown>,
-            previousDoc: previousDoc as Record<string, unknown>,
-          }),
-        })
-
-        await syncAccountBalances({
-          req,
-          accountIds: getAffectedAccountIds({
-            doc: doc as Record<string, unknown>,
-            previousDoc: previousDoc as Record<string, unknown>,
-          }),
-          recomputeHints: getRecomputeHints({
             doc: doc as Record<string, unknown>,
             previousDoc: previousDoc as Record<string, unknown>,
           }),
@@ -795,21 +600,11 @@ const Transactions: CollectionConfig = {
     ],
     afterDelete: [
       async ({ doc, req }) => {
-        if (req.context?.skipTransactionBalanceSync) return doc
+        if (req.context?.skipTransactionProjectSync) return doc
 
         await syncProjectPaid({
           req,
           projectIds: getAffectedProjectIds({
-            previousDoc: doc as Record<string, unknown>,
-          }),
-        })
-
-        await syncAccountBalances({
-          req,
-          accountIds: getAffectedAccountIds({
-            previousDoc: doc as Record<string, unknown>,
-          }),
-          recomputeHints: getRecomputeHints({
             previousDoc: doc as Record<string, unknown>,
           }),
         })

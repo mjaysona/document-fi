@@ -2,7 +2,7 @@
 
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Image } from '@mantine/core'
-import { BarChart, LineChart } from '@mantine/charts'
+import { BarChart } from '@mantine/charts'
 import '@mantine/charts/styles.css'
 import styles from './TransactionReportDocument.module.scss'
 import {
@@ -89,18 +89,6 @@ const isRightAlignedColumn = (column: TransactionReportColumnKey): boolean => {
   return ['amount', 'fee', 'totalAmount'].includes(column)
 }
 
-const getRowImpact = (row: TransactionReportTableRow): number | null => {
-  if (row.status !== 'completed') return null
-  if (typeof row.amount !== 'number') return null
-
-  const fee = typeof row.fee === 'number' ? Math.max(row.fee, 0) : 0
-  const total = row.amount + fee
-
-  if (row.type === 'credit') return total
-  if (row.type === 'debit') return -total
-  return null
-}
-
 const renderCellValue = (row: TransactionReportTableRow, column: TransactionReportColumnKey) => {
   if (column === 'referenceNumber') return row.referenceNumber
   if (column === 'transactionDate') return row.transactionDate
@@ -152,20 +140,14 @@ export function TransactionReportDocument({
   transactionTypeFilter = 'all',
   visibleReportSections = DEFAULT_REPORT_SECTIONS,
 }: TransactionReportDocumentProps) {
-  const { header, lineChartData, barChartData, rows } = report
+  const { header, barChartData, rows } = report
   const selectedColumns =
     visibleColumns.length > 0 ? visibleColumns : DEFAULT_TRANSACTION_REPORT_COLUMNS
   const columnHeaders = selectedColumns.map(
     (columnKey) => TRANSACTION_REPORT_COLUMN_OPTIONS.find((option) => option.value === columnKey)!,
   )
 
-  const hasLineData = lineChartData.some((point) => typeof point.runningBalance === 'number')
   const hasBarData = barChartData.length > 0
-
-  const lineChartSeries = lineChartData.map((point) => ({
-    ...point,
-    dateLabel: formatDate(point.date),
-  }))
 
   const barChartSeries = barChartData.map((point) => ({
     ...point,
@@ -177,16 +159,13 @@ export function TransactionReportDocument({
     [visibleReportSections],
   )
   const showDateSection = visibleSectionSet.has('date')
-  const showStartingBalanceSection = visibleSectionSet.has('startingBalance')
   const showChartSection = visibleSectionSet.has('chart')
   const showNetDifferenceBreakdown = visibleSectionSet.has('netDifferenceBreakdown')
-  const showRemainingBalanceBreakdown = visibleSectionSet.has('remainingBalanceBreakdown')
-  const showBreakdownSection = showNetDifferenceBreakdown || showRemainingBalanceBreakdown
+  const showBreakdownSection = showNetDifferenceBreakdown
 
   const visibleRows = useMemo(
     () =>
       rows.filter((row) => {
-        if (row.isForAllocation) return false
         if (transactionTypeFilter === 'all') return true
         return row.type === transactionTypeFilter
       }),
@@ -202,24 +181,6 @@ export function TransactionReportDocument({
   const nextPageBaseRef = useRef<HTMLDivElement | null>(null)
   const breakdownMeasureRef = useRef<HTMLDivElement | null>(null)
   const rowRefs = useRef<Record<string, HTMLTableRowElement | null>>({})
-
-  // Starting balance is the client value before the first in-range transaction.
-  let startingBalance: number | null = null
-  const firstRowWithRunningBalance = visibleRows.find(
-    (row) => typeof row.runningBalance === 'number',
-  )
-
-  if (firstRowWithRunningBalance) {
-    const firstImpact = getRowImpact(firstRowWithRunningBalance)
-    startingBalance =
-      typeof firstImpact === 'number'
-        ? firstRowWithRunningBalance.runningBalance! - firstImpact
-        : firstRowWithRunningBalance.runningBalance
-  } else if (visibleRows.length > 0 && typeof visibleRows[0].currentBalance === 'number') {
-    startingBalance = visibleRows[0].currentBalance
-  } else if (lineChartData.length > 0 && typeof lineChartData[0].runningBalance === 'number') {
-    startingBalance = lineChartData[0].runningBalance
-  }
 
   useLayoutEffect(() => {
     const paginateRows = () => {
@@ -369,14 +330,7 @@ export function TransactionReportDocument({
       window.cancelAnimationFrame(rafId)
       window.removeEventListener('resize', paginateRows)
     }
-  }, [
-    displayRows,
-    selectedColumns,
-    showBreakdownSection,
-    showDateSection,
-    showStartingBalanceSection,
-    showChartSection,
-  ])
+  }, [displayRows, selectedColumns, showBreakdownSection, showDateSection, showChartSection])
 
   const renderTableRow = (displayRow: DisplayRow) => {
     return (
@@ -419,10 +373,6 @@ export function TransactionReportDocument({
     0,
   )
   const netChange = totalCredits - totalDebits
-  const endingBalance =
-    typeof startingBalance === 'number' && Number.isFinite(startingBalance)
-      ? startingBalance + netChange
-      : null
   const netDifferenceBreakdownTitle =
     transactionTypeFilter === 'debit'
       ? 'Debits'
@@ -555,59 +505,6 @@ export function TransactionReportDocument({
                       )}
                     </div>
                   ) : null}
-                  {showRemainingBalanceBreakdown ? (
-                    <div style={{ flex: 1, minWidth: 180, border: '1px solid #f1f5f9' }}>
-                      <div
-                        style={{
-                          backgroundColor: '#f8f9fa',
-                          color: '#6b7280',
-                          display: 'flex',
-                          justifyContent: 'space-between',
-                          padding: '8px 12px',
-                          borderBottom: '1px solid #f1f5f9',
-                          textTransform: 'uppercase',
-                          fontWeight: 700,
-                          fontSize: 8,
-                        }}
-                      >
-                        <span>Remaining balance</span>
-                      </div>
-                      <div style={{ padding: '8px 12px' }}>
-                        <div
-                          style={{
-                            display: 'flex',
-                            justifyContent: 'space-between',
-                          }}
-                        >
-                          <span>Starting balance:</span>
-                          <span style={{ fontWeight: 700 }}>{formatMoney(startingBalance)}</span>
-                        </div>
-                        <div
-                          style={{
-                            display: 'flex',
-                            justifyContent: 'space-between',
-                          }}
-                        >
-                          <span>Net difference:</span>
-                          <span style={{ color: netChange < 0 ? '#e03131' : '#2f9e44' }}>
-                            {formatMoney(netChange)}
-                          </span>
-                        </div>
-                      </div>
-                      <div style={{ padding: '8px 12px', borderTop: '1px solid #f1f5f9' }}>
-                        <div
-                          style={{
-                            display: 'flex',
-                            justifyContent: 'space-between',
-                            fontWeight: 500,
-                          }}
-                        >
-                          <span>Remaining balance:</span>
-                          <span style={{ fontWeight: 700 }}>{formatMoney(endingBalance)}</span>
-                        </div>
-                      </div>
-                    </div>
-                  ) : null}
                 </div>
               </div>
             ) : null}
@@ -648,75 +545,19 @@ export function TransactionReportDocument({
               <div className={styles.document__title}>
                 <span>TRANSACTIONS REPORT</span>
               </div>
-              {showDateSection || showStartingBalanceSection ? (
+              {showDateSection ? (
                 <div className={styles.transaction__details}>
-                  {showDateSection ? (
-                    <div className={styles.transaction__detail}>
-                      <p className={styles['transaction__detail-label']}>Date</p>
-                      <p className={styles['transaction__detail-value']}>
-                        {formatDate(header.fromDate)} - {formatDate(header.toDate)}
-                      </p>
-                    </div>
-                  ) : null}
-                  {showStartingBalanceSection ? (
-                    <div className={styles.transaction__detail}>
-                      <p className={styles['transaction__detail-label']}>Starting balance</p>
-                      <p className={styles['transaction__detail-value']}>
-                        {formatMoney(startingBalance)}
-                      </p>
-                    </div>
-                  ) : null}
+                  <div className={styles.transaction__detail}>
+                    <p className={styles['transaction__detail-label']}>Date</p>
+                    <p className={styles['transaction__detail-value']}>
+                      {formatDate(header.fromDate)} - {formatDate(header.toDate)}
+                    </p>
+                  </div>
                 </div>
               ) : null}
               {showChartSection ? (
                 <section className={styles.chart__section} aria-label="Charts preview section">
                   <div className={styles.chart__grid}>
-                    <div className={styles.chart__card}>
-                      <p className={styles.chart__title}>Running Balance Trend (Line)</p>
-                      {hasLineData ? (
-                        <div className={styles.chart__viewport}>
-                          <LineChart
-                            h={300}
-                            data={lineChartSeries}
-                            dataKey="dateLabel"
-                            series={[
-                              {
-                                name: 'runningBalance',
-                                label: 'Running Balance',
-                                color: 'teal.6',
-                              },
-                            ]}
-                            curveType="linear"
-                            withLegend={false}
-                            withTooltip={false}
-                            tickLine="none"
-                            yAxisProps={{
-                              width: 72,
-                              tickFormatter: (value) =>
-                                new Intl.NumberFormat('en-PH', {
-                                  style: 'currency',
-                                  currency: 'PHP',
-                                  minimumFractionDigits: 0,
-                                  maximumFractionDigits: 0,
-                                }).format(Number(value || 0)),
-                            }}
-                            valueFormatter={(value) =>
-                              new Intl.NumberFormat('en-PH', {
-                                style: 'currency',
-                                currency: 'PHP',
-                                minimumFractionDigits: 2,
-                                maximumFractionDigits: 2,
-                              }).format(Number(value || 0))
-                            }
-                          />
-                        </div>
-                      ) : (
-                        <p className={styles.placeholder__text}>
-                          No running balance data available.
-                        </p>
-                      )}
-                    </div>
-
                     <div className={styles.chart__card}>
                       <p className={styles.chart__title}>Money In vs Money Out (Bar)</p>
                       {hasBarData ? (
@@ -885,59 +726,6 @@ export function TransactionReportDocument({
                           <span style={{ color: netChange < 0 ? '#e03131' : '#2f9e44' }}>
                             {formatMoney(netChange)}
                           </span>
-                        </div>
-                      </div>
-                    </div>
-                  ) : null}
-                  {showRemainingBalanceBreakdown ? (
-                    <div style={{ flex: 1, minWidth: 180, border: '1px solid #f1f5f9' }}>
-                      <div
-                        style={{
-                          backgroundColor: '#f8f9fa',
-                          color: '#6b7280',
-                          display: 'flex',
-                          justifyContent: 'space-between',
-                          padding: '8px 12px',
-                          borderBottom: '1px solid #f1f5f9',
-                          textTransform: 'uppercase',
-                          fontWeight: 700,
-                          fontSize: 8,
-                        }}
-                      >
-                        <span>Remaining balance</span>
-                      </div>
-                      <div style={{ padding: '8px 12px' }}>
-                        <div
-                          style={{
-                            display: 'flex',
-                            justifyContent: 'space-between',
-                          }}
-                        >
-                          <span>Starting balance:</span>
-                          <span style={{ fontWeight: 700 }}>{formatMoney(startingBalance)}</span>
-                        </div>
-                        <div
-                          style={{
-                            display: 'flex',
-                            justifyContent: 'space-between',
-                          }}
-                        >
-                          <span>Net difference:</span>
-                          <span style={{ color: netChange < 0 ? '#e03131' : '#2f9e44' }}>
-                            {formatMoney(netChange)}
-                          </span>
-                        </div>
-                      </div>
-                      <div style={{ padding: '8px 12px', borderTop: '1px solid #f1f5f9' }}>
-                        <div
-                          style={{
-                            display: 'flex',
-                            justifyContent: 'space-between',
-                            fontWeight: 500,
-                          }}
-                        >
-                          <span>Remaining balance:</span>
-                          <span style={{ fontWeight: 700 }}>{formatMoney(endingBalance)}</span>
                         </div>
                       </div>
                     </div>

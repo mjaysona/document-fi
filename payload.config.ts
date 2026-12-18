@@ -39,7 +39,6 @@ import Equipment from './src/collections/Equipment'
 import EquipmentMedia from './src/collections/EquipmentMedia'
 import Quotes from './src/collections/Quotes'
 import Banks from './src/collections/Banks'
-import FinancialAccounts from './src/collections/FinancialAccounts'
 import Transactions from './src/collections/Transactions'
 import TransactionPurposes from './src/collections/TransactionPurposes'
 import TransactionReceipts from './src/collections/TransactionReceipts'
@@ -88,7 +87,6 @@ export default buildConfig({
     EquipmentMedia,
     WeightBills,
     Banks,
-    FinancialAccounts,
     TransactionPurposes,
     Transactions,
     TransactionReceipts,
