@@ -77,7 +77,7 @@ export const Navbar = ({
     },
     {
       id: 'projects',
-      label: 'Projects',
+      label: 'Projects Overview',
       icon: BriefcaseBusiness,
       path: '/app/projects',
       active: isProjectsActive,
@@ -173,17 +173,8 @@ export const Navbar = ({
         justify="space-between"
         gap="md"
       >
-        <Flex gap="sm" direction="column">
-          <Flex gap="sm">
-            <ActionIcon
-              variant="default"
-              aria-label="Collapse"
-              size={42}
-              onClick={toggleExpandCollapse}
-              display={{ base: 'none', [mobileBreakpoint || 'sm']: 'block' }}
-            >
-              {isExpanded ? <ArrowLeftToLine size={16} /> : <ArrowRightFromLine size={16} />}
-            </ActionIcon>
+        <Flex gap="xs" direction="column">
+          {/* <Flex gap="xs">
             {isExpanded && (
               <Menu shadow="md" width={220} position="bottom-start">
                 <Menu.Target>
@@ -192,25 +183,12 @@ export const Navbar = ({
                     variant="primary"
                     rightSection={<ChevronDown size={16} />}
                     justify="space-between"
-                    size="md"
+                    size="sm"
                   >
                     New record
                   </Button>
                 </Menu.Target>
-
                 <Menu.Dropdown>
-                  {/* <Menu.Item
-                    leftSection={<LayoutDashboard size={16} />}
-                    onClick={() => navigateTo('/app/records/weight-bills/new')}
-                  >
-                    Weight Bill
-                  </Menu.Item>
-                  <Menu.Item
-                    leftSection={<FileText size={16} />}
-                    onClick={() => navigateTo('/app/records/quotations/add')}
-                  >
-                    Quotation
-                  </Menu.Item> */}
                   <Menu.Item
                     leftSection={<FileText size={16} />}
                     onClick={() => navigateTo('/app/records/transactions/add')}
@@ -220,7 +198,7 @@ export const Navbar = ({
                 </Menu.Dropdown>
               </Menu>
             )}
-          </Flex>
+          </Flex> */}
           <Flex direction="column">
             {navItems
               .filter((item) => !item.hidden)
@@ -254,8 +232,8 @@ export const Navbar = ({
                       ) : undefined
                     }
                     variant="subtle"
-                    h={40}
-                    childrenOffset={20}
+                    h={32}
+                    childrenOffset={12}
                     opened={isExpanded ? opened : undefined}
                     onClick={() => {
                       if (!isExpanded) {
@@ -276,6 +254,7 @@ export const Navbar = ({
                       ?.filter((child) => !child.hidden)
                       .map((child) => (
                         <NavLink
+                          h={32}
                           key={child.id}
                           label={child.label}
                           leftSection={child.icon ? <child.icon size={14} /> : undefined}

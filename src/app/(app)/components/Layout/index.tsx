@@ -93,9 +93,9 @@ export default function Layout({ children, userPreferences }: LayoutProps) {
 
   return (
     <AppShell
-      header={{ height: 60 }}
+      header={{ height: 56 }}
       navbar={{
-        width: isExpanded ? 300 : 62,
+        width: isExpanded ? 220 : 62,
         breakpoint: mobileBreakpoint,
         collapsed: { mobile: !opened },
       }}
