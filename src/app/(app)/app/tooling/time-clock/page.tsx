@@ -18,7 +18,7 @@ import {
   TextInput,
   Title,
 } from '@mantine/core'
-import { Camera, MapPin, Trash2 } from 'lucide-react'
+import { Camera, MapPin, Trash2, Upload } from 'lucide-react'
 import exifr from 'exifr'
 import {
   getAttendanceUsers,
@@ -44,6 +44,26 @@ type PhotoMetadata = {
   latitude: number | null
   longitude: number | null
   usedFileDate: boolean
+  usedBrowserLocation: boolean
+}
+
+function getBrowserLocation(): Promise<{ latitude: number; longitude: number } | null> {
+  if (typeof navigator === 'undefined' || !navigator.geolocation) {
+    return Promise.resolve(null)
+  }
+
+  return new Promise((resolve) => {
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        resolve({
+          latitude: position.coords.latitude,
+          longitude: position.coords.longitude,
+        })
+      },
+      () => resolve(null),
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 },
+    )
+  })
 }
 
 function formatDateTime(value: string): string {
@@ -123,18 +143,30 @@ export default function TimeClockPage() {
       if (Number.isNaN(captureDate.getTime()))
         throw new Error('Photo date metadata is unavailable.')
 
-      const latitude = typeof gps?.latitude === 'number' ? gps.latitude : null
-      const longitude = typeof gps?.longitude === 'number' ? gps.longitude : null
+      let latitude = typeof gps?.latitude === 'number' ? gps.latitude : null
+      let longitude = typeof gps?.longitude === 'number' ? gps.longitude : null
+      let usedBrowserLocation = false
+
+      if (latitude === null || longitude === null) {
+        const browserLocation = await getBrowserLocation()
+        if (browserLocation) {
+          latitude = browserLocation.latitude
+          longitude = browserLocation.longitude
+          usedBrowserLocation = true
+        }
+      }
+
       setMetadata({
         dateTime: captureDate.toISOString(),
         latitude,
         longitude,
         usedFileDate,
+        usedBrowserLocation,
       })
 
       if (latitude === null || longitude === null) {
         setError(
-          'This photo has no GPS metadata. Enable camera location tagging and capture another photo.',
+          'This photo has no GPS metadata and device location access was unavailable. Enable location permissions or upload a photo with location metadata.',
         )
       }
     } catch {
@@ -189,7 +221,7 @@ export default function TimeClockPage() {
           <div>
             <Title order={2}>Time Clock</Title>
             <Text c="dimmed" size="sm">
-              Capture attendance with a camera photo.
+              Capture attendance with a camera photo or uploaded image.
             </Text>
           </div>
         </Group>
@@ -201,17 +233,35 @@ export default function TimeClockPage() {
           <Paper withBorder p={{ base: 'sm', sm: 'lg' }} radius="sm">
             <Stack gap="md">
               <Title order={3}>Attendance photo</Title>
-              <FileButton
-                accept="image/*"
-                capture="user"
-                onChange={(file) => void handlePhotoSelected(file)}
-              >
-                {(props) => (
-                  <Button {...props} leftSection={<Camera size={18} />} size="lg" fullWidth>
-                    {photo ? 'Retake photo' : 'Take photo'}
-                  </Button>
-                )}
-              </FileButton>
+              <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="sm">
+                <FileButton
+                  accept="image/*"
+                  capture="user"
+                  onChange={(file) => void handlePhotoSelected(file)}
+                >
+                  {(props) => (
+                    <Button {...props} leftSection={<Camera size={18} />} size="lg" fullWidth>
+                      {photo ? 'Retake photo' : 'Take photo'}
+                    </Button>
+                  )}
+                </FileButton>
+                <FileButton
+                  accept="image/*"
+                  onChange={(file) => void handlePhotoSelected(file)}
+                >
+                  {(props) => (
+                    <Button
+                      {...props}
+                      variant="default"
+                      leftSection={<Upload size={18} />}
+                      size="lg"
+                      fullWidth
+                    >
+                      {photo ? 'Upload another' : 'Upload image'}
+                    </Button>
+                  )}
+                </FileButton>
+              </SimpleGrid>
 
               {isReadingPhoto && (
                 <Text size="sm" c="dimmed">
@@ -294,6 +344,11 @@ export default function TimeClockPage() {
                           : 'GPS metadata unavailable'
                       }
                       readOnly
+                      description={
+                        metadata.usedBrowserLocation
+                          ? 'Photo GPS metadata unavailable; using current device location.'
+                          : undefined
+                      }
                       rightSection={
                         metadata.latitude !== null && metadata.longitude !== null ? (
                           <Anchor
