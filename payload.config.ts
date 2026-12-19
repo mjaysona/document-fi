@@ -48,6 +48,9 @@ import Clients from './src/collections/Clients'
 import Projects from './src/collections/Projects'
 import Attendance from './src/collections/Attendance'
 import AttendanceProofs from './src/collections/AttendanceProofs'
+import Employees from './src/collections/Employees'
+import Positions from './src/collections/Positions'
+import SiteLocations from './src/collections/SiteLocations'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -82,6 +85,9 @@ export default buildConfig({
     Projects,
     Attendance,
     AttendanceProofs,
+    Employees,
+    Positions,
+    SiteLocations,
     UserPreferences,
     Vehicles,
     Equipment,

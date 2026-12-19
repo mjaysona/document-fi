@@ -1,6 +1,7 @@
 import { betterAuth } from 'better-auth'
+import { hashPassword } from 'better-auth/crypto'
 import { openAPI } from 'better-auth/plugins'
-import { MongoClient } from 'mongodb'
+import { MongoClient, ObjectId } from 'mongodb'
 import { mongodbAdapter } from 'better-auth/adapters/mongodb'
 import { Resend } from 'resend'
 import ResetPasswordEmail from '@/app/(app)/email-templates/ResetPasswordEmail'
@@ -78,3 +79,40 @@ export const auth = betterAuth({
     },
   },
 })
+
+export async function syncBetterAuthCredentialPassword(
+  userId: string,
+  plainPassword: string,
+): Promise<void> {
+  const hashedPassword = await hashPassword(plainPassword)
+  const accountsCollection = db.collection('accounts')
+  const now = new Date()
+  const normalizedUserId = ObjectId.isValid(userId) ? new ObjectId(userId) : userId
+
+  const existingAccount = await accountsCollection.findOne({
+    providerId: 'credential',
+    $or: [{ accountId: userId }, { userId: normalizedUserId }, { userId }],
+  })
+
+  if (existingAccount) {
+    await accountsCollection.updateOne(
+      { _id: existingAccount._id },
+      {
+        $set: {
+          password: hashedPassword,
+          updatedAt: now,
+        },
+      },
+    )
+    return
+  }
+
+  await accountsCollection.insertOne({
+    accountId: userId,
+    providerId: 'credential',
+    userId: normalizedUserId,
+    password: hashedPassword,
+    createdAt: now,
+    updatedAt: now,
+  })
+}

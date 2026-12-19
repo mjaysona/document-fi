@@ -1,0 +1,134 @@
+import type { Access, CollectionConfig } from 'payload'
+import { AccessType } from '@/enums'
+import getGenericRoleBasedAccess from '@/collections/utilities/access/getGenericRoleBasedAccess'
+
+const createEmployees: Access<Record<string, unknown>> = async (args) =>
+  getGenericRoleBasedAccess(args, 'employees', AccessType.CREATE)
+const readEmployees: Access<Record<string, unknown>> = async (args) =>
+  getGenericRoleBasedAccess(args, 'employees', AccessType.READ)
+const updateEmployees: Access<Record<string, unknown>> = async (args) =>
+  getGenericRoleBasedAccess(args, 'employees', AccessType.UPDATE)
+const deleteEmployees: Access<Record<string, unknown>> = async (args) =>
+  getGenericRoleBasedAccess(args, 'employees', AccessType.DELETE)
+
+const Employees: CollectionConfig = {
+  slug: 'employees',
+  labels: {
+    singular: 'Employee',
+    plural: 'Employees',
+  },
+  access: {
+    create: createEmployees,
+    read: readEmployees,
+    update: updateEmployees,
+    delete: deleteEmployees,
+  },
+  admin: {
+    useAsTitle: 'firstName',
+    defaultColumns: ['employeeCode', 'firstName', 'lastName', 'position', 'siteLocation', 'status'],
+  },
+  hooks: {
+    beforeChange: [
+      async ({ data, originalDoc, operation, req }) => {
+        if (operation === 'create') {
+          const existing = await req.payload.find({
+            collection: 'employees',
+            limit: 1000,
+            depth: 0,
+            overrideAccess: true,
+          })
+
+          const maxCode = (existing.docs as Array<{ employeeCode?: string | null }>).reduce(
+            (max, doc) => {
+              const parsed = Number.parseInt(String(doc.employeeCode || ''), 10)
+              return Number.isFinite(parsed) && parsed > max ? parsed : max
+            },
+            0,
+          )
+
+          data.employeeCode = String(maxCode + 1)
+        } else if (originalDoc?.employeeCode !== undefined) {
+          data.employeeCode = originalDoc.employeeCode
+        }
+
+        return data
+      },
+    ],
+  },
+  fields: [
+    {
+      name: 'employeeCode',
+      label: 'Employee Code',
+      type: 'text',
+      unique: true,
+      admin: {
+        readOnly: true,
+      },
+    },
+    {
+      type: 'row',
+      fields: [
+        {
+          name: 'firstName',
+          label: 'First Name',
+          type: 'text',
+          required: true,
+        },
+        {
+          name: 'middleName',
+          label: 'Middle Name',
+          type: 'text',
+        },
+        {
+          name: 'lastName',
+          label: 'Last Name',
+          type: 'text',
+          required: true,
+        },
+      ],
+    },
+    {
+      type: 'row',
+      fields: [
+        {
+          name: 'position',
+          label: 'Position',
+          type: 'relationship',
+          relationTo: 'positions',
+        },
+        {
+          name: 'siteLocation',
+          label: 'Site Location',
+          type: 'relationship',
+          relationTo: 'site-locations',
+        },
+      ],
+    },
+    {
+      name: 'status',
+      label: 'Status',
+      type: 'select',
+      required: true,
+      defaultValue: 'active',
+      options: [
+        { label: 'Active', value: 'active' },
+        { label: 'Inactive', value: 'inactive' },
+      ],
+      admin: {
+        position: 'sidebar',
+      },
+    },
+    {
+      name: 'user',
+      label: 'Linked User',
+      type: 'relationship',
+      relationTo: 'users',
+      admin: {
+        position: 'sidebar',
+      },
+    },
+  ],
+  timestamps: true,
+}
+
+export default Employees

@@ -74,6 +74,9 @@ export interface Config {
     projects: Project;
     attendance: Attendance;
     'attendance-proofs': AttendanceProof;
+    employees: Employee;
+    positions: Position;
+    'site-locations': SiteLocation;
     'user-preferences': UserPreference;
     vehicles: Vehicle;
     equipment: Equipment;
@@ -107,6 +110,9 @@ export interface Config {
     projects: ProjectsSelect<false> | ProjectsSelect<true>;
     attendance: AttendanceSelect<false> | AttendanceSelect<true>;
     'attendance-proofs': AttendanceProofsSelect<false> | AttendanceProofsSelect<true>;
+    employees: EmployeesSelect<false> | EmployeesSelect<true>;
+    positions: PositionsSelect<false> | PositionsSelect<true>;
+    'site-locations': SiteLocationsSelect<false> | SiteLocationsSelect<true>;
     'user-preferences': UserPreferencesSelect<false> | UserPreferencesSelect<true>;
     vehicles: VehiclesSelect<false> | VehiclesSelect<true>;
     equipment: EquipmentSelect<false> | EquipmentSelect<true>;
@@ -343,7 +349,7 @@ export interface Project {
 export interface Attendance {
   id: string;
   name: string;
-  employee: string | User;
+  employee: string | Employee;
   type: 'work' | 'lunch' | 'overtime';
   direction: 'in' | 'out';
   dateTime: string;
@@ -352,6 +358,45 @@ export interface Attendance {
     longitude: number;
   };
   photo: string | AttendanceProof;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "employees".
+ */
+export interface Employee {
+  id: string;
+  employeeCode?: string | null;
+  firstName: string;
+  middleName?: string | null;
+  lastName: string;
+  position?: (string | null) | Position;
+  siteLocation?: (string | null) | SiteLocation;
+  status: 'active' | 'inactive';
+  user?: (string | null) | User;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "positions".
+ */
+export interface Position {
+  id: string;
+  name: string;
+  description?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-locations".
+ */
+export interface SiteLocation {
+  id: string;
+  name: string;
+  address?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -873,6 +918,18 @@ export interface PayloadLockedDocument {
         value: string | AttendanceProof;
       } | null)
     | ({
+        relationTo: 'employees';
+        value: string | Employee;
+      } | null)
+    | ({
+        relationTo: 'positions';
+        value: string | Position;
+      } | null)
+    | ({
+        relationTo: 'site-locations';
+        value: string | SiteLocation;
+      } | null)
+    | ({
         relationTo: 'user-preferences';
         value: string | UserPreference;
       } | null)
@@ -1135,6 +1192,42 @@ export interface AttendanceProofsSelect<T extends boolean = true> {
   height?: T;
   focalX?: T;
   focalY?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "employees_select".
+ */
+export interface EmployeesSelect<T extends boolean = true> {
+  employeeCode?: T;
+  firstName?: T;
+  middleName?: T;
+  lastName?: T;
+  position?: T;
+  siteLocation?: T;
+  status?: T;
+  user?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "positions_select".
+ */
+export interface PositionsSelect<T extends boolean = true> {
+  name?: T;
+  description?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-locations_select".
+ */
+export interface SiteLocationsSelect<T extends boolean = true> {
+  name?: T;
+  address?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

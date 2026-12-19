@@ -307,13 +307,13 @@ export default function TimeClockPage() {
                 <Title order={3}>Entry details</Title>
                 <Stack gap="md">
                   <Select
-                    label="Name"
-                    placeholder={isLoadingUsers ? 'Loading users…' : 'Select a user'}
+                    label="Employee"
+                    placeholder={isLoadingUsers ? 'Loading employees…' : 'Select an employee'}
                     data={users}
                     value={selectedUserId}
                     onChange={setSelectedUserId}
                     searchable
-                    nothingFoundMessage="No users found"
+                    nothingFoundMessage="No employees found"
                     disabled={isLoadingUsers}
                     required
                   />

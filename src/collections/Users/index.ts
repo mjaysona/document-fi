@@ -8,6 +8,7 @@ import { externalUsersUpdateAccount } from './endpoints/externalUsersUpdateAccou
 import { externalUsersForgotPassword } from './endpoints/externalUsersForgotPassword'
 import { externalUsersAuthProvider } from './endpoints/externalUsersAuthProvider'
 import { externalUsersMe } from '@/collections/Users/endpoints/externalUsersMe'
+import { syncBetterAuthCredentialPassword } from '@/app/(app)/lib/auth'
 
 const Users: CollectionConfig = {
   slug: 'users',
@@ -32,7 +33,11 @@ const Users: CollectionConfig = {
   ],
   hooks: {
     beforeChange: [
-      ({ data, originalDoc }) => {
+      ({ data, originalDoc, req }) => {
+        if (typeof data.password === 'string' && data.password.length > 0) {
+          req.context.pendingBetterAuthPassword = data.password
+        }
+
         const nameParts = ['firstName', 'middleName', 'lastName']
           .map((field) => {
             const value = data[field] ?? originalDoc?.[field]
@@ -42,6 +47,16 @@ const Users: CollectionConfig = {
 
         if (nameParts.length > 0) data.name = nameParts.join(' ')
         return data
+      },
+    ],
+    afterChange: [
+      async ({ doc, req }) => {
+        const pendingPassword = req.context?.pendingBetterAuthPassword
+        if (typeof pendingPassword === 'string' && pendingPassword.length > 0 && doc?.id) {
+          delete req.context.pendingBetterAuthPassword
+          await syncBetterAuthCredentialPassword(String(doc.id), pendingPassword)
+        }
+        return doc
       },
     ],
   },

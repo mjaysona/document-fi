@@ -37,11 +37,10 @@ const Attendance: CollectionConfig = {
     },
     {
       name: 'employee',
-      label: 'User',
+      label: 'Employee',
       type: 'relationship',
-      relationTo: 'users',
+      relationTo: 'employees',
       required: true,
-      defaultValue: ({ req }) => req.user?.id,
       admin: { position: 'sidebar', readOnly: true },
     },
     {

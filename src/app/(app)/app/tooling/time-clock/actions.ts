@@ -38,39 +38,46 @@ async function getAttendanceContext() {
 }
 
 function getUserDisplayName(user: Record<string, unknown> | null | undefined): string {
-  if (!user) return 'Unknown user'
+  if (!user) return 'Unknown employee'
 
-  const nameParts = ['firstName', 'middleName', 'lastName']
-    .map((field) => (typeof user[field] === 'string' ? user[field].trim() : ''))
-    .filter(Boolean)
-  if (nameParts.length > 0) return nameParts.join(' ')
+  const firstName = typeof user.firstName === 'string' ? user.firstName.trim() : ''
+  const lastName = typeof user.lastName === 'string' ? user.lastName.trim() : ''
+
+  if (lastName && firstName) return `${lastName}, ${firstName}`
+  if (lastName) return lastName
+  if (firstName) return firstName
 
   for (const field of ['name', 'email', 'id']) {
     if (typeof user[field] === 'string' && user[field]) return user[field]
   }
-  return 'Unknown user'
+  return 'Unknown employee'
 }
 
 export async function getAttendanceUsers(): Promise<ActionResult<AttendanceUserOption[]>> {
   try {
     const { payload } = await getAttendanceContext()
-    const users: AttendanceUserOption[] = []
+    const employees: AttendanceUserOption[] = []
     let page = 1
 
     while (true) {
       const result = await payload.find({
-        collection: 'users',
-        sort: 'name',
+        collection: 'employees',
+        where: {
+          status: {
+            equals: 'active',
+          },
+        },
+        sort: 'lastName',
         page,
         limit: 200,
         depth: 0,
         overrideAccess: true,
       })
 
-      users.push(
-        ...result.docs.map((user) => ({
-          value: String(user.id),
-          label: getUserDisplayName(user as unknown as Record<string, unknown>),
+      employees.push(
+        ...result.docs.map((employee) => ({
+          value: String(employee.id),
+          label: getUserDisplayName(employee as unknown as Record<string, unknown>),
         })),
       )
 
@@ -78,11 +85,11 @@ export async function getAttendanceUsers(): Promise<ActionResult<AttendanceUserO
       page += 1
     }
 
-    return { success: true, data: users }
+    return { success: true, data: employees }
   } catch (error) {
     return {
       success: false,
-      error: error instanceof Error ? error.message : 'Unable to load users.',
+      error: error instanceof Error ? error.message : 'Unable to load employees.',
     }
   }
 }
@@ -213,7 +220,7 @@ export async function submitAttendance(formData: FormData): Promise<ActionResult
 
     if (!validTypes.includes(type)) throw new Error('Choose a valid attendance type.')
     if (!validDirections.includes(direction)) throw new Error('Choose In or Out.')
-    if (!employeeId) throw new Error('Choose a user for this attendance entry.')
+    if (!employeeId) throw new Error('Choose an employee for this attendance entry.')
     if (Number.isNaN(parsedDateTime.getTime())) {
       throw new Error('The photo does not contain a valid capture date and time.')
     }
@@ -231,8 +238,8 @@ export async function submitAttendance(formData: FormData): Promise<ActionResult
     if (photo.size > 10 * 1024 * 1024) throw new Error('Photos must be 10 MB or smaller.')
     if (!photo.type.startsWith('image/')) throw new Error('Choose a valid image file.')
 
-    const user = await payload.findByID({
-      collection: 'users',
+    const employee = await payload.findByID({
+      collection: 'employees',
       id: employeeId,
       depth: 0,
       overrideAccess: true,
@@ -256,7 +263,7 @@ export async function submitAttendance(formData: FormData): Promise<ActionResult
       collection: 'attendance',
       data: {
         employee: employeeId,
-        name: getUserDisplayName(user as unknown as Record<string, unknown>),
+        name: getUserDisplayName(employee as unknown as Record<string, unknown>),
         type,
         direction,
         dateTime: parsedDateTime.toISOString(),
