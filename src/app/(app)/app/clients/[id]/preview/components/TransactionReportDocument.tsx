@@ -194,12 +194,10 @@ export function TransactionReportDocument({
         nextPageBaseRef.current?.getBoundingClientRect().height,
         FALLBACK_NEXT_PAGE_BASE_HEIGHT,
       )
-      const breakdownHeight = showBreakdownSection
-        ? getValidMeasuredHeight(
-            breakdownMeasureRef.current?.getBoundingClientRect().height,
-            FALLBACK_BREAKDOWN_HEIGHT,
-          )
-        : 0
+      const breakdownHeight = getValidMeasuredHeight(
+        breakdownMeasureRef.current?.getBoundingClientRect().height,
+        showBreakdownSection ? FALLBACK_BREAKDOWN_HEIGHT : 48,
+      )
 
       const measuredDocumentHeight = getValidMeasuredHeight(
         measureDocumentRef.current?.getBoundingClientRect().height,
@@ -380,6 +378,37 @@ export function TransactionReportDocument({
         ? 'Credits'
         : 'Credits - Debits'
 
+  const renderTotalsSummary = () => (
+    <div className={styles['totals-summary']}>
+      <div className={styles['totals-summary__card']}>
+        <div className={styles['totals-summary__row']}>
+          <span className={styles['totals-summary__label']}>Credit</span>
+          <span className={styles['totals-summary__value--credit']}>
+            {formatMoney(totalCredits)}
+          </span>
+        </div>
+        <div className={styles['totals-summary__row']}>
+          <span className={styles['totals-summary__label']}>Debit</span>
+          <span className={styles['totals-summary__value--debit']}>
+            - {formatMoney(totalDebits)}
+          </span>
+        </div>
+        <div className={`${styles['totals-summary__row']} ${styles['totals-summary__row--net']}`}>
+          <span className={styles['totals-summary__label--net']}>Net Difference</span>
+          <span
+            className={`${styles['totals-summary__value--net']} ${
+              netChange < 0
+                ? styles['totals-summary__value--debit']
+                : styles['totals-summary__value--credit']
+            }`}
+          >
+            {formatMoney(netChange)}
+          </span>
+        </div>
+      </div>
+    </div>
+  )
+
   const renderTable = (
     pageRows: DisplayRow[],
     isContinued: boolean,
@@ -402,7 +431,9 @@ export function TransactionReportDocument({
           <p className={styles.placeholder__text}>No transactions available for this report.</p>
         ) : (
           <>
-            <table className={styles.table}>
+            <table
+              className={`${styles.table} ${showBreakdownOnPage ? styles['table--last-page'] : ''}`.trim()}
+            >
               <thead>
                 <tr>
                   {columnHeaders.map((column, index) => {
@@ -429,6 +460,13 @@ export function TransactionReportDocument({
               </thead>
               <tbody>{pageRows.map((displayRow) => renderTableRow(displayRow))}</tbody>
             </table>
+
+            {showBreakdownOnPage ? (
+              <>
+                <div className={styles['totals-summary__end']}>END</div>
+                {renderTotalsSummary()}
+              </>
+            ) : null}
 
             {showBreakdownOnPage && showBreakdownSection ? (
               <div style={{ marginTop: 24 }}>
@@ -661,8 +699,11 @@ export function TransactionReportDocument({
 
         <article className={styles.document}>
           <section className={styles.table__section}>
-            {showBreakdownSection ? (
-              <div ref={breakdownMeasureRef} style={{ marginTop: 24 }}>
+            <div ref={breakdownMeasureRef}>
+              <div className={styles['totals-summary__end']}>END</div>
+              {renderTotalsSummary()}
+              {showBreakdownSection ? (
+                <div style={{ marginTop: 24 }}>
                 <h2 className={styles.section__title}>
                   {showDateSection
                     ? `Breakdown (${formatDate(header.fromDate)} - ${formatDate(header.toDate)})`
@@ -733,6 +774,7 @@ export function TransactionReportDocument({
                 </div>
               </div>
             ) : null}
+            </div>
           </section>
         </article>
 

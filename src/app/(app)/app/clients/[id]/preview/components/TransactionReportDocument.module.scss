@@ -383,3 +383,67 @@
   line-height: 1.2;
 }
 
+.table--last-page tbody tr:last-child td {
+  border-bottom: 2px solid var(--mantine-color-gray-4);
+}
+
+.totals-summary {
+  margin-top: 12px;
+  width: 100%;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.totals-summary__end {
+  margin-top: 4px;
+  text-align: center;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: var(--mantine-color-gray-5);
+}
+
+.totals-summary__card {
+  min-width: 240px;
+  padding: 4px 0;
+  font-size: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.totals-summary__row {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.totals-summary__row--net {
+  border-top: 1px solid var(--mantine-color-gray-4);
+  margin-top: 2px;
+  padding-top: 4px;
+  font-weight: 700;
+}
+
+.totals-summary__label {
+  color: var(--mantine-color-gray-6);
+}
+
+.totals-summary__label--net {
+  color: var(--mantine-color-gray-8);
+}
+
+.totals-summary__value--credit {
+  color: var(--mantine-color-green-7);
+  font-weight: 600;
+}
+
+.totals-summary__value--debit {
+  color: var(--mantine-color-red-7);
+  font-weight: 600;
+}
+
+.totals-summary__value--net {
+  font-weight: 700;
+}
+
