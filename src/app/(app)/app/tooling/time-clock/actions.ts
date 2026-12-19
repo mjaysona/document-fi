@@ -143,6 +143,54 @@ export async function getAttendanceData(
   }
 }
 
+export async function getAttendanceEntryById(
+  id: string,
+): Promise<ActionResult<{ entry: AttendanceEntry; history: AttendanceEntry[] }>> {
+  try {
+    const { payload } = await getAttendanceContext()
+    const record = await payload.findByID({
+      collection: 'attendance',
+      id,
+      depth: 1,
+      overrideAccess: true,
+    })
+
+    const rawRecord = record as unknown as Record<string, unknown>
+    const entry = toEntry(rawRecord)
+
+    const employeeId =
+      rawRecord.employee && typeof rawRecord.employee === 'object'
+        ? String((rawRecord.employee as Record<string, unknown>).id)
+        : typeof rawRecord.employee === 'string'
+          ? rawRecord.employee
+          : null
+
+    const historyResult = await payload.find({
+      collection: 'attendance',
+      where: employeeId
+        ? { employee: { equals: employeeId } }
+        : { name: { equals: entry.name } },
+      sort: '-dateTime',
+      limit: 200,
+      depth: 1,
+      overrideAccess: true,
+    })
+
+    return {
+      success: true,
+      data: {
+        entry,
+        history: historyResult.docs.map((item) => toEntry(item as unknown as Record<string, unknown>)),
+      },
+    }
+  } catch (error) {
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Unable to load attendance record.',
+    }
+  }
+}
+
 export async function submitAttendance(formData: FormData): Promise<ActionResult<null>> {
   let uploadedPhotoId: string | undefined
   let payloadClient: Awaited<ReturnType<typeof getPayload>> | undefined

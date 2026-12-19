@@ -7,6 +7,7 @@ import {
   Box,
   Button,
   Collapse,
+  Flex,
   Grid,
   GridCol,
   Group,
@@ -58,6 +59,7 @@ type PreviewControlPanelsProps = {
   transactionPurposeOptions: Option[]
   bankOptions: Option[]
   toolbarLeft?: ReactNode
+  defaultFilterOpen?: boolean
 }
 
 const hasProjectFilter = (value?: string): boolean => {
@@ -92,13 +94,14 @@ export function PreviewControlPanels({
   transactionPurposeOptions,
   bankOptions,
   toolbarLeft,
+  defaultFilterOpen = false,
 }: PreviewControlPanelsProps) {
   const router = useRouter()
   const pathname = usePathname()
   const searchParams = useSearchParams()
   const isDesktop = useMediaQuery('(min-width: 48em)')
 
-  const [filterOpen, setFilterOpen] = useState(false)
+  const [filterOpen, setFilterOpen] = useState(defaultFilterOpen)
   const [tableConfigOpen, setTableConfigOpen] = useState(false)
   const [statuses, setStatuses] = useState<string[]>(initialStatuses)
   const [transactionPurposes, setTransactionPurposes] = useState<string[]>(
@@ -154,30 +157,6 @@ export function PreviewControlPanels({
     initialDestinationAccounts.length +
     initialClients.length +
     initialProjects.length
-
-  const controlBarStyle = useMemo(
-    () => ({
-      flexDirection: isDesktop ? ('row' as const) : ('column' as const),
-    }),
-    [isDesktop],
-  )
-
-  const leftColumnStyle = useMemo(
-    () => ({
-      flex: isDesktop ? ('1 1 0%' as const) : ('1 1 auto' as const),
-      minWidth: 0,
-      width: '100%',
-    }),
-    [isDesktop],
-  )
-
-  const actionsRowStyle = useMemo(
-    () => ({
-      flexShrink: 0,
-      width: isDesktop ? 'auto' : '100%',
-    }),
-    [isDesktop],
-  )
 
   useEffect(() => {
     setStatuses(initialStatuses)
@@ -291,54 +270,52 @@ export function PreviewControlPanels({
 
   return (
     <Stack gap="xs">
-      <Group
-        justify="space-between"
+      {toolbarLeft ? <Box>{toolbarLeft}</Box> : null}
+      <Flex
+        direction={{ base: 'column', sm: 'row' }}
         gap="xs"
-        align={isDesktop ? 'flex-end' : 'stretch'}
-        wrap="nowrap"
-        style={controlBarStyle}
+        align={{ base: 'stretch', sm: 'center' }}
       >
-        <Stack gap="xs" style={leftColumnStyle}>
-          {toolbarLeft ? <Box>{toolbarLeft}</Box> : null}
+        <Box w={{ base: '100%', sm: 240 }} style={{ flexShrink: 0 }}>
+          <DateRangeFilter
+            logoUrl={logoUrl}
+            initialFrom={initialFrom}
+            initialTo={initialTo}
+          />
+        </Box>
+        <Group gap="xs" align="center" wrap="nowrap" style={{ flex: 1, minWidth: 0 }}>
           {searchInput ? (
-            <Box style={{ display: 'flex', flex: 1, minWidth: 0, width: '100%' }}>
-              {searchInput}
-            </Box>
+            <Box style={{ display: 'flex', flex: 1, minWidth: 0 }}>{searchInput}</Box>
           ) : null}
-        </Stack>
-        <Group
-          gap="xs"
-          align="center"
-          justify={isDesktop ? 'flex-end' : 'flex-start'}
-          style={actionsRowStyle}
-        >
-          <ActionIcon
-            variant={filterOpen || activeFilterCount > 0 ? 'filled' : 'default'}
-            size={36}
-            aria-label="Toggle filters"
-            onClick={toggleFilterCollapse}
-          >
-            <Filter size={16} />
-          </ActionIcon>
-          <ActionIcon
-            variant={tableConfigOpen ? 'filled' : 'default'}
-            size={36}
-            aria-label="Table configuration"
-            onClick={toggleTableConfigCollapse}
-          >
-            <Settings size={16} />
-          </ActionIcon>
-          <PrintButton />
-          {clientId ? (
-            <ShareButton
-              clientId={clientId}
-              initialShareToken={initialShareToken}
-              initialShareExpiresAt={initialShareExpiresAt}
-              initialIsRevoked={initialShareIsRevoked}
-            />
-          ) : null}
+          <Group gap="xs" align="center" wrap="nowrap" style={{ flexShrink: 0 }}>
+            <ActionIcon
+              variant={filterOpen || activeFilterCount > 0 ? 'filled' : 'default'}
+              size={36}
+              aria-label="Toggle filters"
+              onClick={toggleFilterCollapse}
+            >
+              <Filter size={16} />
+            </ActionIcon>
+            <ActionIcon
+              variant={tableConfigOpen ? 'filled' : 'default'}
+              size={36}
+              aria-label="Table configuration"
+              onClick={toggleTableConfigCollapse}
+            >
+              <Settings size={16} />
+            </ActionIcon>
+            <PrintButton />
+            {clientId ? (
+              <ShareButton
+                clientId={clientId}
+                initialShareToken={initialShareToken}
+                initialShareExpiresAt={initialShareExpiresAt}
+                initialIsRevoked={initialShareIsRevoked}
+              />
+            ) : null}
+          </Group>
         </Group>
-      </Group>
+      </Flex>
 
       <Box>
         <Collapse expanded={filterOpen} transitionDuration={0}>
@@ -398,14 +375,6 @@ export function PreviewControlPanels({
                   onDropdownClose={() => setOpenMultiSelect(null)}
                   clearable
                   searchable
-                />
-              </GridCol>
-
-              <GridCol span={{ base: 12, sm: 6, lg: 3 }}>
-                <DateRangeFilter
-                  logoUrl={logoUrl}
-                  initialFrom={initialFrom}
-                  initialTo={initialTo}
                 />
               </GridCol>
 

@@ -52,18 +52,21 @@ function getBrowserLocation(): Promise<{ latitude: number; longitude: number } |
     return Promise.resolve(null)
   }
 
-  return new Promise((resolve) => {
-    navigator.geolocation.getCurrentPosition(
-      (position) => {
-        resolve({
-          latitude: position.coords.latitude,
-          longitude: position.coords.longitude,
-        })
-      },
-      () => resolve(null),
-      { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 },
-    )
-  })
+  const requestPosition = (enableHighAccuracy: boolean) =>
+    new Promise<{ latitude: number; longitude: number } | null>((resolve) => {
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          resolve({
+            latitude: position.coords.latitude,
+            longitude: position.coords.longitude,
+          })
+        },
+        () => resolve(null),
+        { enableHighAccuracy, timeout: 10000, maximumAge: 60000 },
+      )
+    })
+
+  return requestPosition(true).then((pos) => pos ?? requestPosition(false))
 }
 
 function formatDateTime(value: string): string {
@@ -129,10 +132,10 @@ export default function TimeClockPage() {
     setIsReadingPhoto(true)
     try {
       const [exif, gps] = await Promise.all([
-        exifr.parse(file, { exif: true, gps: true }),
-        exifr.gps(file),
+        exifr.parse(file, { exif: true, gps: true, tiff: true, xmp: true }).catch(() => null),
+        exifr.gps(file).catch(() => null),
       ])
-      const rawDate = exif?.DateTimeOriginal ?? exif?.CreateDate
+      const rawDate = exif?.DateTimeOriginal ?? exif?.CreateDate ?? exif?.ModifyDate
       let captureDate =
         rawDate instanceof Date ? rawDate : rawDate ? new Date(String(rawDate)) : null
       let usedFileDate = false
@@ -143,8 +146,18 @@ export default function TimeClockPage() {
       if (Number.isNaN(captureDate.getTime()))
         throw new Error('Photo date metadata is unavailable.')
 
-      let latitude = typeof gps?.latitude === 'number' ? gps.latitude : null
-      let longitude = typeof gps?.longitude === 'number' ? gps.longitude : null
+      let latitude =
+        typeof gps?.latitude === 'number'
+          ? gps.latitude
+          : typeof exif?.latitude === 'number'
+            ? exif.latitude
+            : null
+      let longitude =
+        typeof gps?.longitude === 'number'
+          ? gps.longitude
+          : typeof exif?.longitude === 'number'
+            ? exif.longitude
+            : null
       let usedBrowserLocation = false
 
       if (latitude === null || longitude === null) {

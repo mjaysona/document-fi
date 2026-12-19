@@ -1,21 +1,12 @@
 'use client'
 
 import Link from 'next/link'
-import { useEffect, useState } from 'react'
-import {
-  Alert,
-  Anchor,
-  Badge,
-  Box,
-  Button,
-  Group,
-  ScrollArea,
-  Stack,
-  Table,
-  Text,
-  Title,
-} from '@mantine/core'
-import { Clock3, RefreshCw } from 'lucide-react'
+import { useEffect, useMemo, useState } from 'react'
+import { ActionIcon, Alert, Anchor, Badge, Button, Flex, Group, TextInput } from '@mantine/core'
+import { Clock3, RefreshCw, Search } from 'lucide-react'
+import { DataTable, type DataTableColumn } from '@/app/(app)/components/ui/DataTable'
+import classes from '../page.module.scss'
+import { CollapsibleImage } from '../transactions/CollapsibleImage'
 import {
   getAttendanceData,
   type AttendanceEntry,
@@ -43,62 +34,109 @@ export default function AttendancePage() {
   const [entries, setEntries] = useState<AttendanceEntry[]>([])
   const [error, setError] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(true)
+  const [clientPage, setClientPage] = useState(1)
+  const [search, setSearch] = useState('')
 
   const refresh = async () => {
-    const result = await getAttendanceData(true)
-    if (!result.success) {
-      setError(result.error)
-      return
+    setIsLoading(true)
+    try {
+      const result = await getAttendanceData(true)
+      if (!result.success) {
+        setError(result.error)
+        return
+      }
+      setError(null)
+      setEntries(result.data)
+    } finally {
+      setIsLoading(false)
     }
-    setError(null)
-    setEntries(result.data)
   }
 
   useEffect(() => {
-    void refresh().finally(() => setIsLoading(false))
+    void refresh()
   }, [])
 
-  const rows = entries.map((entry) => (
-    <Table.Tr key={entry.id}>
-      <Table.Td>{entry.name}</Table.Td>
-      <Table.Td>
-        <Badge color={entry.direction === 'in' ? 'green' : 'orange'} variant="light">
-          {typeLabels[entry.type]}
-        </Badge>
-      </Table.Td>
-      <Table.Td>{entry.direction === 'in' ? 'In' : 'Out'}</Table.Td>
-      <Table.Td>{formatDateTime(entry.dateTime)}</Table.Td>
-      <Table.Td>
-        {entry.latitude !== null && entry.longitude !== null ? (
-          <Anchor
-            href={getMapUrl(entry.latitude, entry.longitude)}
-            target="_blank"
-            rel="noreferrer"
-          >
-            {entry.latitude.toFixed(5)}, {entry.longitude.toFixed(5)}
+  const columns = useMemo<DataTableColumn<AttendanceEntry>[]>(
+    () => [
+      {
+        key: 'name',
+        label: 'Name',
+        render: (entry) => (
+          <Anchor component={Link} href={`/app/records/attendance/${entry.id}`}>
+            {entry.name}
           </Anchor>
-        ) : (
-          '-'
-        )}
-      </Table.Td>
-      <Table.Td>
-        {entry.photoUrl ? (
-          <Anchor href={entry.photoUrl} target="_blank" rel="noreferrer">
-            View photo
-          </Anchor>
-        ) : (
-          '-'
-        )}
-      </Table.Td>
-    </Table.Tr>
-  ))
+        ),
+      },
+      {
+        key: 'type',
+        label: 'Type',
+        render: (entry) => (
+          <Badge color={entry.direction === 'in' ? 'green' : 'orange'} variant="light">
+            {typeLabels[entry.type]}
+          </Badge>
+        ),
+      },
+      {
+        key: 'direction',
+        label: 'In/Out',
+        render: (entry) => (entry.direction === 'in' ? 'In' : 'Out'),
+      },
+      {
+        key: 'dateTime',
+        label: 'Date/Time',
+        render: (entry) => formatDateTime(entry.dateTime),
+      },
+      {
+        key: 'location',
+        label: 'Location',
+        render: (entry) =>
+          entry.latitude !== null && entry.longitude !== null ? (
+            <Anchor
+              href={getMapUrl(entry.latitude, entry.longitude)}
+              target="_blank"
+              rel="noreferrer"
+            >
+              {entry.latitude.toFixed(5)}, {entry.longitude.toFixed(5)}
+            </Anchor>
+          ) : (
+            '-'
+          ),
+      },
+      {
+        key: 'photo',
+        label: 'Photo',
+        render: (entry) =>
+          entry.photoUrl ? (
+            <CollapsibleImage src={entry.photoUrl} alt={`${entry.name} attendance photo`} />
+          ) : (
+            '-'
+          ),
+      },
+    ],
+    [],
+  )
+
+  const filteredEntries = useMemo(() => {
+    const query = search.trim().toLowerCase()
+    if (!query) return entries
+    return entries.filter((entry) => entry.name.toLowerCase().includes(query))
+  }, [entries, search])
 
   return (
-    <Box w="100%" miw={0} py="md">
-      <Stack gap="lg">
+    <div className={classes.wrapper}>
+      <Flex gap={{ base: 'xs', xs: 'xs', md: 'md' }} direction="column">
         <Group justify="space-between" align="center" wrap="wrap">
-          <Title order={2}>Attendance</Title>
-          <Group gap="xs" wrap="wrap">
+          <TextInput
+            placeholder="Search by name..."
+            leftSection={<Search size={16} />}
+            value={search}
+            onChange={(event) => {
+              setSearch(event.currentTarget.value)
+              setClientPage(1)
+            }}
+            style={{ flex: 1, minWidth: 200 }}
+          />
+          <Group gap="xs" wrap="nowrap">
             <Button
               component={Link}
               href="/app/tooling/time-clock"
@@ -106,47 +144,33 @@ export default function AttendancePage() {
             >
               Open Time Clock
             </Button>
-            <Button
+            <ActionIcon
               variant="default"
-              leftSection={<RefreshCw size={16} />}
+              size={36}
+              aria-label="Refresh data"
               onClick={() => void refresh()}
-              loading={isLoading}
+              disabled={isLoading}
             >
-              Refresh
-            </Button>
+              <RefreshCw size={16} />
+            </ActionIcon>
           </Group>
         </Group>
 
         {error && <Alert color="red">{error}</Alert>}
 
-        <ScrollArea w="100%" type="auto">
-          <Table striped highlightOnHover withTableBorder miw={760}>
-            <Table.Thead>
-              <Table.Tr>
-                <Table.Th>Name</Table.Th>
-                <Table.Th>Type</Table.Th>
-                <Table.Th>In/Out</Table.Th>
-                <Table.Th>Date/Time</Table.Th>
-                <Table.Th>Location</Table.Th>
-                <Table.Th>Photo</Table.Th>
-              </Table.Tr>
-            </Table.Thead>
-            <Table.Tbody>
-              {rows.length ? (
-                rows
-              ) : (
-                <Table.Tr>
-                  <Table.Td colSpan={6}>
-                    <Text c="dimmed" ta="center" py="lg">
-                      {isLoading ? 'Loading attendance…' : 'No attendance records yet.'}
-                    </Text>
-                  </Table.Td>
-                </Table.Tr>
-              )}
-            </Table.Tbody>
-          </Table>
-        </ScrollArea>
-      </Stack>
-    </Box>
+        <DataTable
+          columns={columns}
+          data={filteredEntries}
+          isLoading={isLoading}
+          loadingText="Loading attendance..."
+          emptyText="No attendance records yet."
+          enableClientPagination
+          clientPageSize={10}
+          clientPage={clientPage}
+          onClientPageChange={setClientPage}
+          getRowKey={(entry) => entry.id}
+        />
+      </Flex>
+    </div>
   )
 }

@@ -4,8 +4,6 @@ import getGenericRoleBasedAccess from '@/collections/utilities/access/getGeneric
 
 const createAttendanceProofs: Access<Record<string, unknown>> = async (args) =>
   getGenericRoleBasedAccess(args, 'attendance', AccessType.CREATE)
-const readAttendanceProofs: Access<Record<string, unknown>> = async (args) =>
-  getGenericRoleBasedAccess(args, 'attendance', AccessType.READ)
 
 const AttendanceProofs: CollectionConfig = {
   slug: 'attendance-proofs',
@@ -15,7 +13,7 @@ const AttendanceProofs: CollectionConfig = {
   },
   access: {
     create: createAttendanceProofs,
-    read: readAttendanceProofs,
+    read: () => true,
     update: () => false,
     delete: () => false,
   },

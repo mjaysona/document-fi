@@ -1,6 +1,6 @@
 import Link from 'next/link'
-import { ActionIcon, Flex, Stack, Title } from '@mantine/core'
-import { ArrowLeft } from 'lucide-react'
+import { ActionIcon, Alert, Flex, Stack, Title } from '@mantine/core'
+import { AlertTriangle, ArrowLeft } from 'lucide-react'
 import {
   getAllTransactions,
   getBanks,
@@ -150,6 +150,13 @@ export default async function TransactionsReportPage({ searchParams }: Props) {
     projects,
   } = await searchParams
 
+  let fromDate = parseDateInput(from, 'start')
+  let toDate = parseDateInput(to, 'end')
+  if (fromDate && toDate && fromDate.getTime() > toDate.getTime()) {
+    ;[fromDate, toDate] = [toDate, fromDate]
+  }
+  const hasDateRange = Boolean(fromDate || toDate)
+
   const [
     transactionsResult,
     previewColumnsResult,
@@ -158,7 +165,9 @@ export default async function TransactionsReportPage({ searchParams }: Props) {
     clientsResult,
     projectsResult,
   ] = await Promise.all([
-    getAllTransactions(),
+    hasDateRange
+      ? getAllTransactions({ fromDate, toDate })
+      : Promise.resolve({ success: true as const, data: [] }),
     getUserTransactionPreviewTableColumnsConfig(),
     getBanks(),
     getTransactionPurposes(),
@@ -173,8 +182,6 @@ export default async function TransactionsReportPage({ searchParams }: Props) {
 
   const allTransactions = transactionsResult.success ? transactionsResult.data : []
 
-  let fromDate = parseDateInput(from, 'start')
-  let toDate = parseDateInput(to, 'end')
   const transactionTypeFilter = parseTransactionTypeFilter(tt)
   const searchQuery = String(search || '').trim()
   const visibleReportSections = parseReportSections(sections)
@@ -217,15 +224,10 @@ export default async function TransactionsReportPage({ searchParams }: Props) {
         .sort((a, b) => a.label.localeCompare(b.label))
     : []
 
-  if (fromDate && toDate && fromDate.getTime() > toDate.getTime()) {
-    ;[fromDate, toDate] = [toDate, fromDate]
-  }
-
   const searchedTransactions = searchQuery
     ? allTransactions.filter((item) => matchesSearchQuery(item, searchQuery))
     : allTransactions
 
-  const hasDateRange = fromDate || toDate
   const dateFilteredTransactions = hasDateRange
     ? searchedTransactions.filter((item) => {
         const transactionDate = parseTransactionDate(item.transactionDate)
@@ -332,16 +334,27 @@ export default async function TransactionsReportPage({ searchParams }: Props) {
         transactionPurposeOptions={transactionPurposeOptions}
         bankOptions={bankOptions}
       />
-      <div className={styles['print-area__wrapper']}>
-        <div className={styles['print-area']}>
-          <StaticTransactionReportDocument
-            report={report}
-            visibleColumns={visibleColumns}
-            transactionTypeFilter={transactionTypeFilter}
-            visibleReportSections={visibleReportSections}
-          />
+      {hasDateRange ? (
+        <div className={styles['print-area__wrapper']}>
+          <div className={styles['print-area']}>
+            <StaticTransactionReportDocument
+              report={report}
+              visibleColumns={visibleColumns}
+              transactionTypeFilter={transactionTypeFilter}
+              visibleReportSections={visibleReportSections}
+            />
+          </div>
         </div>
-      </div>
+      ) : (
+        <Alert
+          color="orange"
+          variant="outline"
+          icon={<AlertTriangle size={16} />}
+          title="Date range required"
+        >
+          A date range must be selected first to load the transactions report.
+        </Alert>
+      )}
     </Stack>
   )
 }

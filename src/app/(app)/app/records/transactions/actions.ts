@@ -786,7 +786,10 @@ export async function getTransactions(where?: Record<string, unknown>): Promise<
   }
 }
 
-export async function getAllTransactions(): Promise<{
+export async function getAllTransactions(options?: {
+  fromDate?: Date | null
+  toDate?: Date | null
+}): Promise<{
   success: boolean
   data: TransactionListItem[]
   error?: string
@@ -795,10 +798,18 @@ export async function getAllTransactions(): Promise<{
     const payload = await getPayload({ config })
     const docs: any[] = []
     let page = 1
+    const dateWhere: Record<string, string> = {}
+    if (options?.fromDate) {
+      dateWhere.greater_than_equal = options.fromDate.toISOString()
+    }
+    if (options?.toDate) {
+      dateWhere.less_than_equal = options.toDate.toISOString()
+    }
 
     while (true) {
       const result = await payload.find({
         collection: 'transactions',
+        ...(Object.keys(dateWhere).length > 0 ? { where: { transactionDate: dateWhere } } : {}),
         limit: 200,
         page,
         sort: 'transactionDate',

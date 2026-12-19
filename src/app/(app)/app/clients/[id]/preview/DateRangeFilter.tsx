@@ -131,8 +131,8 @@ export function DateRangeFilter({ logoUrl, initialFrom, initialTo }: DateRangeFi
     <DatePickerInput
       leftSection={<CalendarSearch size={16} />}
       allowSingleDateInRange
-      label="Date Range"
       type="range"
+      valueFormat="MM/DD/YY"
       placeholder="Pick date range"
       value={range}
       onChange={handleRangeChange}
