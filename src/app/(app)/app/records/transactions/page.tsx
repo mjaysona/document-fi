@@ -1131,6 +1131,7 @@ export default function TransactionsPage() {
                     <DatePickerInput
                       type="range"
                       label="Date Range"
+                      valueFormat="MM/DD/YY"
                       placeholder="Pick date range"
                       value={datePickerRange}
                       onChange={handleDateRangeChange}
