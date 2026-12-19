@@ -70,12 +70,9 @@ import { hasAppRoleReadAccess } from '@/app/(app)/utils/roleAccess'
 import { DatePickerInput } from '@mantine/dates'
 import { useMediaQuery } from '@mantine/hooks'
 
-type TransactionTableColumnKey = TransactionReportColumnKey | 'allocatedFunds'
+type TransactionTableColumnKey = TransactionReportColumnKey
 
-const TRANSACTION_TABLE_COLUMN_OPTIONS = [
-  ...TRANSACTION_REPORT_COLUMN_OPTIONS,
-  { value: 'allocatedFunds', label: 'Allocated Funds' },
-] as const
+const TRANSACTION_TABLE_COLUMN_OPTIONS = [...TRANSACTION_REPORT_COLUMN_OPTIONS] as const
 const TABLE_COLUMN_KEY_SET = new Set<TransactionTableColumnKey>(
   TRANSACTION_TABLE_COLUMN_OPTIONS.map((option) => option.value as TransactionTableColumnKey),
 )
@@ -832,11 +829,6 @@ export default function TransactionsPage() {
             row.parent.projectCurrency,
           ),
       },
-      allocatedFunds: {
-        key: 'allocatedFunds',
-        label: 'Allocated funds',
-        render: (row) => formatCurrency(row.parent.allocatedFunds),
-      },
       description: {
         key: 'description',
         label: 'Description',
@@ -1374,12 +1366,6 @@ export default function TransactionsPage() {
                     </Text>
                   </Flex>
 
-                  <Flex direction="column" className={classes.detailItem}>
-                    <Text size="xs" c="dimmed">
-                      Allocated funds
-                    </Text>
-                    <Text size="sm">{formatCurrency(row.parent.allocatedFunds)}</Text>
-                  </Flex>
                   <Flex
                     direction="column"
                     className={`${classes.detailItem} ${classes['detail-item--wide']}`}

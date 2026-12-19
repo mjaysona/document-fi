@@ -33,7 +33,6 @@ export type TransactionReportTableRow = {
   fee: number | null
   type: string
   totalAmount: number | null
-  allocatedFunds?: number | null
   description: string
   particulars: string
   receiptImageUrl?: string | null
@@ -131,7 +130,6 @@ export function buildTransactionReportData(args: {
         ? (typeof item.amount === 'number' ? item.amount : 0) +
           (typeof item.transactionFee === 'number' ? item.transactionFee : 0)
         : null,
-    allocatedFunds: typeof item.allocatedFunds === 'number' ? item.allocatedFunds : null,
     description: normalizeString(item.description),
     particulars: normalizeString(item.particulars),
     receiptImageUrl: item.receiptImage?.url ?? null,
