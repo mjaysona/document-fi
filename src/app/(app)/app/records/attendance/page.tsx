@@ -62,7 +62,7 @@ export default function AttendancePage() {
         key: 'name',
         label: 'Name',
         render: (entry) => (
-          <Anchor component={Link} href={`/app/records/attendance/${entry.id}`}>
+          <Anchor component={Link} href={`/app/records/attendance/${entry.id}`} size="sm">
             {entry.name}
           </Anchor>
         ),
@@ -95,6 +95,7 @@ export default function AttendancePage() {
               href={getMapUrl(entry.latitude, entry.longitude)}
               target="_blank"
               rel="noreferrer"
+              size="sm"
             >
               {entry.latitude.toFixed(5)}, {entry.longitude.toFixed(5)}
             </Anchor>
