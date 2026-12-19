@@ -35,11 +35,14 @@ type Option = {
 }
 
 type PreviewControlPanelsProps = {
-  clientId: string
+  clientId?: string
   logoUrl?: string
   searchInput?: ReactNode
   initialProjectId?: string
   projectOptions: Option[]
+  clientOptions?: Option[]
+  initialClients?: string[]
+  initialProjects?: string[]
   initialTransactionType: TransactionTypeFilterValue
   initialFrom?: string
   initialTo?: string
@@ -71,6 +74,9 @@ export function PreviewControlPanels({
   searchInput,
   initialProjectId,
   projectOptions,
+  clientOptions,
+  initialClients = [],
+  initialProjects = [],
   initialTransactionType,
   initialFrom,
   initialTo,
@@ -102,6 +108,8 @@ export function PreviewControlPanels({
   const [destinationAccounts, setDestinationAccounts] = useState<string[]>(
     initialDestinationAccounts,
   )
+  const [clients, setClients] = useState<string[]>(initialClients)
+  const [projects, setProjects] = useState<string[]>(initialProjects)
   const [openMultiSelect, setOpenMultiSelect] = useState<string | null>(null)
 
   const responsivePillsListStyle = useMemo(
@@ -143,7 +151,9 @@ export function PreviewControlPanels({
     initialStatuses.length +
     initialTransactionPurposes.length +
     initialSourceAccounts.length +
-    initialDestinationAccounts.length
+    initialDestinationAccounts.length +
+    initialClients.length +
+    initialProjects.length
 
   const controlBarStyle = useMemo(
     () => ({
@@ -185,16 +195,28 @@ export function PreviewControlPanels({
     setDestinationAccounts(initialDestinationAccounts)
   }, [initialDestinationAccounts])
 
+  useEffect(() => {
+    setClients(initialClients)
+  }, [initialClients])
+
+  useEffect(() => {
+    setProjects(initialProjects)
+  }, [initialProjects])
+
   const pushFiltersToUrl = (next: {
     statuses?: string[]
     transactionPurposes?: string[]
     sourceAccounts?: string[]
     destinationAccounts?: string[]
+    clients?: string[]
+    projects?: string[]
   }) => {
     const nextStatuses = next.statuses ?? statuses
     const nextPurposes = next.transactionPurposes ?? transactionPurposes
     const nextSourceAccounts = next.sourceAccounts ?? sourceAccounts
     const nextDestinationAccounts = next.destinationAccounts ?? destinationAccounts
+    const nextClients = next.clients ?? clients
+    const nextProjects = next.projects ?? projects
 
     const params = new URLSearchParams(searchParams.toString())
 
@@ -214,6 +236,14 @@ export function PreviewControlPanels({
     if (serializedDestinationAccounts)
       params.set('destinationAccounts', serializedDestinationAccounts)
     else params.delete('destinationAccounts')
+
+    const serializedClients = serializeCsv(nextClients)
+    if (serializedClients) params.set('clients', serializedClients)
+    else params.delete('clients')
+
+    const serializedProjects = serializeCsv(nextProjects)
+    if (serializedProjects) params.set('projects', serializedProjects)
+    else params.delete('projects')
 
     const query = params.toString()
     router.push(query ? `${pathname}?${query}` : pathname)
@@ -240,6 +270,8 @@ export function PreviewControlPanels({
     setTransactionPurposes([])
     setSourceAccounts([])
     setDestinationAccounts([])
+    setClients([])
+    setProjects([])
 
     const params = new URLSearchParams(searchParams.toString())
     params.delete('tt')
@@ -250,6 +282,8 @@ export function PreviewControlPanels({
     params.delete('transactionPurposes')
     params.delete('sourceAccounts')
     params.delete('destinationAccounts')
+    params.delete('clients')
+    params.delete('projects')
 
     const query = params.toString()
     router.push(query ? `${pathname}?${query}` : pathname)
@@ -295,12 +329,14 @@ export function PreviewControlPanels({
             <Settings size={16} />
           </ActionIcon>
           <PrintButton />
-          <ShareButton
-            clientId={clientId}
-            initialShareToken={initialShareToken}
-            initialShareExpiresAt={initialShareExpiresAt}
-            initialIsRevoked={initialShareIsRevoked}
-          />
+          {clientId ? (
+            <ShareButton
+              clientId={clientId}
+              initialShareToken={initialShareToken}
+              initialShareExpiresAt={initialShareExpiresAt}
+              initialIsRevoked={initialShareIsRevoked}
+            />
+          ) : null}
         </Group>
       </Group>
 
@@ -416,6 +452,54 @@ export function PreviewControlPanels({
                   }}
                 />
               </GridCol>
+
+              {clientOptions ? (
+                <>
+                  <GridCol span={{ base: 12, sm: 6, lg: 3 }}>
+                    <MultiSelect
+                      label="Client"
+                      placeholder="All clients"
+                      data={clientOptions}
+                      value={clients}
+                      onChange={(nextValues) => {
+                        setClients(nextValues)
+                        setOpenMultiSelect(null)
+                        pushFiltersToUrl({ clients: nextValues })
+                      }}
+                      dropdownOpened={openMultiSelect === 'client'}
+                      onDropdownOpen={() => setOpenMultiSelect('client')}
+                      onDropdownClose={() => setOpenMultiSelect(null)}
+                      clearable
+                      searchable
+                      styles={{
+                        pillsList: responsivePillsListStyle,
+                      }}
+                    />
+                  </GridCol>
+
+                  <GridCol span={{ base: 12, sm: 6, lg: 3 }}>
+                    <MultiSelect
+                      label="Project"
+                      placeholder="All projects"
+                      data={projectOptions}
+                      value={projects}
+                      onChange={(nextValues) => {
+                        setProjects(nextValues)
+                        setOpenMultiSelect(null)
+                        pushFiltersToUrl({ projects: nextValues })
+                      }}
+                      dropdownOpened={openMultiSelect === 'project'}
+                      onDropdownOpen={() => setOpenMultiSelect('project')}
+                      onDropdownClose={() => setOpenMultiSelect(null)}
+                      clearable
+                      searchable
+                      styles={{
+                        pillsList: responsivePillsListStyle,
+                      }}
+                    />
+                  </GridCol>
+                </>
+              ) : null}
             </Grid>
             {activeFilterCount > 0 && (
               <Group justify="flex-end">
@@ -441,6 +525,7 @@ export function PreviewControlPanels({
               initialSections={initialSections}
               initialProjectId={initialProjectId}
               projectOptions={projectOptions}
+              showProjectFilter={!clientOptions}
             />
           </Stack>
         </Collapse>

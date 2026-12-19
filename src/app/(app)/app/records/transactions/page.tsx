@@ -10,18 +10,31 @@ import {
   Box,
   Button,
   Collapse,
+  Combobox,
   Flex,
   Grid,
   Group,
+  InputBase,
   MultiSelect,
   Select,
   Stack,
   Text,
   Title,
   TextInput,
+  useCombobox,
 } from '@mantine/core'
 import { CollapsibleImage } from './CollapsibleImage'
-import { CircleCheck, Filter, Plus, RefreshCw, Search, Settings } from 'lucide-react'
+import {
+  ArrowDown,
+  ArrowUp,
+  CircleCheck,
+  FileText,
+  Filter,
+  Plus,
+  RefreshCw,
+  Search,
+  Settings,
+} from 'lucide-react'
 import {
   DataTable,
   type DataTableColumn,
@@ -115,6 +128,12 @@ type FeedbackState = {
 type SortBy = TransactionListSortBy
 type SortOrder = TransactionListSortOrder
 type TransactionParentRow = { parent: TransactionListItem }
+
+const SORT_OPTIONS: Array<{ value: SortBy; label: string }> = [
+  { value: 'date', label: 'Date' },
+  { value: 'amount', label: 'Amount' },
+  { value: 'updated', label: 'Last updated' },
+]
 
 const DEFAULT_TABLE_COLUMNS: TransactionTableColumnKey[] = [
   'referenceNumber',
@@ -218,6 +237,9 @@ export default function TransactionsPage() {
   const [search, setSearch] = useState(initialSearch)
   const [debouncedSearch, setDebouncedSearch] = useState(initialSearch)
   const [filterOpen, setFilterOpen] = useState(false)
+  const sortCombobox = useCombobox({
+    onDropdownClose: () => sortCombobox.resetSelectedOption(),
+  })
   const [tableConfigOpen, setTableConfigOpen] = useState(false)
   const [filterClient, setFilterClient] = useState<string | null>(initialFilterClient || null)
   const [filterProject, setFilterProject] = useState<string | null>(initialFilterProject || null)
@@ -678,16 +700,6 @@ export default function TransactionsPage() {
     return items.map((parent) => ({ parent }))
   }, [items])
 
-  const toggleSort = (field: SortBy) => {
-    if (sortBy === field) {
-      setSortOrder((current) => (current === 'asc' ? 'desc' : 'asc'))
-      return
-    }
-
-    setSortBy(field)
-    setSortOrder('desc')
-  }
-
   const columns = useMemo<DataTableColumn<TransactionParentRow>[]>(() => {
     const byKey: Record<TransactionTableColumnKey, DataTableColumn<TransactionParentRow>> = {
       referenceNumber: {
@@ -860,119 +872,135 @@ export default function TransactionsPage() {
             style={{ flex: 1 }}
           />
         </Group>
-        <Flex gap={{ base: 'xs', xs: 'xs', md: 'sm' }} justify="space-between" wrap="wrap">
-          <Flex
-            w={{ base: '100%', md: 'auto' }}
-            gap={{ base: 'xs', xs: 'xs', md: 'sm' }}
-            wrap="wrap"
+        <Flex
+          gap={{ base: 'xs', xs: 'xs', md: 'sm' }}
+          align="center"
+          wrap="wrap"
+        >
+          <Group
+            className={classes['transactions-toolbar__sort']}
+            gap="xs"
+            wrap="nowrap"
           >
-            <Select
-              w={{ base: '100%', md: 'auto' }}
-              placeholder="Select client"
-              data={clientOptions}
-              value={filterClient}
-              onChange={(value) => {
-                setFilterClient(value)
-                const selectedProject = projects.find((project) => project.id === filterProject)
-                if (selectedProject?.clientId && selectedProject.clientId !== value) {
-                  setFilterProject(null)
+            <Combobox
+              store={sortCombobox}
+              withinPortal={false}
+              onOptionSubmit={(value) => {
+                if (value === 'date' || value === 'amount' || value === 'updated') {
+                  setSortBy(value)
+                  setSortOrder('desc')
                 }
+                sortCombobox.closeDropdown()
               }}
-              clearable
-              searchable
-              style={{ minWidth: 220 }}
-              disabled={isLoading}
-            />
-            <Select
-              w={{ base: '100%', md: 'auto' }}
-              placeholder="Select project"
-              data={projectOptions}
-              value={filterProject}
-              onChange={(value) => {
-                setFilterProject(value)
-                const selectedProject = projects.find((project) => project.id === value)
-                if (selectedProject?.clientId) {
-                  setFilterClient(selectedProject.clientId)
-                }
-              }}
-              clearable
-              searchable
-              style={{ minWidth: 220 }}
-              disabled={isLoading}
-            />
-            <Flex
-              w={{ base: '100%', md: 'auto' }}
-              gap={{ base: 'xs', xs: 'xs', md: 'sm' }}
-              justify="space-evenly"
             >
-              <Button
-                w={{ base: '100%', md: 'auto' }}
-                variant={sortBy === 'date' ? 'light' : 'default'}
-                size="sm"
-                onClick={() => toggleSort('date')}
-                disabled={isLoading}
-              >
-                Date {sortBy === 'date' && (sortOrder === 'asc' ? '↑' : '↓')}
-              </Button>
-              <Button
-                w={{ base: '100%', md: 'auto' }}
-                variant={sortBy === 'amount' ? 'light' : 'default'}
-                size="sm"
-                onClick={() => toggleSort('amount')}
-                disabled={isLoading}
-              >
-                Amount {sortBy === 'amount' && (sortOrder === 'asc' ? '↑' : '↓')}
-              </Button>
-              <Button
-                w={{ base: '100%', md: 'auto' }}
-                variant={sortBy === 'updated' ? 'light' : 'default'}
-                size="sm"
-                onClick={() => toggleSort('updated')}
-                disabled={isLoading}
-              >
-                Last updated {sortBy === 'updated' && (sortOrder === 'asc' ? '↑' : '↓')}
-              </Button>
-            </Flex>
-          </Flex>
-          <Group w={{ base: '100%', xs: '100%', md: 'auto' }}>
-            <Group w={{ base: '100%', xs: '100%', md: 'auto' }}>
-              <Button
-                w={{ base: '100%', xs: '100%', md: 'auto' }}
-                variant="filled"
-                size="sm"
-                leftSection={<Plus size={14} />}
-                onClick={() => router.push('/app/records/transactions/add')}
-              >
-                New transaction
-              </Button>
-            </Group>
-            <Group gap="xs" align="center">
-              <ActionIcon
-                variant="default"
-                size={36}
-                aria-label="Refresh data"
-                onClick={() => transactionsQuery.refetch()}
-                disabled={isLoading}
-              >
-                <RefreshCw size={16} />
-              </ActionIcon>
-              <ActionIcon
-                variant={filterOpen || activeFilterCount > 0 ? 'filled' : 'default'}
-                size={36}
-                aria-label="Toggle filters"
-                onClick={toggleFilterCollapse}
-              >
-                <Filter size={16} />
-              </ActionIcon>
-              <ActionIcon
-                variant={tableConfigOpen ? 'filled' : 'default'}
-                size={36}
-                aria-label="Table configuration"
-                onClick={toggleTableConfigCollapse}
-              >
-                <Settings size={16} />
-              </ActionIcon>
-            </Group>
+              <Combobox.Target>
+                <InputBase
+                  className={classes['transactions-toolbar__sort-select']}
+                  component="button"
+                  type="button"
+                  pointer
+                  aria-label="Sort by"
+                  rightSection={<Combobox.Chevron />}
+                  rightSectionPointerEvents="none"
+                  onClick={() => sortCombobox.toggleDropdown()}
+                  disabled={isLoading}
+                  size="sm"
+                >
+                  <Group gap={6} wrap="nowrap" align="baseline">
+                    <Text component="span" fz="inherit" c="dimmed" fw={500}>
+                      Sort:
+                    </Text>
+                    <Text component="span" fz="inherit" truncate>
+                      {SORT_OPTIONS.find((option) => option.value === sortBy)?.label ?? 'Date'}
+                    </Text>
+                  </Group>
+                </InputBase>
+              </Combobox.Target>
+
+              <Combobox.Dropdown>
+                <Combobox.Options>
+                  {SORT_OPTIONS.map((option) => (
+                    <Combobox.Option
+                      value={option.value}
+                      key={option.value}
+                      active={option.value === sortBy}
+                    >
+                      {option.label}
+                    </Combobox.Option>
+                  ))}
+                </Combobox.Options>
+              </Combobox.Dropdown>
+            </Combobox>
+            <ActionIcon
+              className={classes['transactions-toolbar__action-btn']}
+              variant="default"
+              size={36}
+              aria-label={sortOrder === 'asc' ? 'Sort ascending' : 'Sort descending'}
+              onClick={() => setSortOrder((current) => (current === 'asc' ? 'desc' : 'asc'))}
+              disabled={isLoading}
+            >
+              {sortOrder === 'asc' ? <ArrowUp size={16} /> : <ArrowDown size={16} />}
+            </ActionIcon>
+          </Group>
+          <Group
+            className={classes['transactions-toolbar__primary']}
+            w={{ base: '100%', md: 'auto' }}
+            gap="xs"
+            wrap="nowrap"
+          >
+            <Button
+              flex={{ base: 1, md: '0 0 auto' }}
+              variant="filled"
+              size="sm"
+              leftSection={<Plus size={14} />}
+              onClick={() => router.push('/app/records/transactions/add')}
+            >
+              New transaction
+            </Button>
+            <Button
+              flex={{ base: 1, md: '0 0 auto' }}
+              variant="default"
+              size="sm"
+              leftSection={<FileText size={14} />}
+              onClick={() => router.push('/app/records/transactions/report')}
+            >
+              Report
+            </Button>
+          </Group>
+          <Group
+            className={classes['transactions-toolbar__actions']}
+            gap="xs"
+            align="center"
+            wrap="nowrap"
+          >
+            <ActionIcon
+              className={classes['transactions-toolbar__action-btn']}
+              variant="default"
+              size={36}
+              aria-label="Refresh data"
+              onClick={() => transactionsQuery.refetch()}
+              disabled={isLoading}
+            >
+              <RefreshCw size={16} />
+            </ActionIcon>
+            <ActionIcon
+              className={classes['transactions-toolbar__action-btn']}
+              variant={filterOpen || activeFilterCount > 0 ? 'filled' : 'default'}
+              size={36}
+              aria-label="Toggle filters"
+              onClick={toggleFilterCollapse}
+            >
+              <Filter size={16} />
+            </ActionIcon>
+            <ActionIcon
+              className={classes['transactions-toolbar__action-btn']}
+              variant={tableConfigOpen ? 'filled' : 'default'}
+              size={36}
+              aria-label="Table configuration"
+              onClick={toggleTableConfigCollapse}
+            >
+              <Settings size={16} />
+            </ActionIcon>
           </Group>
         </Flex>
         {feedback && (
@@ -1005,6 +1033,45 @@ export default function TransactionsPage() {
                   gap="sm"
                   justify="space-between"
                 >
+
+                  <Grid.Col span={{ base: 12, sm: 6, lg: 3 }}>
+                    <Select
+                      label="Client"
+                      placeholder="Client"
+                      data={clientOptions}
+                      value={filterClient}
+                      onChange={(value) => {
+                        setFilterClient(value)
+                        const selectedProject = projects.find(
+                          (project) => project.id === filterProject,
+                        )
+                        if (selectedProject?.clientId && selectedProject.clientId !== value) {
+                          setFilterProject(null)
+                        }
+                      }}
+                      clearable
+                      searchable
+                      disabled={isLoading}
+                    />
+                  </Grid.Col>
+                  <Grid.Col span={{ base: 12, sm: 6, lg: 3 }}>
+                    <Select
+                      label="Project"
+                      placeholder="Project"
+                      data={projectOptions}
+                      value={filterProject}
+                      onChange={(value) => {
+                        setFilterProject(value)
+                        const selectedProject = projects.find((project) => project.id === value)
+                        if (selectedProject?.clientId) {
+                          setFilterClient(selectedProject.clientId)
+                        }
+                      }}
+                      clearable
+                      searchable
+                      disabled={isLoading}
+                    />
+                  </Grid.Col>
                   <Grid.Col span={{ base: 12, sm: 6, lg: 3 }}>
                     <MultiSelect
                       label="Type"
@@ -1070,7 +1137,7 @@ export default function TransactionsPage() {
                       clearable
                     />
                   </Grid.Col>
-                  <Grid.Col span={6}>
+                  <Grid.Col span={{ base: 12, sm: 6, lg: 3 }}>
                     <MultiSelect
                       label="Source account"
                       placeholder="All source accounts"
@@ -1090,7 +1157,7 @@ export default function TransactionsPage() {
                       }}
                     />
                   </Grid.Col>
-                  <Grid.Col span={6}>
+                  <Grid.Col span={{ base: 12, sm: 6, lg: 3 }}>
                     <MultiSelect
                       label="Destination Account"
                       placeholder="All destination accounts"

@@ -47,6 +47,7 @@ type ReportColumnsFilterProps = {
   initialSections: ReportSectionKey[]
   initialProjectId?: string
   projectOptions: Array<{ value: string; label: string }>
+  showProjectFilter?: boolean
 }
 
 export function ReportColumnsFilter({
@@ -54,6 +55,7 @@ export function ReportColumnsFilter({
   initialSections,
   initialProjectId,
   projectOptions,
+  showProjectFilter = true,
 }: ReportColumnsFilterProps) {
   const router = useRouter()
   const pathname = usePathname()
@@ -160,16 +162,18 @@ export function ReportColumnsFilter({
         </Alert>
       )}
       <Grid>
-        <GridCol span={{ base: 12, md: 6 }}>
+        <GridCol span={{ base: 12, md: showProjectFilter ? 6 : 12 }}>
           <ReportSectionsFilter initialSections={selectedSections} onChange={setSelectedSections} />
         </GridCol>
-        <GridCol span={{ base: 12, md: 6 }}>
-          <ProjectFilter
-            initialProjectId={projectId}
-            options={projectOptions}
-            onChange={setProjectId}
-          />
-        </GridCol>
+        {showProjectFilter ? (
+          <GridCol span={{ base: 12, md: 6 }}>
+            <ProjectFilter
+              initialProjectId={projectId}
+              options={projectOptions}
+              onChange={setProjectId}
+            />
+          </GridCol>
+        ) : null}
       </Grid>
 
       <Flex justify="flex-end" align="end" gap="sm" direction={{ base: 'column', md: 'row' }}>

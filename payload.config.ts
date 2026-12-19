@@ -72,6 +72,7 @@ export default buildConfig({
   }),
   cors: [
     'http://localhost:3000', // Your front-end application
+    'http://192.168.100.118:3000',
   ],
   collections: [
     Users,
