@@ -27,6 +27,7 @@ type NavbarProps = {
   toggleExpandCollapse: () => void
   mobileBreakpoint?: string
   onNavigate?: () => void
+  className?: string
 }
 
 export const Navbar = ({
@@ -34,6 +35,7 @@ export const Navbar = ({
   toggleExpandCollapse,
   mobileBreakpoint,
   onNavigate,
+  className,
 }: NavbarProps) => {
   const [isSigningOut, setIsSigningOut] = useState<Boolean>(false)
   const [recordsOpened, setRecordsOpened] = useState(true)
@@ -153,7 +155,7 @@ export const Navbar = ({
   }
 
   return (
-    <AppShell.Navbar p="xs">
+    <AppShell.Navbar p="xs" className={className}>
       <Stack
         h={'100%'}
         bg="var(--mantine-color-body)"

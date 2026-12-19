@@ -34,7 +34,7 @@ export default function Layout({ children, userPreferences }: LayoutProps) {
   const [isExpanded, setIsExpanded] = useState<boolean>(
     userPreferences?.sidenavState !== 'collapsed',
   )
-  const [opened, { toggle: handleToggleColorScheme, close: closeMobileNavbar }] = useDisclosure()
+  const [opened, { toggle: toggleMobileNavbar, close: closeMobileNavbar }] = useDisclosure()
   const router = useRouter()
   const pathname = usePathname()
   const { setColorScheme } = useMantineColorScheme()
@@ -163,7 +163,7 @@ export default function Layout({ children, userPreferences }: LayoutProps) {
           </ActionIcon> */}
           <ActionIcon
             onClick={() => {
-              handleToggleColorScheme()
+              toggleMobileNavbar()
               setIsExpanded(true)
             }}
             hiddenFrom="sm"
@@ -182,6 +182,7 @@ export default function Layout({ children, userPreferences }: LayoutProps) {
         toggleExpandCollapse={handleToggleExpandCollapse}
         mobileBreakpoint={mobileBreakpoint}
         onNavigate={closeMobileNavbar}
+        className={opened ? classes['navbar--mobile-open'] : undefined}
       />
       <AppShell.Main style={{ display: 'flex', flexDirection: 'column' }}>
         {session === null ? (

@@ -10,3 +10,10 @@
     gap: var(--mantine-spacing-sm);
   }
 }
+
+@media (max-width: 47.99em) {
+  .navbar--mobile-open {
+    width: 100% !important;
+    transform: translateX(0) !important;
+  }
+}
