@@ -1386,6 +1386,54 @@ const withWriteConflictRetry = async <T>(
   }
 }
 
+const ALLOWED_TRANSACTION_CONFIG_COLUMNS = [
+  'transactionDate',
+  'description',
+  'particulars',
+  'transactionType',
+  'sourceAccount',
+  'destinationAccount',
+  'client',
+  'project',
+  'transactionPurpose',
+  'from',
+  'to',
+  'referenceNumber',
+  'amount',
+  'transactionFee',
+  'sender',
+  'receiver',
+  'totalAmount',
+  'transactionStatus',
+  'receiptImage',
+  'aiExtractedJson',
+  'extractionConfidence',
+  'allocatedFunds',
+  'parentTransaction',
+  'lastUpdated',
+] as const
+
+type PersistedTransactionConfigColumn = (typeof ALLOWED_TRANSACTION_CONFIG_COLUMNS)[number]
+
+const ALLOWED_TRANSACTION_CONFIG_COLUMN_SET = new Set<PersistedTransactionConfigColumn>(
+  ALLOWED_TRANSACTION_CONFIG_COLUMNS,
+)
+
+const sanitizeTransactionConfigColumns = (columns: unknown): PersistedTransactionConfigColumn[] => {
+  if (!Array.isArray(columns)) return []
+
+  return Array.from(
+    new Set(
+      columns
+        .map((column) => String(column || '').trim())
+        .filter((column) => column.length > 0)
+        .filter((column): column is PersistedTransactionConfigColumn =>
+          ALLOWED_TRANSACTION_CONFIG_COLUMN_SET.has(column as PersistedTransactionConfigColumn),
+        ),
+    ),
+  )
+}
+
 export async function saveTransactionTableColumns(columns: string[]): Promise<{
   success: boolean
   error?: string
@@ -1394,44 +1442,7 @@ export async function saveTransactionTableColumns(columns: string[]): Promise<{
     const session = await auth.api.getSession({ headers: await headers() })
     if (!session?.user?.id) return { success: false, error: 'Unauthorized' }
 
-    const allowedColumns = [
-      'transactionDate',
-      'description',
-      'particulars',
-      'transactionType',
-      'sourceAccount',
-      'destinationAccount',
-      'transactionPurpose',
-      'from',
-      'to',
-      'referenceNumber',
-      'amount',
-      'transactionFee',
-      'sender',
-      'receiver',
-      'totalAmount',
-      'transactionStatus',
-      'receiptImage',
-      'aiExtractedJson',
-      'extractionConfidence',
-      'allocatedFunds',
-      'parentTransaction',
-      'lastUpdated',
-    ] as const
-
-    type PersistedTableColumn = (typeof allowedColumns)[number]
-    const allowedColumnSet = new Set<PersistedTableColumn>(allowedColumns)
-
-    const sanitizedColumns: PersistedTableColumn[] = Array.from(
-      new Set(
-        columns
-          .map((column) => String(column || '').trim())
-          .filter((column) => column.length > 0)
-          .filter((column): column is PersistedTableColumn =>
-            allowedColumnSet.has(column as PersistedTableColumn),
-          ),
-      ),
-    )
+    const sanitizedColumns = sanitizeTransactionConfigColumns(columns)
 
     await withWriteConflictRetry(async () => {
       const payload = await getPayload({ config })
@@ -1450,6 +1461,10 @@ export async function saveTransactionTableColumns(columns: string[]): Promise<{
       const existingDoc = existing.docs[0] as any | undefined
 
       if (existingDoc?.id) {
+        const existingPreviewColumns = sanitizeTransactionConfigColumns(
+          existingDoc.transactionsConfig?.previewTableColumns,
+        )
+
         await payload.update({
           collection: 'user-configurations',
           id: String(existingDoc.id),
@@ -1457,6 +1472,9 @@ export async function saveTransactionTableColumns(columns: string[]): Promise<{
             transactionsConfig: {
               ...(existingDoc.transactionsConfig || {}),
               tableColumns: sanitizedColumns,
+              ...(Array.isArray(existingDoc.transactionsConfig?.previewTableColumns)
+                ? { previewTableColumns: existingPreviewColumns }
+                : {}),
             },
           },
           depth: 0,
@@ -1492,44 +1510,7 @@ export async function saveTransactionPreviewTableColumns(columns: string[]): Pro
     const session = await auth.api.getSession({ headers: await headers() })
     if (!session?.user?.id) return { success: false, error: 'Unauthorized' }
 
-    const allowedColumns = [
-      'transactionDate',
-      'description',
-      'particulars',
-      'transactionType',
-      'sourceAccount',
-      'destinationAccount',
-      'transactionPurpose',
-      'from',
-      'to',
-      'referenceNumber',
-      'amount',
-      'transactionFee',
-      'sender',
-      'receiver',
-      'totalAmount',
-      'transactionStatus',
-      'receiptImage',
-      'aiExtractedJson',
-      'extractionConfidence',
-      'allocatedFunds',
-      'parentTransaction',
-      'lastUpdated',
-    ] as const
-
-    type PersistedPreviewTableColumn = (typeof allowedColumns)[number]
-    const allowedColumnSet = new Set<PersistedPreviewTableColumn>(allowedColumns)
-
-    const sanitizedColumns: PersistedPreviewTableColumn[] = Array.from(
-      new Set(
-        columns
-          .map((column) => String(column || '').trim())
-          .filter((column) => column.length > 0)
-          .filter((column): column is PersistedPreviewTableColumn =>
-            allowedColumnSet.has(column as PersistedPreviewTableColumn),
-          ),
-      ),
-    )
+    const sanitizedColumns = sanitizeTransactionConfigColumns(columns)
 
     await withWriteConflictRetry(async () => {
       const payload = await getPayload({ config })
@@ -1548,12 +1529,19 @@ export async function saveTransactionPreviewTableColumns(columns: string[]): Pro
       const existingDoc = existing.docs[0] as any | undefined
 
       if (existingDoc?.id) {
+        const existingTableColumns = sanitizeTransactionConfigColumns(
+          existingDoc.transactionsConfig?.tableColumns,
+        )
+
         await payload.update({
           collection: 'user-configurations',
           id: String(existingDoc.id),
           data: {
             transactionsConfig: {
               ...(existingDoc.transactionsConfig || {}),
+              ...(Array.isArray(existingDoc.transactionsConfig?.tableColumns)
+                ? { tableColumns: existingTableColumns }
+                : {}),
               previewTableColumns: sanitizedColumns,
             },
           },
