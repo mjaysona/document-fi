@@ -59,167 +59,163 @@ export type SupportedTimezones =
   | 'Pacific/Guam'
   | 'Pacific/Noumea'
   | 'Pacific/Auckland'
-  | 'Pacific/Fiji'
+  | 'Pacific/Fiji';
 
 export interface Config {
   auth: {
-    users: UserAuthOperations
-  }
-  blocks: {}
+    users: UserAuthOperations;
+  };
+  blocks: {};
   collections: {
-    users: User
-    pages: Page
-    posts: Post
-    clients: Client
-    projects: Project
-    attendance: Attendance
-    'attendance-proofs': AttendanceProof
-    employees: Employee
-    positions: Position
-    'site-locations': SiteLocation
-    'user-preferences': UserPreference
-    vehicles: Vehicle
-    equipment: Equipment
-    'equipment-media': EquipmentMedia
-    'weight-bills': WeightBill
-    banks: Bank
-    'transaction-purposes': TransactionPurpose
-    transactions: Transaction
-    'transaction-receipts': TransactionReceipt
-    'shared-report-links': SharedReportLink
-    'user-configurations': UserConfiguration
-    quotes: Quote
-    'weight-bill-receipts': WeightBillReceipt
-    'session-uploads': SessionUpload
-    'api-connections': ApiConnection
-    'user-roles': UserRole
-    media: Media
-    accounts: Account
-    sessions: Session
-    'payload-kv': PayloadKv
-    'payload-locked-documents': PayloadLockedDocument
-    'payload-preferences': PayloadPreference
-    'payload-migrations': PayloadMigration
-  }
-  collectionsJoins: {}
+    users: User;
+    pages: Page;
+    posts: Post;
+    clients: Client;
+    projects: Project;
+    attendance: Attendance;
+    'attendance-proofs': AttendanceProof;
+    employees: Employee;
+    positions: Position;
+    'site-locations': SiteLocation;
+    'user-preferences': UserPreference;
+    vehicles: Vehicle;
+    equipment: Equipment;
+    'equipment-media': EquipmentMedia;
+    'weight-bills': WeightBill;
+    banks: Bank;
+    'transaction-purposes': TransactionPurpose;
+    transactions: Transaction;
+    'transaction-receipts': TransactionReceipt;
+    'shared-report-links': SharedReportLink;
+    'user-configurations': UserConfiguration;
+    quotes: Quote;
+    'weight-bill-receipts': WeightBillReceipt;
+    'session-uploads': SessionUpload;
+    'api-connections': ApiConnection;
+    'user-roles': UserRole;
+    media: Media;
+    accounts: Account;
+    sessions: Session;
+    'payload-kv': PayloadKv;
+    'payload-locked-documents': PayloadLockedDocument;
+    'payload-preferences': PayloadPreference;
+    'payload-migrations': PayloadMigration;
+  };
+  collectionsJoins: {};
   collectionsSelect: {
-    users: UsersSelect<false> | UsersSelect<true>
-    pages: PagesSelect<false> | PagesSelect<true>
-    posts: PostsSelect<false> | PostsSelect<true>
-    clients: ClientsSelect<false> | ClientsSelect<true>
-    projects: ProjectsSelect<false> | ProjectsSelect<true>
-    attendance: AttendanceSelect<false> | AttendanceSelect<true>
-    'attendance-proofs': AttendanceProofsSelect<false> | AttendanceProofsSelect<true>
-    employees: EmployeesSelect<false> | EmployeesSelect<true>
-    positions: PositionsSelect<false> | PositionsSelect<true>
-    'site-locations': SiteLocationsSelect<false> | SiteLocationsSelect<true>
-    'user-preferences': UserPreferencesSelect<false> | UserPreferencesSelect<true>
-    vehicles: VehiclesSelect<false> | VehiclesSelect<true>
-    equipment: EquipmentSelect<false> | EquipmentSelect<true>
-    'equipment-media': EquipmentMediaSelect<false> | EquipmentMediaSelect<true>
-    'weight-bills': WeightBillsSelect<false> | WeightBillsSelect<true>
-    banks: BanksSelect<false> | BanksSelect<true>
-    'transaction-purposes': TransactionPurposesSelect<false> | TransactionPurposesSelect<true>
-    transactions: TransactionsSelect<false> | TransactionsSelect<true>
-    'transaction-receipts': TransactionReceiptsSelect<false> | TransactionReceiptsSelect<true>
-    'shared-report-links': SharedReportLinksSelect<false> | SharedReportLinksSelect<true>
-    'user-configurations': UserConfigurationsSelect<false> | UserConfigurationsSelect<true>
-    quotes: QuotesSelect<false> | QuotesSelect<true>
-    'weight-bill-receipts': WeightBillReceiptsSelect<false> | WeightBillReceiptsSelect<true>
-    'session-uploads': SessionUploadsSelect<false> | SessionUploadsSelect<true>
-    'api-connections': ApiConnectionsSelect<false> | ApiConnectionsSelect<true>
-    'user-roles': UserRolesSelect<false> | UserRolesSelect<true>
-    media: MediaSelect<false> | MediaSelect<true>
-    accounts: AccountsSelect<false> | AccountsSelect<true>
-    sessions: SessionsSelect<false> | SessionsSelect<true>
-    'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>
-    'payload-locked-documents':
-      | PayloadLockedDocumentsSelect<false>
-      | PayloadLockedDocumentsSelect<true>
-    'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>
-    'payload-migrations': PayloadMigrationsSelect<false> | PayloadMigrationsSelect<true>
-  }
+    users: UsersSelect<false> | UsersSelect<true>;
+    pages: PagesSelect<false> | PagesSelect<true>;
+    posts: PostsSelect<false> | PostsSelect<true>;
+    clients: ClientsSelect<false> | ClientsSelect<true>;
+    projects: ProjectsSelect<false> | ProjectsSelect<true>;
+    attendance: AttendanceSelect<false> | AttendanceSelect<true>;
+    'attendance-proofs': AttendanceProofsSelect<false> | AttendanceProofsSelect<true>;
+    employees: EmployeesSelect<false> | EmployeesSelect<true>;
+    positions: PositionsSelect<false> | PositionsSelect<true>;
+    'site-locations': SiteLocationsSelect<false> | SiteLocationsSelect<true>;
+    'user-preferences': UserPreferencesSelect<false> | UserPreferencesSelect<true>;
+    vehicles: VehiclesSelect<false> | VehiclesSelect<true>;
+    equipment: EquipmentSelect<false> | EquipmentSelect<true>;
+    'equipment-media': EquipmentMediaSelect<false> | EquipmentMediaSelect<true>;
+    'weight-bills': WeightBillsSelect<false> | WeightBillsSelect<true>;
+    banks: BanksSelect<false> | BanksSelect<true>;
+    'transaction-purposes': TransactionPurposesSelect<false> | TransactionPurposesSelect<true>;
+    transactions: TransactionsSelect<false> | TransactionsSelect<true>;
+    'transaction-receipts': TransactionReceiptsSelect<false> | TransactionReceiptsSelect<true>;
+    'shared-report-links': SharedReportLinksSelect<false> | SharedReportLinksSelect<true>;
+    'user-configurations': UserConfigurationsSelect<false> | UserConfigurationsSelect<true>;
+    quotes: QuotesSelect<false> | QuotesSelect<true>;
+    'weight-bill-receipts': WeightBillReceiptsSelect<false> | WeightBillReceiptsSelect<true>;
+    'session-uploads': SessionUploadsSelect<false> | SessionUploadsSelect<true>;
+    'api-connections': ApiConnectionsSelect<false> | ApiConnectionsSelect<true>;
+    'user-roles': UserRolesSelect<false> | UserRolesSelect<true>;
+    media: MediaSelect<false> | MediaSelect<true>;
+    accounts: AccountsSelect<false> | AccountsSelect<true>;
+    sessions: SessionsSelect<false> | SessionsSelect<true>;
+    'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
+    'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
+    'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
+    'payload-migrations': PayloadMigrationsSelect<false> | PayloadMigrationsSelect<true>;
+  };
   db: {
-    defaultIDType: string
-  }
-  fallbackLocale: null
+    defaultIDType: string;
+  };
+  fallbackLocale: null;
   globals: {
-    'dashboard-customization': DashboardCustomization
-  }
+    'dashboard-customization': DashboardCustomization;
+  };
   globalsSelect: {
-    'dashboard-customization':
-      | DashboardCustomizationSelect<false>
-      | DashboardCustomizationSelect<true>
-  }
-  locale: null
+    'dashboard-customization': DashboardCustomizationSelect<false> | DashboardCustomizationSelect<true>;
+  };
+  locale: null;
   widgets: {
-    collections: CollectionsWidget
-  }
-  user: User
+    collections: CollectionsWidget;
+  };
+  user: User;
   jobs: {
-    tasks: unknown
-    workflows: unknown
-  }
+    tasks: unknown;
+    workflows: unknown;
+  };
 }
 export interface UserAuthOperations {
   forgotPassword: {
-    email: string
-    password: string
-  }
+    email: string;
+    password: string;
+  };
   login: {
-    email: string
-    password: string
-  }
+    email: string;
+    password: string;
+  };
   registerFirstUser: {
-    email: string
-    password: string
-  }
+    email: string;
+    password: string;
+  };
   unlock: {
-    email: string
-    password: string
-  }
+    email: string;
+    password: string;
+  };
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users".
  */
 export interface User {
-  id: string
-  userRoles?: (string | UserRole)[] | null
-  name?: string | null
-  image?: string | null
-  firstName?: string | null
-  middleName?: string | null
-  lastName?: string | null
+  id: string;
+  userRoles?: (string | UserRole)[] | null;
+  name?: string | null;
+  image?: string | null;
+  firstName?: string | null;
+  middleName?: string | null;
+  lastName?: string | null;
   providers?: {
     google?: {
-      id?: string | null
-      email?: string | null
-      linkedAt?: string | null
-    }
-  }
-  isFirstSystemUser?: boolean | null
-  isSystemAccount?: boolean | null
-  isEmailVerified?: boolean | null
-  isFresh?: boolean | null
-  updatedAt: string
-  createdAt: string
-  email: string
-  resetPasswordToken?: string | null
-  resetPasswordExpiration?: string | null
-  salt?: string | null
-  hash?: string | null
-  loginAttempts?: number | null
-  lockUntil?: string | null
+      id?: string | null;
+      email?: string | null;
+      linkedAt?: string | null;
+    };
+  };
+  isFirstSystemUser?: boolean | null;
+  isSystemAccount?: boolean | null;
+  isEmailVerified?: boolean | null;
+  isFresh?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+  email: string;
+  resetPasswordToken?: string | null;
+  resetPasswordExpiration?: string | null;
+  salt?: string | null;
+  hash?: string | null;
+  loginAttempts?: number | null;
+  lockUntil?: string | null;
   sessions?:
     | {
-        id: string
-        createdAt?: string | null
-        expiresAt: string
+        id: string;
+        createdAt?: string | null;
+        expiresAt: string;
       }[]
-    | null
-  password?: string | null
-  collection: 'users'
+    | null;
+  password?: string | null;
+  collection: 'users';
 }
 /**
  * User roles are used to control access to records in the system.
@@ -228,439 +224,446 @@ export interface User {
  * via the `definition` "user-roles".
  */
 export interface UserRole {
-  id: string
-  createdBy?: (string | null) | User
-  updatedBy?: (string | null) | User
-  label: string
-  roleType: 'all' | 'admin' | 'app'
+  id: string;
+  createdBy?: (string | null) | User;
+  updatedBy?: (string | null) | User;
+  label: string;
+  roleType: 'all' | 'admin' | 'app';
   permissions?:
     | {
-        collectionSlug: string
-        access: ('all' | 'read' | 'create' | 'update' | 'delete')[]
-        id?: string | null
+        collectionSlug: string;
+        access: ('all' | 'read' | 'create' | 'update' | 'delete')[];
+        id?: string | null;
       }[]
-    | null
+    | null;
   groupedPermissions?:
     | {
-        group: string
-        collections?: string[] | null
-        access: ('all' | 'read' | 'create' | 'update' | 'delete')[]
-        id?: string | null
+        group: string;
+        collections?: string[] | null;
+        access: ('all' | 'read' | 'create' | 'update' | 'delete')[];
+        id?: string | null;
       }[]
-    | null
+    | null;
   /**
    * This user is a system generated user and cannot be deleted.
    */
-  isSystemRole?: boolean | null
-  selectedFeatures?: string[] | null
-  roleDescription?: string | null
-  updatedAt: string
-  createdAt: string
+  isSystemRole?: boolean | null;
+  selectedFeatures?: string[] | null;
+  roleDescription?: string | null;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "pages".
  */
 export interface Page {
-  id: string
-  allowPublicRead?: boolean | null
-  createdBy?: (string | null) | User
-  updatedBy?: (string | null) | User
-  title: string
-  slug?: string | null
-  slugLock?: boolean | null
-  parent?: (string | null) | Page
+  id: string;
+  allowPublicRead?: boolean | null;
+  createdBy?: (string | null) | User;
+  updatedBy?: (string | null) | User;
+  title: string;
+  slug?: string | null;
+  slugLock?: boolean | null;
+  parent?: (string | null) | Page;
   breadcrumbs?:
     | {
-        doc?: (string | null) | Page
-        url?: string | null
-        label?: string | null
-        id?: string | null
+        doc?: (string | null) | Page;
+        url?: string | null;
+        label?: string | null;
+        id?: string | null;
       }[]
-    | null
-  updatedAt: string
-  createdAt: string
-  _status?: ('draft' | 'published') | null
+    | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "posts".
  */
 export interface Post {
-  id: string
-  title: string
+  id: string;
+  title: string;
   content: {
     root: {
-      type: string
+      type: string;
       children: {
-        type: any
-        version: number
-        [k: string]: unknown
-      }[]
-      direction: ('ltr' | 'rtl') | null
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | ''
-      indent: number
-      version: number
-    }
-    [k: string]: unknown
-  }
-  slug?: string | null
-  slugLock?: boolean | null
-  createdBy?: (string | null) | User
-  updatedBy?: (string | null) | User
-  updatedAt: string
-  createdAt: string
-  _status?: ('draft' | 'published') | null
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  };
+  slug?: string | null;
+  slugLock?: boolean | null;
+  createdBy?: (string | null) | User;
+  updatedBy?: (string | null) | User;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "clients".
  */
 export interface Client {
-  id: string
-  name: string
-  updatedAt: string
-  createdAt: string
+  id: string;
+  name: string;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "projects".
  */
 export interface Project {
-  id: string
-  name: string
-  client?: (string | null) | Client
-  type?: 'supplier' | null
-  currency: 'PHP' | 'USD' | 'CNY'
-  subCurrency?: ('PHP' | 'USD' | 'CNY') | null
-  contractPrice?: number | null
+  id: string;
+  name: string;
+  client?: (string | null) | Client;
+  type?: 'supplier' | null;
+  currency: 'PHP' | 'USD' | 'CNY';
+  subCurrency?: ('PHP' | 'USD' | 'CNY') | null;
+  contractPrice?: number | null;
   /**
    * Auto-synced from completed transactions marked for this project balance.
    */
-  paid?: number | null
-  paidCalculationVersion?: number | null
+  paid?: number | null;
+  paidCalculationVersion?: number | null;
   /**
    * Contract Price minus tagged, completed transaction amounts for this project.
    */
-  remainingBalance?: number | null
-  updatedAt: string
-  createdAt: string
+  remainingBalance?: number | null;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "attendance".
  */
 export interface Attendance {
-  id: string
-  name: string
-  employee: string | Employee
-  type: 'work' | 'lunch' | 'overtime'
-  direction: 'in' | 'out'
-  dateTime: string
+  id: string;
+  name: string;
+  employee: string | Employee;
+  type: 'work' | 'lunch' | 'overtime';
+  direction: 'in' | 'out';
+  dateTime: string;
+  submittedAt?: string | null;
   location: {
-    latitude: number
-    longitude: number
-  }
-  photo: string | AttendanceProof
-  updatedAt: string
-  createdAt: string
+    latitude: number;
+    longitude: number;
+  };
+  deviceLocation?: {
+    latitude?: number | null;
+    longitude?: number | null;
+  };
+  photo: string | AttendanceProof;
+  teamMembers?: (string | Employee)[] | null;
+  loggedBy?: (string | null) | Employee;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "employees".
  */
 export interface Employee {
-  id: string
-  employeeCode?: string | null
-  firstName: string
-  middleName?: string | null
-  lastName: string
-  siteLocation?: (string | null) | SiteLocation
+  id: string;
+  employeeCode?: string | null;
+  firstName: string;
+  middleName?: string | null;
+  lastName: string;
+  siteLocation?: (string | null) | SiteLocation;
   positions?: {
-    position?: (string | null) | Position
+    position?: (string | null) | Position;
     otherPositions?:
       | {
-          position?: (string | null) | Position
-          id?: string | null
+          position?: (string | null) | Position;
+          id?: string | null;
         }[]
-      | null
-  }
-  status: 'active' | 'inactive'
-  user?: (string | null) | User
-  updatedAt: string
-  createdAt: string
+      | null;
+  };
+  status: 'active' | 'inactive';
+  user?: (string | null) | User;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "site-locations".
  */
 export interface SiteLocation {
-  id: string
-  name: string
-  address?: string | null
-  updatedAt: string
-  createdAt: string
+  id: string;
+  name: string;
+  address?: string | null;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "positions".
  */
 export interface Position {
-  id: string
-  name: string
-  description?: string | null
-  hasTeam?: boolean | null
-  updatedAt: string
-  createdAt: string
+  id: string;
+  name: string;
+  description?: string | null;
+  hasTeam?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "attendance-proofs".
  */
 export interface AttendanceProof {
-  id: string
-  prefix?: string | null
-  updatedAt: string
-  createdAt: string
-  url?: string | null
-  thumbnailURL?: string | null
-  filename?: string | null
-  mimeType?: string | null
-  filesize?: number | null
-  width?: number | null
-  height?: number | null
-  focalX?: number | null
-  focalY?: number | null
+  id: string;
+  prefix?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "user-preferences".
  */
 export interface UserPreference {
-  id: string
-  userId: string | User
-  sidenavState?: ('expanded' | 'collapsed') | null
-  updatedAt: string
-  createdAt: string
+  id: string;
+  userId: string | User;
+  sidenavState?: ('expanded' | 'collapsed') | null;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "vehicles".
  */
 export interface Vehicle {
-  id: string
-  name: string
-  amount?: number | null
-  updatedAt: string
-  createdAt: string
+  id: string;
+  name: string;
+  amount?: number | null;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "equipment".
  */
 export interface Equipment {
-  id: string
-  name: string
-  description?: string | null
-  unitPrice: number
-  images?: (string | EquipmentMedia)[] | null
-  updatedAt: string
-  createdAt: string
+  id: string;
+  name: string;
+  description?: string | null;
+  unitPrice: number;
+  images?: (string | EquipmentMedia)[] | null;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "equipment-media".
  */
 export interface EquipmentMedia {
-  id: string
-  createdBy?: (string | null) | User
-  prefix?: string | null
-  updatedAt: string
-  createdAt: string
-  url?: string | null
-  thumbnailURL?: string | null
-  filename?: string | null
-  mimeType?: string | null
-  filesize?: number | null
-  width?: number | null
-  height?: number | null
-  focalX?: number | null
-  focalY?: number | null
+  id: string;
+  createdBy?: (string | null) | User;
+  prefix?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "weight-bills".
  */
 export interface WeightBill {
-  id: string
-  weightBillNumber?: number | null
-  date?: string | null
-  customerName?: string | null
-  vehicle?: (string | null) | Vehicle
-  amount?: number | null
-  paymentStatus?: ('PAID' | 'CANCELLED') | null
-  proofOfReceipt?: (string | null) | WeightBillReceipt
-  isVerified?: boolean | null
-  submittedBy?: (string | null) | User
-  verifiedBy?: (string | null) | User
-  createdBy?: (string | null) | User
-  updatedBy?: (string | null) | User
-  updatedAt: string
-  createdAt: string
+  id: string;
+  weightBillNumber?: number | null;
+  date?: string | null;
+  customerName?: string | null;
+  vehicle?: (string | null) | Vehicle;
+  amount?: number | null;
+  paymentStatus?: ('PAID' | 'CANCELLED') | null;
+  proofOfReceipt?: (string | null) | WeightBillReceipt;
+  isVerified?: boolean | null;
+  submittedBy?: (string | null) | User;
+  verifiedBy?: (string | null) | User;
+  createdBy?: (string | null) | User;
+  updatedBy?: (string | null) | User;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "weight-bill-receipts".
  */
 export interface WeightBillReceipt {
-  id: string
-  createdBy?: (string | null) | User
-  prefix?: string | null
-  updatedAt: string
-  createdAt: string
-  url?: string | null
-  thumbnailURL?: string | null
-  filename?: string | null
-  mimeType?: string | null
-  filesize?: number | null
-  width?: number | null
-  height?: number | null
-  focalX?: number | null
-  focalY?: number | null
+  id: string;
+  createdBy?: (string | null) | User;
+  prefix?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "banks".
  */
 export interface Bank {
-  id: string
-  code: string
-  name: string
-  shortName?: string | null
-  updatedAt: string
-  createdAt: string
+  id: string;
+  code: string;
+  name: string;
+  shortName?: string | null;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "transaction-purposes".
  */
 export interface TransactionPurpose {
-  id: string
-  name: string
-  updatedAt: string
-  createdAt: string
+  id: string;
+  name: string;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "transactions".
  */
 export interface Transaction {
-  id: string
-  transactionDate?: string | null
-  description?: string | null
-  transactionPurpose?: (string | null) | TransactionPurpose
-  client?: (string | null) | Client
-  project?: (string | null) | Project
-  particulars?: string | null
-  transactionType: 'debit' | 'credit'
-  applyToBalance?: boolean | null
-  sourceAccount?: (string | null) | Bank
-  destinationAccount?: (string | null) | Bank
-  from?: string | null
-  to?: string | null
-  referenceNumber?: string | null
-  amount: number
-  transactionFee: number
-  subCurrencyAmount?: number | null
-  subCurrencyTransactionFee?: number | null
+  id: string;
+  transactionDate?: string | null;
+  description?: string | null;
+  transactionPurpose?: (string | null) | TransactionPurpose;
+  client?: (string | null) | Client;
+  project?: (string | null) | Project;
+  particulars?: string | null;
+  transactionType: 'debit' | 'credit';
+  applyToBalance?: boolean | null;
+  sourceAccount?: (string | null) | Bank;
+  destinationAccount?: (string | null) | Bank;
+  from?: string | null;
+  to?: string | null;
+  referenceNumber?: string | null;
+  amount: number;
+  transactionFee: number;
+  subCurrencyAmount?: number | null;
+  subCurrencyTransactionFee?: number | null;
   /**
    * Auto-computed from From and Source Bank fields
    */
-  sender?: string | null
+  sender?: string | null;
   /**
    * Auto-computed from To and Destination Bank fields
    */
-  receiver?: string | null
+  receiver?: string | null;
   /**
    * Auto-computed from Amount + Transaction Fee
    */
-  totalAmount?: number | null
-  transactionStatus: 'completed' | 'failed'
-  receiptImage?: (string | null) | TransactionReceipt
-  rawOcrText?: string | null
+  totalAmount?: number | null;
+  transactionStatus: 'completed' | 'failed';
+  receiptImage?: (string | null) | TransactionReceipt;
+  rawOcrText?: string | null;
   aiExtractedJson?:
     | {
-        [k: string]: unknown
+        [k: string]: unknown;
       }
     | unknown[]
     | string
     | number
     | boolean
-    | null
-  extractionConfidence?: number | null
-  isAiGenerated?: boolean | null
-  isUserEdited?: boolean | null
-  uploadedAt?: string | null
+    | null;
+  extractionConfidence?: number | null;
+  isAiGenerated?: boolean | null;
+  isUserEdited?: boolean | null;
+  uploadedAt?: string | null;
   /**
    * Checked when reference number is generated automatically.
    */
-  isAutoGenerated?: boolean | null
+  isAutoGenerated?: boolean | null;
   /**
    * Parent transaction for fund allocation purposes
    */
-  parentTransaction?: (string | null) | Transaction
-  createdBy?: (string | null) | User
-  updatedBy?: (string | null) | User
-  lastUpdated?: string | null
-  updatedAt: string
-  createdAt: string
+  parentTransaction?: (string | null) | Transaction;
+  createdBy?: (string | null) | User;
+  updatedBy?: (string | null) | User;
+  lastUpdated?: string | null;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "transaction-receipts".
  */
 export interface TransactionReceipt {
-  id: string
-  createdBy?: (string | null) | User
-  prefix?: string | null
-  updatedAt: string
-  createdAt: string
-  url?: string | null
-  thumbnailURL?: string | null
-  filename?: string | null
-  mimeType?: string | null
-  filesize?: number | null
-  width?: number | null
-  height?: number | null
-  focalX?: number | null
-  focalY?: number | null
+  id: string;
+  createdBy?: (string | null) | User;
+  prefix?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "shared-report-links".
  */
 export interface SharedReportLink {
-  id: string
-  token: string
-  client?: (string | null) | Client
-  sharedBy: string | User
+  id: string;
+  token: string;
+  client?: (string | null) | Client;
+  sharedBy: string | User;
   /**
    * Saved URL query snapshot used for rendering the shared report.
    */
-  snapshotQuery?: string | null
-  expiresAt?: string | null
-  isRevoked?: boolean | null
-  lastAccessedAt?: string | null
-  updatedAt: string
-  createdAt: string
+  snapshotQuery?: string | null;
+  expiresAt?: string | null;
+  isRevoked?: boolean | null;
+  lastAccessedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "user-configurations".
  */
 export interface UserConfiguration {
-  id: string
-  user: string | User
+  id: string;
+  user: string | User;
   transactionsConfig?: {
     /**
      * Select which transaction fields should appear in the table.
@@ -696,7 +699,7 @@ export interface UserConfiguration {
           | 'lastUpdated'
           | 'updatedAt'
         )[]
-      | null
+      | null;
     /**
      * Select which transaction fields should appear in preview tables.
      */
@@ -731,84 +734,84 @@ export interface UserConfiguration {
           | 'lastUpdated'
           | 'updatedAt'
         )[]
-      | null
-  }
-  updatedAt: string
-  createdAt: string
+      | null;
+  };
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "quotes".
  */
 export interface Quote {
-  id: string
-  name: string
-  clientName?: string | null
-  clientEmail?: string | null
-  date?: string | null
-  logo?: (string | null) | Media
+  id: string;
+  name: string;
+  clientName?: string | null;
+  clientEmail?: string | null;
+  date?: string | null;
+  logo?: (string | null) | Media;
   items?:
     | {
-        equipmentId?: (string | null) | Equipment
-        name: string
-        description?: string | null
-        unitPrice: number
-        quantity: number
-        images?: (string | EquipmentMedia)[] | null
-        id?: string | null
+        equipmentId?: (string | null) | Equipment;
+        name: string;
+        description?: string | null;
+        unitPrice: number;
+        quantity: number;
+        images?: (string | EquipmentMedia)[] | null;
+        id?: string | null;
       }[]
-    | null
-  isShared?: boolean | null
+    | null;
+  isShared?: boolean | null;
   /**
    * Auto-generated. Manage via the app Share button.
    */
-  shareToken?: string | null
-  shareExpiresAt?: string | null
-  createdBy?: (string | null) | User
-  updatedBy?: (string | null) | User
-  updatedAt: string
-  createdAt: string
+  shareToken?: string | null;
+  shareExpiresAt?: string | null;
+  createdBy?: (string | null) | User;
+  updatedBy?: (string | null) | User;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "media".
  */
 export interface Media {
-  id: string
-  createdBy?: (string | null) | User
-  text?: string | null
-  prefix?: string | null
-  updatedAt: string
-  createdAt: string
-  url?: string | null
-  thumbnailURL?: string | null
-  filename?: string | null
-  mimeType?: string | null
-  filesize?: number | null
-  width?: number | null
-  height?: number | null
-  focalX?: number | null
-  focalY?: number | null
+  id: string;
+  createdBy?: (string | null) | User;
+  text?: string | null;
+  prefix?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "session-uploads".
  */
 export interface SessionUpload {
-  id: string
-  userId: string | User
-  documentType: 'weight-bill'
+  id: string;
+  userId: string | User;
+  documentType: 'weight-bill';
   uploads?:
     | {
-        fileName?: string | null
-        media: string | WeightBillReceipt
-        savedStatus?: ('unsaved' | 'saved' | 'verified') | null
-        id?: string | null
+        fileName?: string | null;
+        media: string | WeightBillReceipt;
+        savedStatus?: ('unsaved' | 'saved' | 'verified') | null;
+        id?: string | null;
       }[]
-    | null
-  createdBy?: (string | null) | User
-  updatedAt: string
-  createdAt: string
+    | null;
+  createdBy?: (string | null) | User;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * Configure third-party API integrations used by system records.
@@ -817,836 +820,845 @@ export interface SessionUpload {
  * via the `definition` "api-connections".
  */
 export interface ApiConnection {
-  id: string
-  sourceType: 'weight-bills'
-  serviceType: 'google-sheets'
-  googleOAuthConnect?: string | null
-  googleAccountEmail?: string | null
-  googleOAuthConnected?: boolean | null
-  googleOAuthAccessToken?: string | null
-  googleOAuthRefreshToken?: string | null
-  googleOAuthExpiresAt?: string | null
+  id: string;
+  sourceType: 'weight-bills';
+  serviceType: 'google-sheets';
+  googleOAuthConnect?: string | null;
+  googleAccountEmail?: string | null;
+  googleOAuthConnected?: boolean | null;
+  googleOAuthAccessToken?: string | null;
+  googleOAuthRefreshToken?: string | null;
+  googleOAuthExpiresAt?: string | null;
   /**
    * The file location identifier from the Google Sheet URL.
    */
-  spreadsheetId?: string | null
-  sheetName?: string | null
-  isEnabled?: boolean | null
-  createdBy?: (string | null) | User
-  updatedBy?: (string | null) | User
-  updatedAt: string
-  createdAt: string
+  spreadsheetId?: string | null;
+  sheetName?: string | null;
+  isEnabled?: boolean | null;
+  createdBy?: (string | null) | User;
+  updatedBy?: (string | null) | User;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "accounts".
  */
 export interface Account {
-  id: string
-  userId?: (string | null) | User
-  providerId: string
-  accessToken: string
-  idToken: string
-  scope?: string | null
-  accessTokenExpiresAt: string
-  createdAt: string
-  updatedAt: string
+  id: string;
+  userId?: (string | null) | User;
+  providerId: string;
+  accessToken: string;
+  idToken: string;
+  scope?: string | null;
+  accessTokenExpiresAt: string;
+  createdAt: string;
+  updatedAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "sessions".
  */
 export interface Session {
-  id: string
-  userId?: (string | null) | User
-  token: string
-  expiresAt: string
-  ipAddress?: string | null
-  userAgent?: string | null
-  updatedAt: string
-  createdAt: string
+  id: string;
+  userId?: (string | null) | User;
+  token: string;
+  expiresAt: string;
+  ipAddress?: string | null;
+  userAgent?: string | null;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
-  id: string
-  key: string
+  id: string;
+  key: string;
   data:
     | {
-        [k: string]: unknown
+        [k: string]: unknown;
       }
     | unknown[]
     | string
     | number
     | boolean
-    | null
+    | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-locked-documents".
  */
 export interface PayloadLockedDocument {
-  id: string
+  id: string;
   document?:
     | ({
-        relationTo: 'users'
-        value: string | User
+        relationTo: 'users';
+        value: string | User;
       } | null)
     | ({
-        relationTo: 'pages'
-        value: string | Page
+        relationTo: 'pages';
+        value: string | Page;
       } | null)
     | ({
-        relationTo: 'posts'
-        value: string | Post
+        relationTo: 'posts';
+        value: string | Post;
       } | null)
     | ({
-        relationTo: 'clients'
-        value: string | Client
+        relationTo: 'clients';
+        value: string | Client;
       } | null)
     | ({
-        relationTo: 'projects'
-        value: string | Project
+        relationTo: 'projects';
+        value: string | Project;
       } | null)
     | ({
-        relationTo: 'attendance'
-        value: string | Attendance
+        relationTo: 'attendance';
+        value: string | Attendance;
       } | null)
     | ({
-        relationTo: 'attendance-proofs'
-        value: string | AttendanceProof
+        relationTo: 'attendance-proofs';
+        value: string | AttendanceProof;
       } | null)
     | ({
-        relationTo: 'employees'
-        value: string | Employee
+        relationTo: 'employees';
+        value: string | Employee;
       } | null)
     | ({
-        relationTo: 'positions'
-        value: string | Position
+        relationTo: 'positions';
+        value: string | Position;
       } | null)
     | ({
-        relationTo: 'site-locations'
-        value: string | SiteLocation
+        relationTo: 'site-locations';
+        value: string | SiteLocation;
       } | null)
     | ({
-        relationTo: 'user-preferences'
-        value: string | UserPreference
+        relationTo: 'user-preferences';
+        value: string | UserPreference;
       } | null)
     | ({
-        relationTo: 'vehicles'
-        value: string | Vehicle
+        relationTo: 'vehicles';
+        value: string | Vehicle;
       } | null)
     | ({
-        relationTo: 'equipment'
-        value: string | Equipment
+        relationTo: 'equipment';
+        value: string | Equipment;
       } | null)
     | ({
-        relationTo: 'equipment-media'
-        value: string | EquipmentMedia
+        relationTo: 'equipment-media';
+        value: string | EquipmentMedia;
       } | null)
     | ({
-        relationTo: 'weight-bills'
-        value: string | WeightBill
+        relationTo: 'weight-bills';
+        value: string | WeightBill;
       } | null)
     | ({
-        relationTo: 'banks'
-        value: string | Bank
+        relationTo: 'banks';
+        value: string | Bank;
       } | null)
     | ({
-        relationTo: 'transaction-purposes'
-        value: string | TransactionPurpose
+        relationTo: 'transaction-purposes';
+        value: string | TransactionPurpose;
       } | null)
     | ({
-        relationTo: 'transactions'
-        value: string | Transaction
+        relationTo: 'transactions';
+        value: string | Transaction;
       } | null)
     | ({
-        relationTo: 'transaction-receipts'
-        value: string | TransactionReceipt
+        relationTo: 'transaction-receipts';
+        value: string | TransactionReceipt;
       } | null)
     | ({
-        relationTo: 'shared-report-links'
-        value: string | SharedReportLink
+        relationTo: 'shared-report-links';
+        value: string | SharedReportLink;
       } | null)
     | ({
-        relationTo: 'user-configurations'
-        value: string | UserConfiguration
+        relationTo: 'user-configurations';
+        value: string | UserConfiguration;
       } | null)
     | ({
-        relationTo: 'quotes'
-        value: string | Quote
+        relationTo: 'quotes';
+        value: string | Quote;
       } | null)
     | ({
-        relationTo: 'weight-bill-receipts'
-        value: string | WeightBillReceipt
+        relationTo: 'weight-bill-receipts';
+        value: string | WeightBillReceipt;
       } | null)
     | ({
-        relationTo: 'session-uploads'
-        value: string | SessionUpload
+        relationTo: 'session-uploads';
+        value: string | SessionUpload;
       } | null)
     | ({
-        relationTo: 'api-connections'
-        value: string | ApiConnection
+        relationTo: 'api-connections';
+        value: string | ApiConnection;
       } | null)
     | ({
-        relationTo: 'user-roles'
-        value: string | UserRole
+        relationTo: 'user-roles';
+        value: string | UserRole;
       } | null)
     | ({
-        relationTo: 'media'
-        value: string | Media
+        relationTo: 'media';
+        value: string | Media;
       } | null)
     | ({
-        relationTo: 'accounts'
-        value: string | Account
+        relationTo: 'accounts';
+        value: string | Account;
       } | null)
     | ({
-        relationTo: 'sessions'
-        value: string | Session
-      } | null)
-  globalSlug?: string | null
+        relationTo: 'sessions';
+        value: string | Session;
+      } | null);
+  globalSlug?: string | null;
   user: {
-    relationTo: 'users'
-    value: string | User
-  }
-  updatedAt: string
-  createdAt: string
+    relationTo: 'users';
+    value: string | User;
+  };
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-preferences".
  */
 export interface PayloadPreference {
-  id: string
+  id: string;
   user: {
-    relationTo: 'users'
-    value: string | User
-  }
-  key?: string | null
+    relationTo: 'users';
+    value: string | User;
+  };
+  key?: string | null;
   value?:
     | {
-        [k: string]: unknown
+        [k: string]: unknown;
       }
     | unknown[]
     | string
     | number
     | boolean
-    | null
-  updatedAt: string
-  createdAt: string
+    | null;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-migrations".
  */
 export interface PayloadMigration {
-  id: string
-  name?: string | null
-  batch?: number | null
-  updatedAt: string
-  createdAt: string
+  id: string;
+  name?: string | null;
+  batch?: number | null;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users_select".
  */
 export interface UsersSelect<T extends boolean = true> {
-  userRoles?: T
-  name?: T
-  image?: T
-  firstName?: T
-  middleName?: T
-  lastName?: T
+  userRoles?: T;
+  name?: T;
+  image?: T;
+  firstName?: T;
+  middleName?: T;
+  lastName?: T;
   providers?:
     | T
     | {
         google?:
           | T
           | {
-              id?: T
-              email?: T
-              linkedAt?: T
-            }
-      }
-  isFirstSystemUser?: T
-  isSystemAccount?: T
-  isEmailVerified?: T
-  isFresh?: T
-  updatedAt?: T
-  createdAt?: T
-  email?: T
-  resetPasswordToken?: T
-  resetPasswordExpiration?: T
-  salt?: T
-  hash?: T
-  loginAttempts?: T
-  lockUntil?: T
+              id?: T;
+              email?: T;
+              linkedAt?: T;
+            };
+      };
+  isFirstSystemUser?: T;
+  isSystemAccount?: T;
+  isEmailVerified?: T;
+  isFresh?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  email?: T;
+  resetPasswordToken?: T;
+  resetPasswordExpiration?: T;
+  salt?: T;
+  hash?: T;
+  loginAttempts?: T;
+  lockUntil?: T;
   sessions?:
     | T
     | {
-        id?: T
-        createdAt?: T
-        expiresAt?: T
-      }
+        id?: T;
+        createdAt?: T;
+        expiresAt?: T;
+      };
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "pages_select".
  */
 export interface PagesSelect<T extends boolean = true> {
-  allowPublicRead?: T
-  createdBy?: T
-  updatedBy?: T
-  title?: T
-  slug?: T
-  slugLock?: T
-  parent?: T
+  allowPublicRead?: T;
+  createdBy?: T;
+  updatedBy?: T;
+  title?: T;
+  slug?: T;
+  slugLock?: T;
+  parent?: T;
   breadcrumbs?:
     | T
     | {
-        doc?: T
-        url?: T
-        label?: T
-        id?: T
-      }
-  updatedAt?: T
-  createdAt?: T
-  _status?: T
+        doc?: T;
+        url?: T;
+        label?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "posts_select".
  */
 export interface PostsSelect<T extends boolean = true> {
-  title?: T
-  content?: T
-  slug?: T
-  slugLock?: T
-  createdBy?: T
-  updatedBy?: T
-  updatedAt?: T
-  createdAt?: T
-  _status?: T
+  title?: T;
+  content?: T;
+  slug?: T;
+  slugLock?: T;
+  createdBy?: T;
+  updatedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "clients_select".
  */
 export interface ClientsSelect<T extends boolean = true> {
-  name?: T
-  updatedAt?: T
-  createdAt?: T
+  name?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "projects_select".
  */
 export interface ProjectsSelect<T extends boolean = true> {
-  name?: T
-  client?: T
-  type?: T
-  currency?: T
-  subCurrency?: T
-  contractPrice?: T
-  paid?: T
-  paidCalculationVersion?: T
-  remainingBalance?: T
-  updatedAt?: T
-  createdAt?: T
+  name?: T;
+  client?: T;
+  type?: T;
+  currency?: T;
+  subCurrency?: T;
+  contractPrice?: T;
+  paid?: T;
+  paidCalculationVersion?: T;
+  remainingBalance?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "attendance_select".
  */
 export interface AttendanceSelect<T extends boolean = true> {
-  name?: T
-  employee?: T
-  type?: T
-  direction?: T
-  dateTime?: T
+  name?: T;
+  employee?: T;
+  type?: T;
+  direction?: T;
+  dateTime?: T;
+  submittedAt?: T;
   location?:
     | T
     | {
-        latitude?: T
-        longitude?: T
-      }
-  photo?: T
-  updatedAt?: T
-  createdAt?: T
+        latitude?: T;
+        longitude?: T;
+      };
+  deviceLocation?:
+    | T
+    | {
+        latitude?: T;
+        longitude?: T;
+      };
+  photo?: T;
+  teamMembers?: T;
+  loggedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "attendance-proofs_select".
  */
 export interface AttendanceProofsSelect<T extends boolean = true> {
-  prefix?: T
-  updatedAt?: T
-  createdAt?: T
-  url?: T
-  thumbnailURL?: T
-  filename?: T
-  mimeType?: T
-  filesize?: T
-  width?: T
-  height?: T
-  focalX?: T
-  focalY?: T
+  prefix?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+  focalX?: T;
+  focalY?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "employees_select".
  */
 export interface EmployeesSelect<T extends boolean = true> {
-  employeeCode?: T
-  firstName?: T
-  middleName?: T
-  lastName?: T
-  siteLocation?: T
+  employeeCode?: T;
+  firstName?: T;
+  middleName?: T;
+  lastName?: T;
+  siteLocation?: T;
   positions?:
     | T
     | {
-        position?: T
+        position?: T;
         otherPositions?:
           | T
           | {
-              position?: T
-              id?: T
-            }
-      }
-  status?: T
-  user?: T
-  updatedAt?: T
-  createdAt?: T
+              position?: T;
+              id?: T;
+            };
+      };
+  status?: T;
+  user?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "positions_select".
  */
 export interface PositionsSelect<T extends boolean = true> {
-  name?: T
-  description?: T
-  hasTeam?: T
-  updatedAt?: T
-  createdAt?: T
+  name?: T;
+  description?: T;
+  hasTeam?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "site-locations_select".
  */
 export interface SiteLocationsSelect<T extends boolean = true> {
-  name?: T
-  address?: T
-  updatedAt?: T
-  createdAt?: T
+  name?: T;
+  address?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "user-preferences_select".
  */
 export interface UserPreferencesSelect<T extends boolean = true> {
-  userId?: T
-  sidenavState?: T
-  updatedAt?: T
-  createdAt?: T
+  userId?: T;
+  sidenavState?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "vehicles_select".
  */
 export interface VehiclesSelect<T extends boolean = true> {
-  name?: T
-  amount?: T
-  updatedAt?: T
-  createdAt?: T
+  name?: T;
+  amount?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "equipment_select".
  */
 export interface EquipmentSelect<T extends boolean = true> {
-  name?: T
-  description?: T
-  unitPrice?: T
-  images?: T
-  updatedAt?: T
-  createdAt?: T
+  name?: T;
+  description?: T;
+  unitPrice?: T;
+  images?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "equipment-media_select".
  */
 export interface EquipmentMediaSelect<T extends boolean = true> {
-  createdBy?: T
-  prefix?: T
-  updatedAt?: T
-  createdAt?: T
-  url?: T
-  thumbnailURL?: T
-  filename?: T
-  mimeType?: T
-  filesize?: T
-  width?: T
-  height?: T
-  focalX?: T
-  focalY?: T
+  createdBy?: T;
+  prefix?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+  focalX?: T;
+  focalY?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "weight-bills_select".
  */
 export interface WeightBillsSelect<T extends boolean = true> {
-  weightBillNumber?: T
-  date?: T
-  customerName?: T
-  vehicle?: T
-  amount?: T
-  paymentStatus?: T
-  proofOfReceipt?: T
-  isVerified?: T
-  submittedBy?: T
-  verifiedBy?: T
-  createdBy?: T
-  updatedBy?: T
-  updatedAt?: T
-  createdAt?: T
+  weightBillNumber?: T;
+  date?: T;
+  customerName?: T;
+  vehicle?: T;
+  amount?: T;
+  paymentStatus?: T;
+  proofOfReceipt?: T;
+  isVerified?: T;
+  submittedBy?: T;
+  verifiedBy?: T;
+  createdBy?: T;
+  updatedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "banks_select".
  */
 export interface BanksSelect<T extends boolean = true> {
-  code?: T
-  name?: T
-  shortName?: T
-  updatedAt?: T
-  createdAt?: T
+  code?: T;
+  name?: T;
+  shortName?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "transaction-purposes_select".
  */
 export interface TransactionPurposesSelect<T extends boolean = true> {
-  name?: T
-  updatedAt?: T
-  createdAt?: T
+  name?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "transactions_select".
  */
 export interface TransactionsSelect<T extends boolean = true> {
-  transactionDate?: T
-  description?: T
-  transactionPurpose?: T
-  client?: T
-  project?: T
-  particulars?: T
-  transactionType?: T
-  applyToBalance?: T
-  sourceAccount?: T
-  destinationAccount?: T
-  from?: T
-  to?: T
-  referenceNumber?: T
-  amount?: T
-  transactionFee?: T
-  subCurrencyAmount?: T
-  subCurrencyTransactionFee?: T
-  sender?: T
-  receiver?: T
-  totalAmount?: T
-  transactionStatus?: T
-  receiptImage?: T
-  rawOcrText?: T
-  aiExtractedJson?: T
-  extractionConfidence?: T
-  isAiGenerated?: T
-  isUserEdited?: T
-  uploadedAt?: T
-  isAutoGenerated?: T
-  parentTransaction?: T
-  createdBy?: T
-  updatedBy?: T
-  lastUpdated?: T
-  updatedAt?: T
-  createdAt?: T
+  transactionDate?: T;
+  description?: T;
+  transactionPurpose?: T;
+  client?: T;
+  project?: T;
+  particulars?: T;
+  transactionType?: T;
+  applyToBalance?: T;
+  sourceAccount?: T;
+  destinationAccount?: T;
+  from?: T;
+  to?: T;
+  referenceNumber?: T;
+  amount?: T;
+  transactionFee?: T;
+  subCurrencyAmount?: T;
+  subCurrencyTransactionFee?: T;
+  sender?: T;
+  receiver?: T;
+  totalAmount?: T;
+  transactionStatus?: T;
+  receiptImage?: T;
+  rawOcrText?: T;
+  aiExtractedJson?: T;
+  extractionConfidence?: T;
+  isAiGenerated?: T;
+  isUserEdited?: T;
+  uploadedAt?: T;
+  isAutoGenerated?: T;
+  parentTransaction?: T;
+  createdBy?: T;
+  updatedBy?: T;
+  lastUpdated?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "transaction-receipts_select".
  */
 export interface TransactionReceiptsSelect<T extends boolean = true> {
-  createdBy?: T
-  prefix?: T
-  updatedAt?: T
-  createdAt?: T
-  url?: T
-  thumbnailURL?: T
-  filename?: T
-  mimeType?: T
-  filesize?: T
-  width?: T
-  height?: T
-  focalX?: T
-  focalY?: T
+  createdBy?: T;
+  prefix?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+  focalX?: T;
+  focalY?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "shared-report-links_select".
  */
 export interface SharedReportLinksSelect<T extends boolean = true> {
-  token?: T
-  client?: T
-  sharedBy?: T
-  snapshotQuery?: T
-  expiresAt?: T
-  isRevoked?: T
-  lastAccessedAt?: T
-  updatedAt?: T
-  createdAt?: T
+  token?: T;
+  client?: T;
+  sharedBy?: T;
+  snapshotQuery?: T;
+  expiresAt?: T;
+  isRevoked?: T;
+  lastAccessedAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "user-configurations_select".
  */
 export interface UserConfigurationsSelect<T extends boolean = true> {
-  user?: T
+  user?: T;
   transactionsConfig?:
     | T
     | {
-        tableColumns?: T
-        previewTableColumns?: T
-      }
-  updatedAt?: T
-  createdAt?: T
+        tableColumns?: T;
+        previewTableColumns?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "quotes_select".
  */
 export interface QuotesSelect<T extends boolean = true> {
-  name?: T
-  clientName?: T
-  clientEmail?: T
-  date?: T
-  logo?: T
+  name?: T;
+  clientName?: T;
+  clientEmail?: T;
+  date?: T;
+  logo?: T;
   items?:
     | T
     | {
-        equipmentId?: T
-        name?: T
-        description?: T
-        unitPrice?: T
-        quantity?: T
-        images?: T
-        id?: T
-      }
-  isShared?: T
-  shareToken?: T
-  shareExpiresAt?: T
-  createdBy?: T
-  updatedBy?: T
-  updatedAt?: T
-  createdAt?: T
+        equipmentId?: T;
+        name?: T;
+        description?: T;
+        unitPrice?: T;
+        quantity?: T;
+        images?: T;
+        id?: T;
+      };
+  isShared?: T;
+  shareToken?: T;
+  shareExpiresAt?: T;
+  createdBy?: T;
+  updatedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "weight-bill-receipts_select".
  */
 export interface WeightBillReceiptsSelect<T extends boolean = true> {
-  createdBy?: T
-  prefix?: T
-  updatedAt?: T
-  createdAt?: T
-  url?: T
-  thumbnailURL?: T
-  filename?: T
-  mimeType?: T
-  filesize?: T
-  width?: T
-  height?: T
-  focalX?: T
-  focalY?: T
+  createdBy?: T;
+  prefix?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+  focalX?: T;
+  focalY?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "session-uploads_select".
  */
 export interface SessionUploadsSelect<T extends boolean = true> {
-  userId?: T
-  documentType?: T
+  userId?: T;
+  documentType?: T;
   uploads?:
     | T
     | {
-        fileName?: T
-        media?: T
-        savedStatus?: T
-        id?: T
-      }
-  createdBy?: T
-  updatedAt?: T
-  createdAt?: T
+        fileName?: T;
+        media?: T;
+        savedStatus?: T;
+        id?: T;
+      };
+  createdBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "api-connections_select".
  */
 export interface ApiConnectionsSelect<T extends boolean = true> {
-  sourceType?: T
-  serviceType?: T
-  googleOAuthConnect?: T
-  googleAccountEmail?: T
-  googleOAuthConnected?: T
-  googleOAuthAccessToken?: T
-  googleOAuthRefreshToken?: T
-  googleOAuthExpiresAt?: T
-  spreadsheetId?: T
-  sheetName?: T
-  isEnabled?: T
-  createdBy?: T
-  updatedBy?: T
-  updatedAt?: T
-  createdAt?: T
+  sourceType?: T;
+  serviceType?: T;
+  googleOAuthConnect?: T;
+  googleAccountEmail?: T;
+  googleOAuthConnected?: T;
+  googleOAuthAccessToken?: T;
+  googleOAuthRefreshToken?: T;
+  googleOAuthExpiresAt?: T;
+  spreadsheetId?: T;
+  sheetName?: T;
+  isEnabled?: T;
+  createdBy?: T;
+  updatedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "user-roles_select".
  */
 export interface UserRolesSelect<T extends boolean = true> {
-  createdBy?: T
-  updatedBy?: T
-  label?: T
-  roleType?: T
+  createdBy?: T;
+  updatedBy?: T;
+  label?: T;
+  roleType?: T;
   permissions?:
     | T
     | {
-        collectionSlug?: T
-        access?: T
-        id?: T
-      }
+        collectionSlug?: T;
+        access?: T;
+        id?: T;
+      };
   groupedPermissions?:
     | T
     | {
-        group?: T
-        collections?: T
-        access?: T
-        id?: T
-      }
-  isSystemRole?: T
-  selectedFeatures?: T
-  roleDescription?: T
-  updatedAt?: T
-  createdAt?: T
+        group?: T;
+        collections?: T;
+        access?: T;
+        id?: T;
+      };
+  isSystemRole?: T;
+  selectedFeatures?: T;
+  roleDescription?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "media_select".
  */
 export interface MediaSelect<T extends boolean = true> {
-  createdBy?: T
-  text?: T
-  prefix?: T
-  updatedAt?: T
-  createdAt?: T
-  url?: T
-  thumbnailURL?: T
-  filename?: T
-  mimeType?: T
-  filesize?: T
-  width?: T
-  height?: T
-  focalX?: T
-  focalY?: T
+  createdBy?: T;
+  text?: T;
+  prefix?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+  focalX?: T;
+  focalY?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "accounts_select".
  */
 export interface AccountsSelect<T extends boolean = true> {
-  userId?: T
-  providerId?: T
-  accessToken?: T
-  idToken?: T
-  scope?: T
-  accessTokenExpiresAt?: T
-  createdAt?: T
-  updatedAt?: T
+  userId?: T;
+  providerId?: T;
+  accessToken?: T;
+  idToken?: T;
+  scope?: T;
+  accessTokenExpiresAt?: T;
+  createdAt?: T;
+  updatedAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "sessions_select".
  */
 export interface SessionsSelect<T extends boolean = true> {
-  userId?: T
-  token?: T
-  expiresAt?: T
-  ipAddress?: T
-  userAgent?: T
-  updatedAt?: T
-  createdAt?: T
+  userId?: T;
+  token?: T;
+  expiresAt?: T;
+  ipAddress?: T;
+  userAgent?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv_select".
  */
 export interface PayloadKvSelect<T extends boolean = true> {
-  key?: T
-  data?: T
+  key?: T;
+  data?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-locked-documents_select".
  */
 export interface PayloadLockedDocumentsSelect<T extends boolean = true> {
-  document?: T
-  globalSlug?: T
-  user?: T
-  updatedAt?: T
-  createdAt?: T
+  document?: T;
+  globalSlug?: T;
+  user?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-preferences_select".
  */
 export interface PayloadPreferencesSelect<T extends boolean = true> {
-  user?: T
-  key?: T
-  value?: T
-  updatedAt?: T
-  createdAt?: T
+  user?: T;
+  key?: T;
+  value?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-migrations_select".
  */
 export interface PayloadMigrationsSelect<T extends boolean = true> {
-  name?: T
-  batch?: T
-  updatedAt?: T
-  createdAt?: T
+  name?: T;
+  batch?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "dashboard-customization".
  */
 export interface DashboardCustomization {
-  id: string
+  id: string;
   dashboard?: {
     logo?: {
-      fullSize?: (string | null) | Media
-      icon?: (string | null) | Media
-    }
-  }
+      fullSize?: (string | null) | Media;
+      icon?: (string | null) | Media;
+    };
+  };
   website?: {
     /**
      * This functionality is under development
      */
-    font?: string | null
-  }
-  updatedAt?: string | null
-  createdAt?: string | null
+    font?: string | null;
+  };
+  updatedAt?: string | null;
+  createdAt?: string | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1659,18 +1671,18 @@ export interface DashboardCustomizationSelect<T extends boolean = true> {
         logo?:
           | T
           | {
-              fullSize?: T
-              icon?: T
-            }
-      }
+              fullSize?: T;
+              icon?: T;
+            };
+      };
   website?:
     | T
     | {
-        font?: T
-      }
-  updatedAt?: T
-  createdAt?: T
-  globalType?: T
+        font?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1678,17 +1690,18 @@ export interface DashboardCustomizationSelect<T extends boolean = true> {
  */
 export interface CollectionsWidget {
   data?: {
-    [k: string]: unknown
-  }
-  width: 'full'
+    [k: string]: unknown;
+  };
+  width: 'full';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "auth".
  */
 export interface Auth {
-  [k: string]: unknown
+  [k: string]: unknown;
 }
+
 
 declare module 'payload' {
   export interface GeneratedTypes extends Config {}

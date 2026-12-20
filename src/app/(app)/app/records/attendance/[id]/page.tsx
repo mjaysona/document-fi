@@ -19,7 +19,10 @@ import {
   getAttendanceEntryById,
   type AttendanceType,
 } from '../../../tooling/time-clock/actions'
-import { EmployeeAttendanceHistory } from './EmployeeAttendanceHistory'
+import {
+  EmployeeAttendanceHistory,
+  TeamMembersEntryTile,
+} from './EmployeeAttendanceHistory'
 
 type Props = {
   params: Promise<{
@@ -37,7 +40,13 @@ function formatDateTime(value: string): string {
   const date = new Date(value)
   return Number.isNaN(date.getTime())
     ? '-'
-    : date.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
+    : date.toLocaleString('en-US', {
+        month: '2-digit',
+        day: '2-digit',
+        year: '2-digit',
+        hour: 'numeric',
+        minute: '2-digit',
+      })
 }
 
 function getMapUrl(latitude: number, longitude: number): string {
@@ -58,6 +67,8 @@ export default async function AttendanceDetailPage({ params }: Props) {
 
   const { entry, history } = result.data
   const hasCoordinates = entry.latitude !== null && entry.longitude !== null
+  const hasDeviceCoordinates =
+    entry.deviceLatitude !== null && entry.deviceLongitude !== null
 
   return (
     <Stack gap="md">
@@ -96,6 +107,28 @@ export default async function AttendanceDetailPage({ params }: Props) {
                   </Text>
                 </Box>
 
+                {entry.loggedByName && (
+                  <Box>
+                    <Text size="xs" c="dimmed">
+                      Logged By
+                    </Text>
+                    {entry.loggedByAttendanceId ? (
+                      <Link
+                        href={`/app/records/attendance/${entry.loggedByAttendanceId}`}
+                        style={{ textDecoration: 'none' }}
+                      >
+                        <Anchor component="span" size="sm" fw={500}>
+                          {entry.loggedByName}
+                        </Anchor>
+                      </Link>
+                    ) : (
+                      <Text size="sm" fw={500}>
+                        {entry.loggedByName}
+                      </Text>
+                    )}
+                  </Box>
+                )}
+
                 <Box>
                   <Text size="xs" c="dimmed">
                     Type
@@ -116,7 +149,7 @@ export default async function AttendanceDetailPage({ params }: Props) {
 
                 <Box>
                   <Text size="xs" c="dimmed">
-                    Date/Time
+                    Photo Date/Time
                   </Text>
                   <Text size="sm" fw={500}>
                     {formatDateTime(entry.dateTime)}
@@ -125,7 +158,16 @@ export default async function AttendanceDetailPage({ params }: Props) {
 
                 <Box>
                   <Text size="xs" c="dimmed">
-                    Location
+                    Entry Date/Time
+                  </Text>
+                  <Text size="sm" fw={500}>
+                    {entry.submittedAt ? formatDateTime(entry.submittedAt) : '-'}
+                  </Text>
+                </Box>
+
+                <Box>
+                  <Text size="xs" c="dimmed">
+                    Photo Location
                   </Text>
                   {hasCoordinates ? (
                     <Anchor
@@ -140,13 +182,60 @@ export default async function AttendanceDetailPage({ params }: Props) {
                     <Text size="sm">-</Text>
                   )}
                 </Box>
+
+                <Box>
+                  <Text size="xs" c="dimmed">
+                    Device Location
+                  </Text>
+                  {hasDeviceCoordinates ? (
+                    <Anchor
+                      size="sm"
+                      href={getMapUrl(entry.deviceLatitude!, entry.deviceLongitude!)}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      {entry.deviceLatitude!.toFixed(5)}, {entry.deviceLongitude!.toFixed(5)}
+                    </Anchor>
+                  ) : (
+                    <Text size="sm">-</Text>
+                  )}
+                </Box>
+              </Stack>
+            </Paper>
+
+            {entry.teamMembers.length > 0 && (
+              <TeamMembersEntryTile teamMembers={entry.teamMembers} />
+            )}
+          </Stack>
+        </GridCol>
+
+        <GridCol span={{ base: 12, md: 6 }}>
+          <Stack gap="md">
+            <Paper withBorder p="md" radius="md">
+              <Stack gap="sm">
+                <Text size="xs" c="blue" fw={700} tt="uppercase">
+                  Proof
+                </Text>
+                {entry.photoUrl ? (
+                  <Image
+                    src={entry.photoUrl}
+                    alt={`${entry.name} attendance proof`}
+                    radius="sm"
+                    fit="contain"
+                    mah={600}
+                  />
+                ) : (
+                  <Text size="sm" c="dimmed">
+                    No photo available.
+                  </Text>
+                )}
               </Stack>
             </Paper>
 
             <Paper withBorder p="md" radius="md">
               <Stack gap="sm">
                 <Text size="xs" c="blue" fw={700} tt="uppercase">
-                  Location Map
+                  Photo Location Map
                 </Text>
                 {hasCoordinates ? (
                   <Box
@@ -175,29 +264,6 @@ export default async function AttendanceDetailPage({ params }: Props) {
               </Stack>
             </Paper>
           </Stack>
-        </GridCol>
-
-        <GridCol span={{ base: 12, md: 6 }}>
-          <Paper withBorder p="md" radius="md" h="100%">
-            <Stack gap="sm">
-              <Text size="xs" c="blue" fw={700} tt="uppercase">
-                Proof
-              </Text>
-              {entry.photoUrl ? (
-                <Image
-                  src={entry.photoUrl}
-                  alt={`${entry.name} attendance proof`}
-                  radius="sm"
-                  fit="contain"
-                  mah={600}
-                />
-              ) : (
-                <Text size="sm" c="dimmed">
-                  No photo available.
-                </Text>
-              )}
-            </Stack>
-          </Paper>
         </GridCol>
       </Grid>
 

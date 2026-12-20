@@ -231,6 +231,9 @@ export default function TimeClockPage() {
     setIsSaving(true)
     setError(null)
     setSuccess(null)
+    const deviceLoc = metadata.usedBrowserLocation
+      ? { latitude: metadata.latitude, longitude: metadata.longitude }
+      : await getBrowserLocation()
     const formData = new FormData()
     formData.set('photo', photo)
     formData.set('employee', selectedUserId)
@@ -242,8 +245,13 @@ export default function TimeClockPage() {
     formData.set('type', type)
     formData.set('direction', direction)
     formData.set('dateTime', metadata.dateTime)
+    formData.set('submittedAt', new Date().toISOString())
     formData.set('latitude', String(metadata.latitude))
     formData.set('longitude', String(metadata.longitude))
+    if (deviceLoc && deviceLoc.latitude !== null && deviceLoc.longitude !== null) {
+      formData.set('deviceLatitude', String(deviceLoc.latitude))
+      formData.set('deviceLongitude', String(deviceLoc.longitude))
+    }
 
     const result = await submitAttendance(formData)
     if (!result.success) {
@@ -349,23 +357,18 @@ export default function TimeClockPage() {
                     required
                   />
                   {hasOtherPositions && availablePositions.length > 0 && (
-                    <Stack gap={6}>
-                      <Text size="sm" fw={500}>
-                        Position
-                      </Text>
-                      <SegmentedControl
-                        aria-label="Login position"
-                        color="blue"
-                        autoContrast
-                        data={availablePositions.map((position) => ({
-                          label: position.name,
-                          value: position.id,
-                        }))}
-                        value={selectedPosition?.id ?? ''}
-                        onChange={handlePositionChange}
-                        fullWidth
-                      />
-                    </Stack>
+                    <Select
+                      label="Position"
+                      data={availablePositions.map((position) => ({
+                        label: position.name,
+                        value: position.id,
+                      }))}
+                      value={selectedPosition?.id ?? null}
+                      onChange={(value) => {
+                        if (value) handlePositionChange(value)
+                      }}
+                      allowDeselect={false}
+                    />
                   )}
                   {showTeamMembersField && (
                     <MultiSelect

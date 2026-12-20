@@ -71,6 +71,12 @@ const Attendance: CollectionConfig = {
       required: true,
     },
     {
+      name: 'submittedAt',
+      label: 'Entry Date/Time',
+      type: 'date',
+      admin: { readOnly: true },
+    },
+    {
       name: 'location',
       label: 'Location',
       type: 'group',
@@ -80,11 +86,35 @@ const Attendance: CollectionConfig = {
       ],
     },
     {
+      name: 'deviceLocation',
+      label: 'Device Location',
+      type: 'group',
+      fields: [
+        { name: 'latitude', type: 'number' },
+        { name: 'longitude', type: 'number' },
+      ],
+    },
+    {
       name: 'photo',
       label: 'Photo',
       type: 'upload',
       required: true,
       relationTo: 'attendance-proofs',
+    },
+    {
+      name: 'teamMembers',
+      label: 'Team Members',
+      type: 'relationship',
+      relationTo: 'employees',
+      hasMany: true,
+      admin: { position: 'sidebar', readOnly: true },
+    },
+    {
+      name: 'loggedBy',
+      label: 'Logged By',
+      type: 'relationship',
+      relationTo: 'employees',
+      admin: { position: 'sidebar', readOnly: true },
     },
   ],
   timestamps: true,
