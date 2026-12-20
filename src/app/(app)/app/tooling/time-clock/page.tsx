@@ -9,6 +9,7 @@ import {
   FileButton,
   Group,
   Image,
+  MultiSelect,
   Paper,
   SegmentedControl,
   Select,
@@ -83,6 +84,8 @@ function getMapUrl(latitude: number, longitude: number): string {
 export default function TimeClockPage() {
   const [users, setUsers] = useState<AttendanceUserOption[]>([])
   const [selectedUserId, setSelectedUserId] = useState<string | null>(null)
+  const [selectedPositionId, setSelectedPositionId] = useState<string | null>(null)
+  const [teamEmployeeIds, setTeamEmployeeIds] = useState<string[]>([])
   const [isLoadingUsers, setIsLoadingUsers] = useState(true)
   const [photo, setPhoto] = useState<File | null>(null)
   const [photoUrl, setPhotoUrl] = useState<string | null>(null)
@@ -189,6 +192,30 @@ export default function TimeClockPage() {
     }
   }
 
+  const selectedUser = users.find((user) => user.value === selectedUserId) ?? null
+  const availablePositions = selectedUser?.positions ?? []
+  const hasOtherPositions = Boolean(selectedUser?.hasOtherPositions)
+  const selectedPosition =
+    availablePositions.find((position) => position.id === selectedPositionId) ??
+    availablePositions[0] ??
+    null
+  const showTeamMembersField = Boolean(selectedPosition?.hasTeam)
+
+  const handleUserChange = (value: string | null) => {
+    setSelectedUserId(value)
+    const nextUser = users.find((user) => user.value === value) ?? null
+    setSelectedPositionId(nextUser?.positions[0]?.id ?? null)
+    setTeamEmployeeIds([])
+  }
+
+  const handlePositionChange = (value: string) => {
+    setSelectedPositionId(value)
+    const nextPosition = availablePositions.find((position) => position.id === value)
+    if (!nextPosition?.hasTeam) {
+      setTeamEmployeeIds([])
+    }
+  }
+
   const handleSubmit = async () => {
     if (
       !photo ||
@@ -207,6 +234,11 @@ export default function TimeClockPage() {
     const formData = new FormData()
     formData.set('photo', photo)
     formData.set('employee', selectedUserId)
+    if (showTeamMembersField) {
+      for (const teamEmployeeId of teamEmployeeIds) {
+        formData.append('teamEmployees', teamEmployeeId)
+      }
+    }
     formData.set('type', type)
     formData.set('direction', direction)
     formData.set('dateTime', metadata.dateTime)
@@ -223,6 +255,8 @@ export default function TimeClockPage() {
       setType('work')
       setDirection('in')
       setSelectedUserId(null)
+      setSelectedPositionId(null)
+      setTeamEmployeeIds([])
     }
     setIsSaving(false)
   }
@@ -258,10 +292,7 @@ export default function TimeClockPage() {
                     </Button>
                   )}
                 </FileButton>
-                <FileButton
-                  accept="image/*"
-                  onChange={(file) => void handlePhotoSelected(file)}
-                >
+                <FileButton accept="image/*" onChange={(file) => void handlePhotoSelected(file)}>
                   {(props) => (
                     <Button
                       {...props}
@@ -309,14 +340,47 @@ export default function TimeClockPage() {
                   <Select
                     label="Employee"
                     placeholder={isLoadingUsers ? 'Loading employees…' : 'Select an employee'}
-                    data={users}
+                    data={users.map(({ value, label }) => ({ value, label }))}
                     value={selectedUserId}
-                    onChange={setSelectedUserId}
+                    onChange={handleUserChange}
                     searchable
                     nothingFoundMessage="No employees found"
                     disabled={isLoadingUsers}
                     required
                   />
+                  {hasOtherPositions && availablePositions.length > 0 && (
+                    <Stack gap={6}>
+                      <Text size="sm" fw={500}>
+                        Position
+                      </Text>
+                      <SegmentedControl
+                        aria-label="Login position"
+                        color="blue"
+                        autoContrast
+                        data={availablePositions.map((position) => ({
+                          label: position.name,
+                          value: position.id,
+                        }))}
+                        value={selectedPosition?.id ?? ''}
+                        onChange={handlePositionChange}
+                        fullWidth
+                      />
+                    </Stack>
+                  )}
+                  {showTeamMembersField && (
+                    <MultiSelect
+                      label="Team members"
+                      placeholder="Select employees joining this attendance"
+                      data={users
+                        .filter((user) => user.value !== selectedUserId)
+                        .map(({ value, label }) => ({ value, label }))}
+                      value={teamEmployeeIds}
+                      onChange={setTeamEmployeeIds}
+                      searchable
+                      clearable
+                      nothingFoundMessage="No employees found"
+                    />
+                  )}
                   <SimpleGrid cols={2} spacing="sm">
                     <Select
                       label="Type"
@@ -331,6 +395,8 @@ export default function TimeClockPage() {
                       </Text>
                       <SegmentedControl
                         aria-label="Attendance direction"
+                        color="blue"
+                        autoContrast
                         data={directionOptions}
                         value={direction}
                         onChange={(value) => setDirection(value as AttendanceDirection)}

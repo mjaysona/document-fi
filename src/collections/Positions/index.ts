@@ -25,7 +25,7 @@ const Positions: CollectionConfig = {
   },
   admin: {
     useAsTitle: 'name',
-    defaultColumns: ['name', 'description'],
+    defaultColumns: ['name', 'hasTeam', 'description'],
   },
   fields: [
     {
@@ -39,6 +39,12 @@ const Positions: CollectionConfig = {
       name: 'description',
       label: 'Description',
       type: 'textarea',
+    },
+    {
+      name: 'hasTeam',
+      label: 'Has Team',
+      type: 'checkbox',
+      defaultValue: false,
     },
   ],
   timestamps: true,

@@ -1,4 +1,4 @@
-import type { Access, CollectionConfig } from 'payload'
+import type { Access, CollectionConfig, RelationshipField } from 'payload'
 import { AccessType } from '@/enums'
 import getGenericRoleBasedAccess from '@/collections/utilities/access/getGenericRoleBasedAccess'
 
@@ -10,6 +10,13 @@ const updateEmployees: Access<Record<string, unknown>> = async (args) =>
   getGenericRoleBasedAccess(args, 'employees', AccessType.UPDATE)
 const deleteEmployees: Access<Record<string, unknown>> = async (args) =>
   getGenericRoleBasedAccess(args, 'employees', AccessType.DELETE)
+
+const positionField: RelationshipField = {
+  name: 'position',
+  label: 'Position',
+  type: 'relationship',
+  relationTo: 'positions',
+}
 
 const Employees: CollectionConfig = {
   slug: 'employees',
@@ -25,7 +32,14 @@ const Employees: CollectionConfig = {
   },
   admin: {
     useAsTitle: 'firstName',
-    defaultColumns: ['employeeCode', 'firstName', 'lastName', 'position', 'siteLocation', 'status'],
+    defaultColumns: [
+      'employeeCode',
+      'firstName',
+      'lastName',
+      'positions.position',
+      'siteLocation',
+      'status',
+    ],
   },
   hooks: {
     beforeChange: [
@@ -88,19 +102,41 @@ const Employees: CollectionConfig = {
       ],
     },
     {
-      type: 'row',
+      name: 'siteLocation',
+      label: 'Site Location',
+      type: 'relationship',
+      relationTo: 'site-locations',
+    },
+    {
+      name: 'positions',
+      label: 'Positions',
+      type: 'group',
       fields: [
+        positionField,
         {
-          name: 'position',
-          label: 'Position',
-          type: 'relationship',
-          relationTo: 'positions',
-        },
-        {
-          name: 'siteLocation',
-          label: 'Site Location',
-          type: 'relationship',
-          relationTo: 'site-locations',
+          name: 'otherPositions',
+          label: 'Other Positions',
+          type: 'array',
+          fields: [
+            {
+              ...positionField,
+              filterOptions: ({ data }: { data?: Record<string, any> }) => {
+                const rawPosition = data?.positions?.position
+                const selectedPosition =
+                  typeof rawPosition === 'object' && rawPosition !== null
+                    ? rawPosition.id
+                    : rawPosition
+
+                if (!selectedPosition) return true
+
+                return {
+                  id: {
+                    not_equals: selectedPosition,
+                  },
+                }
+              },
+            },
+          ],
         },
       ],
     },

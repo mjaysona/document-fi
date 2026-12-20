@@ -21,9 +21,17 @@ export type AttendanceEntry = {
 
 type ActionResult<T> = { success: true; data: T } | { success: false; error: string }
 
+export type EmployeePositionOption = {
+  id: string
+  name: string
+  hasTeam: boolean
+}
+
 export type AttendanceUserOption = {
   value: string
   label: string
+  positions: EmployeePositionOption[]
+  hasOtherPositions: boolean
 }
 
 async function getAttendanceContext() {
@@ -53,9 +61,100 @@ function getUserDisplayName(user: Record<string, unknown> | null | undefined): s
   return 'Unknown employee'
 }
 
+function toPositionOption(
+  value: unknown,
+  positionById: Map<string, EmployeePositionOption>,
+): EmployeePositionOption | null {
+  if (!value) return null
+
+  if (typeof value === 'string' || typeof value === 'number') {
+    return positionById.get(String(value)) ?? null
+  }
+
+  if (typeof value !== 'object') return null
+  const record = value as Record<string, unknown>
+  if (!record.id) return null
+
+  const id = String(record.id)
+  const mapped = positionById.get(id)
+  if (mapped) return mapped
+
+  const name = typeof record.name === 'string' && record.name.trim() ? record.name.trim() : id
+  return {
+    id,
+    name,
+    hasTeam: record.hasTeam === true,
+  }
+}
+
+function getEmployeePositions(
+  employee: Record<string, unknown>,
+  positionById: Map<string, EmployeePositionOption>,
+): {
+  positions: EmployeePositionOption[]
+  hasOtherPositions: boolean
+} {
+  const positionsGroup =
+    employee.positions && typeof employee.positions === 'object'
+      ? (employee.positions as Record<string, unknown>)
+      : null
+
+  const primary = toPositionOption(positionsGroup?.position ?? employee.position, positionById)
+  const otherRaw = Array.isArray(positionsGroup?.otherPositions)
+    ? positionsGroup.otherPositions
+    : Array.isArray(employee.otherPositions)
+      ? employee.otherPositions
+      : []
+
+  const otherPositions = otherRaw
+    .map((item) =>
+      item && typeof item === 'object'
+        ? toPositionOption((item as Record<string, unknown>).position, positionById)
+        : null,
+    )
+    .filter((item): item is EmployeePositionOption => item !== null)
+
+  const seen = new Set<string>()
+  const combined: EmployeePositionOption[] = []
+  for (const pos of [...(primary ? [primary] : []), ...otherPositions]) {
+    if (seen.has(pos.id)) continue
+    seen.add(pos.id)
+    combined.push(pos)
+  }
+
+  return {
+    positions: combined,
+    hasOtherPositions: otherPositions.length > 0,
+  }
+}
+
 export async function getAttendanceUsers(): Promise<ActionResult<AttendanceUserOption[]>> {
   try {
     const { payload } = await getAttendanceContext()
+
+    const positionsResult = await payload.find({
+      collection: 'positions',
+      limit: 500,
+      depth: 0,
+      overrideAccess: true,
+    })
+
+    const positionById = new Map<string, EmployeePositionOption>(
+      positionsResult.docs.map((doc) => {
+        const record = doc as unknown as Record<string, unknown>
+        const id = String(record.id)
+        const name = typeof record.name === 'string' && record.name.trim() ? record.name.trim() : id
+        return [
+          id,
+          {
+            id,
+            name,
+            hasTeam: record.hasTeam === true,
+          },
+        ]
+      }),
+    )
+
     const employees: AttendanceUserOption[] = []
     let page = 1
 
@@ -70,15 +169,21 @@ export async function getAttendanceUsers(): Promise<ActionResult<AttendanceUserO
         sort: 'lastName',
         page,
         limit: 200,
-        depth: 0,
+        depth: 1,
         overrideAccess: true,
       })
 
       employees.push(
-        ...result.docs.map((employee) => ({
-          value: String(employee.id),
-          label: getUserDisplayName(employee as unknown as Record<string, unknown>),
-        })),
+        ...result.docs.map((employee) => {
+          const rawEmployee = employee as unknown as Record<string, unknown>
+          const { positions, hasOtherPositions } = getEmployeePositions(rawEmployee, positionById)
+          return {
+            value: String(employee.id),
+            label: getUserDisplayName(rawEmployee),
+            positions,
+            hasOtherPositions,
+          }
+        }),
       )
 
       if (page >= result.totalPages) break
@@ -207,6 +312,14 @@ export async function submitAttendance(formData: FormData): Promise<ActionResult
     payloadClient = payload
 
     const employeeId = String(formData.get('employee') || '')
+    const teamEmployeeIds = Array.from(
+      new Set(
+        formData
+          .getAll('teamEmployees')
+          .map((value) => String(value || '').trim())
+          .filter((id) => id && id !== employeeId),
+      ),
+    )
     const type = String(formData.get('type') || '') as AttendanceType
     const direction = String(formData.get('direction') || '') as AttendanceDirection
     const dateTimeValue = String(formData.get('dateTime') || '')
@@ -238,12 +351,29 @@ export async function submitAttendance(formData: FormData): Promise<ActionResult
     if (photo.size > 10 * 1024 * 1024) throw new Error('Photos must be 10 MB or smaller.')
     if (!photo.type.startsWith('image/')) throw new Error('Choose a valid image file.')
 
-    const employee = await payload.findByID({
+    const allEmployeeIds = [employeeId, ...teamEmployeeIds]
+    const employeesResult = await payload.find({
       collection: 'employees',
-      id: employeeId,
+      where: {
+        id: {
+          in: allEmployeeIds,
+        },
+      },
+      limit: allEmployeeIds.length,
       depth: 0,
       overrideAccess: true,
     })
+
+    const employeeById = new Map(
+      employeesResult.docs.map((doc) => [
+        String(doc.id),
+        doc as unknown as Record<string, unknown>,
+      ]),
+    )
+    if (!employeeById.has(employeeId)) {
+      throw new Error('Selected employee could not be found.')
+    }
+
     const photoBuffer = Buffer.from(await photo.arrayBuffer())
     const uploadedPhoto = await payload.create({
       collection: 'attendance-proofs',
@@ -259,19 +389,24 @@ export async function submitAttendance(formData: FormData): Promise<ActionResult
     })
     uploadedPhotoId = String(uploadedPhoto.id)
 
-    await payload.create({
-      collection: 'attendance',
-      data: {
-        employee: employeeId,
-        name: getUserDisplayName(employee as unknown as Record<string, unknown>),
-        type,
-        direction,
-        dateTime: parsedDateTime.toISOString(),
-        location: { latitude, longitude },
-        photo: uploadedPhotoId,
-      },
-      overrideAccess: true,
-    })
+    for (const targetEmployeeId of allEmployeeIds) {
+      const targetEmployee = employeeById.get(targetEmployeeId)
+      if (!targetEmployee) continue
+
+      await payload.create({
+        collection: 'attendance',
+        data: {
+          employee: targetEmployeeId,
+          name: getUserDisplayName(targetEmployee),
+          type,
+          direction,
+          dateTime: parsedDateTime.toISOString(),
+          location: { latitude, longitude },
+          photo: uploadedPhotoId,
+        },
+        overrideAccess: true,
+      })
+    }
     uploadedPhotoId = undefined
 
     return { success: true, data: null }
