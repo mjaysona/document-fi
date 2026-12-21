@@ -1,6 +1,8 @@
-import { APIError, type CollectionConfig, type FieldHook } from 'payload'
+import { APIError, type CollectionConfig, type Field, type FieldHook } from 'payload'
 import getGenericRoleBasedAccess from '@/collections/utilities/access/getGenericRoleBasedAccess'
 import { AccessType } from '@/enums'
+import { createdByField } from '@/fields/CreatedByField'
+import { updatedByField } from '@/fields/UpdatedByField'
 import {
   PROJECT_PAID_CALCULATION_VERSION,
   syncProjectPaid,
@@ -132,12 +134,41 @@ const Projects: CollectionConfig = {
         description: 'Contract Price minus tagged, completed transaction amounts for this project.',
       },
     },
+    {
+      ...createdByField,
+      admin: {
+        ...createdByField.admin,
+        hidden: false,
+        position: 'sidebar',
+      },
+    } as Field,
+    {
+      ...updatedByField,
+      admin: {
+        ...updatedByField.admin,
+        hidden: false,
+        position: 'sidebar',
+      },
+    } as Field,
+    {
+      type: 'date',
+      name: 'lastUpdated',
+      label: 'Last Updated At',
+    },
   ],
   hooks: {
     beforeChange: [
       async ({ data, originalDoc, operation, req }) => {
-        if (operation !== 'update' || data?.subCurrency === undefined) return data
-        if ((data.subCurrency ?? null) === (originalDoc?.subCurrency ?? null)) return data
+        const nextData = (data || {}) as Record<string, unknown>
+
+        if (operation === 'update' && req.context?.skipProjectPaidSync) {
+          nextData.lastUpdated = (originalDoc as Record<string, unknown> | undefined)?.lastUpdated
+        } else {
+          nextData.lastUpdated = new Date().toISOString()
+        }
+
+        if (operation !== 'update' || nextData?.subCurrency === undefined) return nextData
+        if ((nextData.subCurrency ?? null) === (originalDoc?.subCurrency ?? null)) return nextData
 
         const transactions = await req.payload.find({
           collection: 'transactions',
@@ -165,7 +196,7 @@ const Projects: CollectionConfig = {
             true,
           )
         }
-        return data
+        return nextData
       },
     ],
     afterRead: [

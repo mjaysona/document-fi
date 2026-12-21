@@ -1,6 +1,8 @@
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig, Field } from 'payload'
 import getGenericRoleBasedAccess from '@/collections/utilities/access/getGenericRoleBasedAccess'
 import { AccessType } from '@/enums'
+import { createdByField } from '@/fields/CreatedByField'
+import { updatedByField } from '@/fields/UpdatedByField'
 
 const Clients: CollectionConfig = {
   slug: 'clients',
@@ -26,7 +28,37 @@ const Clients: CollectionConfig = {
       type: 'text',
       required: true,
     },
+    {
+      ...createdByField,
+      admin: {
+        ...createdByField.admin,
+        hidden: false,
+        position: 'sidebar',
+      },
+    } as Field,
+    {
+      ...updatedByField,
+      admin: {
+        ...updatedByField.admin,
+        hidden: false,
+        position: 'sidebar',
+      },
+    } as Field,
+    {
+      type: 'date',
+      name: 'lastUpdated',
+      label: 'Last Updated At',
+    },
   ],
+  hooks: {
+    beforeChange: [
+      ({ data }) => {
+        const nextData = (data || {}) as Record<string, unknown>
+        nextData.lastUpdated = new Date().toISOString()
+        return nextData
+      },
+    ],
+  },
   timestamps: true,
 }
 

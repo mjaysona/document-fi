@@ -1,6 +1,8 @@
-import type { Access, CollectionConfig, RelationshipField } from 'payload'
+import type { Access, CollectionConfig, Field, RelationshipField } from 'payload'
 import { AccessType } from '@/enums'
 import getGenericRoleBasedAccess from '@/collections/utilities/access/getGenericRoleBasedAccess'
+import { createdByField } from '@/fields/CreatedByField'
+import { updatedByField } from '@/fields/UpdatedByField'
 
 const createEmployees: Access<Record<string, unknown>> = async (args) =>
   getGenericRoleBasedAccess(args, 'employees', AccessType.CREATE)
@@ -64,6 +66,8 @@ const Employees: CollectionConfig = {
         } else if (originalDoc?.employeeCode !== undefined) {
           data.employeeCode = originalDoc.employeeCode
         }
+
+        data.lastUpdated = new Date().toISOString()
 
         return data
       },
@@ -162,6 +166,27 @@ const Employees: CollectionConfig = {
       admin: {
         position: 'sidebar',
       },
+    },
+    {
+      ...createdByField,
+      admin: {
+        ...createdByField.admin,
+        hidden: false,
+        position: 'sidebar',
+      },
+    } as Field,
+    {
+      ...updatedByField,
+      admin: {
+        ...updatedByField.admin,
+        hidden: false,
+        position: 'sidebar',
+      },
+    } as Field,
+    {
+      type: 'date',
+      name: 'lastUpdated',
+      label: 'Last Updated At',
     },
   ],
   timestamps: true,

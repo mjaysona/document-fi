@@ -315,6 +315,9 @@ export interface Post {
 export interface Client {
   id: string;
   name: string;
+  createdBy?: (string | null) | User;
+  updatedBy?: (string | null) | User;
+  lastUpdated?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -339,6 +342,9 @@ export interface Project {
    * Contract Price minus tagged, completed transaction amounts for this project.
    */
   remainingBalance?: number | null;
+  createdBy?: (string | null) | User;
+  updatedBy?: (string | null) | User;
+  lastUpdated?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -365,6 +371,9 @@ export interface Attendance {
   photo: string | AttendanceProof;
   teamMembers?: (string | Employee)[] | null;
   loggedBy?: (string | null) | Employee;
+  createdBy?: (string | null) | User;
+  updatedBy?: (string | null) | User;
+  lastUpdated?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -390,6 +399,9 @@ export interface Employee {
   };
   status: 'active' | 'inactive';
   user?: (string | null) | User;
+  createdBy?: (string | null) | User;
+  updatedBy?: (string | null) | User;
+  lastUpdated?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -401,6 +413,9 @@ export interface SiteLocation {
   id: string;
   name: string;
   address?: string | null;
+  createdBy?: (string | null) | User;
+  updatedBy?: (string | null) | User;
+  lastUpdated?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -413,6 +428,9 @@ export interface Position {
   name: string;
   description?: string | null;
   hasTeam?: boolean | null;
+  createdBy?: (string | null) | User;
+  updatedBy?: (string | null) | User;
+  lastUpdated?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -1139,6 +1157,9 @@ export interface PostsSelect<T extends boolean = true> {
  */
 export interface ClientsSelect<T extends boolean = true> {
   name?: T;
+  createdBy?: T;
+  updatedBy?: T;
+  lastUpdated?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1156,6 +1177,9 @@ export interface ProjectsSelect<T extends boolean = true> {
   paid?: T;
   paidCalculationVersion?: T;
   remainingBalance?: T;
+  createdBy?: T;
+  updatedBy?: T;
+  lastUpdated?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1185,6 +1209,9 @@ export interface AttendanceSelect<T extends boolean = true> {
   photo?: T;
   teamMembers?: T;
   loggedBy?: T;
+  createdBy?: T;
+  updatedBy?: T;
+  lastUpdated?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1229,6 +1256,9 @@ export interface EmployeesSelect<T extends boolean = true> {
       };
   status?: T;
   user?: T;
+  createdBy?: T;
+  updatedBy?: T;
+  lastUpdated?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1240,6 +1270,9 @@ export interface PositionsSelect<T extends boolean = true> {
   name?: T;
   description?: T;
   hasTeam?: T;
+  createdBy?: T;
+  updatedBy?: T;
+  lastUpdated?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1250,6 +1283,9 @@ export interface PositionsSelect<T extends boolean = true> {
 export interface SiteLocationsSelect<T extends boolean = true> {
   name?: T;
   address?: T;
+  createdBy?: T;
+  updatedBy?: T;
+  lastUpdated?: T;
   updatedAt?: T;
   createdAt?: T;
 }

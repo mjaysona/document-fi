@@ -1,6 +1,8 @@
-import type { Access, CollectionConfig } from 'payload'
+import type { Access, CollectionConfig, Field } from 'payload'
 import { AccessType } from '@/enums'
 import getGenericRoleBasedAccess from '@/collections/utilities/access/getGenericRoleBasedAccess'
+import { createdByField } from '@/fields/CreatedByField'
+import { updatedByField } from '@/fields/UpdatedByField'
 
 const createPositions: Access<Record<string, unknown>> = async (args) =>
   getGenericRoleBasedAccess(args, 'positions', AccessType.CREATE)
@@ -46,7 +48,37 @@ const Positions: CollectionConfig = {
       type: 'checkbox',
       defaultValue: false,
     },
+    {
+      ...createdByField,
+      admin: {
+        ...createdByField.admin,
+        hidden: false,
+        position: 'sidebar',
+      },
+    } as Field,
+    {
+      ...updatedByField,
+      admin: {
+        ...updatedByField.admin,
+        hidden: false,
+        position: 'sidebar',
+      },
+    } as Field,
+    {
+      type: 'date',
+      name: 'lastUpdated',
+      label: 'Last Updated At',
+    },
   ],
+  hooks: {
+    beforeChange: [
+      ({ data }) => {
+        const nextData = (data || {}) as Record<string, unknown>
+        nextData.lastUpdated = new Date().toISOString()
+        return nextData
+      },
+    ],
+  },
   timestamps: true,
 }
 
